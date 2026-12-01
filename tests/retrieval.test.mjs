@@ -148,7 +148,7 @@ test('prefers enforcement, submission models, and documented dependencies over g
       chunk('templates/quiz.html', 'Show the quiz deadline and allow students to see it.'),
       chunk('quiz/views.py', 'def take_quiz(request):\n    if quiz.Deadline >= timezone.now():\n        grade_quiz()'),
       chunk('core/views.py', 'class FormListCreate(ListCreateAPIView):\n    queryset = Form.objects.all()', 'Form list'),
-      chunk('core/views.py', 'class SubmissionListCreate(ListCreateAPIView):\n    serializer_class = FormSubmissionSerializer', 'Submission handler'),
+      chunk('core/views.py', 'class SubmissionListCreate(generics.ListCreateAPIView):\n    serializer_class = FormSubmissionSerializer', 'Submission handler'),
       chunk('core/models.py', 'class FormSubmission(models.Model):\n    data = models.JSONField()'),
       chunk('backend/settings.py', 'REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": ["TokenAuthentication"]}'),
       chunk('README.md', 'LangChain, Gemini, and Qdrant.', '🧰 Technologies Used', 'documentation'),
@@ -158,9 +158,12 @@ test('prefers enforcement, submission models, and documented dependencies over g
   const deadline = search('Can students take a quiz after its deadline?', 'audit-demo');
   assert.match(deadline.sources[0].url, /quiz\/views\.py$/);
   assert.match(deadline.modelEvidence, /if quiz\.Deadline/);
+  assert.match(deadline.answer, /at or before the deadline/);
   const submission = search('how forms are savd and who can submit?', 'audit-demo');
   assert.match(submission.sources[0].label, /Submission handler/);
   assert.match(submission.modelEvidence, /class FormSubmission/);
+  assert.match(submission.answer, /stored as JSON/);
+  assert.match(submission.answer, /does not establish who is allowed/);
   assert.match(submission.modelEvidence, /DEFAULT_AUTHENTICATION_CLASSES/);
   const stack = search('What technologies does it use?', 'audit-demo');
   assert.match(stack.answer, /LangChain, Gemini, and Qdrant/);

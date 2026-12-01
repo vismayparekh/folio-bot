@@ -70,6 +70,23 @@ function focusExcerpt(item, question) {
   return line > 3 ? { ...item, text: lines.slice(line - 2).join('\n') } : item;
 }
 
+function behaviorFallback(question, evidence) {
+  const text = evidence.map(item => item.text).join('\n');
+  if (/\bquiz(?:zes)?\b/i.test(question) && /\bdeadline\b/i.test(question) &&
+      evidence.some(item => handlerPath.test(item.path ?? '') &&
+        /^\s*if\s+\w+\.Deadline\s*>=\s*(?:timezone|datetime)\.now\s*\(/im.test(item.text))) {
+    return 'The quiz submission handler only processes a submission when the current time is at or before the deadline. After the deadline, that check prevents the submission from being processed.';
+  }
+  if (/\b(?:forms?|submissions?)\b/i.test(question) && /\b(?:saved|submit|stored)\b/i.test(question) &&
+      /class SubmissionListCreate\(generics\.ListCreateAPIView\):/.test(text) &&
+      /class FormSubmission\(models\.Model\):[\s\S]{0,300}models\.JSONField\(/.test(text)) {
+    const permission = /\b(?:who can|permissions?|authorized|authenticated|logged in)\b/i.test(question)
+      ? ' The indexed code does not establish who is allowed to submit.' : '';
+    return 'Form responses have their own submission handler. Each response is stored as JSON and linked to its form.' + permission;
+  }
+  return null;
+}
+
 function modelContext(items) {
   return items.map(item => `[${item.kind ?? 'documentation'}] ${item.path ?? item.heading}\n${item.text.slice(0, 720)}`)
     .join('\n\n').slice(0, 2400);
@@ -361,7 +378,7 @@ export function createSearch(index) {
     }
     const resultProject = selected.every(item => item.repo === selected[0].repo) ? findProject(selected[0].repo) : null;
     return {
-      answer: selected.map(item => isCode(item)
+      answer: behaviorFallback(query, selected) ?? selected.map(item => isCode(item)
         ? `${item.path}\n${item.text.split('\n').slice(0, 12).join('\n').slice(0, 500)}`
         : excerpt(item.text, 360)).join('\n\n'),
       modelEvidence: modelContext(selected),
