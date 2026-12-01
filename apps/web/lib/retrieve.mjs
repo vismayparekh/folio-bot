@@ -28,6 +28,46 @@ function excerpt(text, limit) {
   return head.replace(/\s+\S*$/, '') + '…';
 }
 
+const routeActions = new Map([
+  ['create_quiz', 'create quizzes'], ['edit_quiz', 'edit quizzes'],
+  ['take_quiz', 'take quizzes'], ['show_results', 'view results'],
+]);
+
+function describeQuizRoutes(project) {
+  const routes = project.chunks
+    .filter(chunk => chunk.kind === 'source' && /(?:^|\/)urls\.py$/.test(chunk.path))
+    .map(chunk => ({
+      chunk,
+      names: [...chunk.text.matchAll(/^\s*(?:path|re_path)\(.*?\bname\s*=\s*['"]([\w-]+)['"]/gm)]
+        .map(match => match[1].toLowerCase()),
+    }));
+  const evidence = routes.filter(route => route.names.some(name => routeActions.has(name) || /^(?:teacher|student)_dashboard$/.test(name)));
+  const names = new Set(evidence.flatMap(route => route.names));
+  const actions = [...routeActions].filter(([name]) => names.has(name)).map(([, action]) => action);
+  if (!names.has('take_quiz') || actions.length < 2) return null;
+  const dashboards = names.has('teacher_dashboard') && names.has('student_dashboard')
+    ? ' with separate pages for teachers and students'
+    : '';
+  const actionsText = new Intl.ListFormat('en').format(actions);
+  return {
+    summary: `${project.repo} is a web app for running quizzes${dashboards}. Its code shows that users can ${actionsText}.`,
+    chunks: evidence.map(({ chunk }) => chunk),
+  };
+}
+
+function representativeCode(project) {
+  const usefulness = path => /(?:^|\/)(?:routes?|urls?|views?|controllers?)(?:[._/-]|$)/i.test(path) ? 4
+    : /(?:^|\/)(?:models?|schemas?|services?)(?:[._/-]|$)/i.test(path) ? 3
+      : /(?:^|\/)(?:app|server|main|index)[.]/i.test(path) ? 2 : 1;
+  const ordered = (project.coverage?.files ?? []).filter(isCode).sort((a, b) =>
+    usefulness(b.path) - usefulness(a.path));
+  return [
+    ...ordered.filter(file => file.kind === 'source').slice(0, 2),
+    ordered.find(file => file.kind === 'manifest'),
+    ordered.find(file => file.kind === 'test'),
+  ].filter(Boolean).flatMap(file => project.chunks.find(part => part.path === file.path) ?? []);
+}
+
 function projectOverview(project) {
   const introduction = project.chunks.find(chunk =>
     [normalize(project.repo), 'readme', 'overview', 'introduction', 'about'].includes(normalize(chunk.heading)) &&
@@ -37,14 +77,10 @@ function projectOverview(project) {
   const detail = excerpt(prose(introduction?.text ?? ''), 180);
   const addDetail = detail && description && !normalize(description).includes(normalize(detail)) &&
     !normalize(detail).includes(normalize(description));
-  const files = (project.coverage?.files ?? []).filter(isCode);
-  const representative = [
-    files.find(file => file.kind === 'manifest'),
-    ...files.filter(file => file.kind === 'source').slice(0, 2),
-    files.find(file => file.kind === 'test'),
-  ].filter(Boolean);
-  const sample = representative.flatMap(file =>
-    project.chunks.find(part => part.path === file.path) ?? []).slice(0, introduction ? 1 : 3);
+  const fromRoutes = description ? null : describeQuizRoutes(project);
+  const sample = representativeCode(project);
+  const chosen = [...(fromRoutes?.chunks ?? []), ...sample.filter(item =>
+    !fromRoutes?.chunks.some(chunk => chunk.path === item.path))].slice(0, introduction ? 1 : 3);
   const directories = project.coverage?.top_directories ?? [];
   const coverage = project.coverage ? {
     indexedFiles: project.coverage.files.length,
@@ -53,20 +89,20 @@ function projectOverview(project) {
   } : undefined;
   return {
     modelEvidence: modelContext([
-      ...(description ? [{ heading: 'Project description', text: description }] : []),
+      ...(description || fromRoutes ? [{ heading: 'Project overview', text: description || fromRoutes.summary }] : []),
       ...(directories.length ? [{ heading: 'Repository structure', text: directories.join(', ') }] : []),
       ...(introduction ? [introduction] : []),
-      ...sample,
+      ...chosen,
     ]),
     coverage,
-    answer: [description || `I found public files for ${project.repo}, but the available project description does not explain what it does.`, addDetail ? detail : ''].filter(Boolean).join(' '),
+    answer: [description || fromRoutes?.summary || `I found public files for ${project.repo}, but the available project description does not explain what it does.`, addDetail ? detail : ''].filter(Boolean).join(' '),
     sources: [
       source(project.url, project.repo),
       ...(introduction && introduction.url !== project.url ? [fileSource(project.repo, introduction)] : []),
-      ...sample.map(item => fileSource(project.repo, item)),
+      ...chosen.map(item => fileSource(project.repo, item)),
     ],
     activeProject: project.repo,
-    hasEvidence: Boolean(description || sample.length),
+    hasEvidence: Boolean(description || chosen.length),
   };
 }
 

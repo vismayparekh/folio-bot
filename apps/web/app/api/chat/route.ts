@@ -39,7 +39,9 @@ export async function POST(request: Request) {
       ? await summarize(commonQuestion ?? question, evidence, visitor, modelEvidence, Boolean(commonQuestion))
       : evidence;
     const mode = 'answerMode' in result ? String(result.answerMode) : 'retrieval';
-    return Response.json(result, { headers: { 'X-Folio-Answer-Mode': mode } });
+    const headers = new Headers({ 'X-Folio-Answer-Mode': mode });
+    if ('inferenceStatus' in result) headers.set('X-Folio-Inference-Status', String(result.inferenceStatus));
+    return Response.json(result, { headers });
   } catch {
     return Response.json({ error: 'The project index is unavailable. Please try again shortly.' }, { status: 503 });
   }

@@ -70,12 +70,14 @@ export function createInference(env = process.env, transport = fetch, clock = ()
     // A lifetime counter protects prepaid credit across month boundaries.
     const keys = ['folio:budget:v1', `folio:daily:${now.slice(0, 10)}`, `folio:minute:${now.slice(0, 16)}:${key}`];
     if (answerKey) keys.push(answerKey, answerKey + ':pending');
+    let failure = 'redis-unavailable';
     try {
       const reservation = await redisCommand(['EVAL', reserveScript, keys.length, ...keys, reserve, budget, 100, 5]);
       if (reservation?.[0] === 2 && typeof reservation[1] === 'string' && reservation[1].trim()) {
         return { ...evidence, answer: reservation[1], answerMode: 'cache' };
       }
-      if (reservation?.[0] !== 1) return evidence;
+      if (reservation?.[0] !== 1) return { ...evidence, inferenceStatus: 'reservation-unavailable' };
+      failure = 'provider-unavailable';
       const response = await transport('https://router.huggingface.co/v1/chat/completions', {
         method: 'POST', redirect: 'error',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -85,17 +87,17 @@ export function createInference(env = process.env, transport = fetch, clock = ()
         }),
         signal: AbortSignal.timeout(8000),
       });
-      if (!response.ok) return evidence;
+      if (!response.ok) return { ...evidence, inferenceStatus: `provider-http-${response.status}` };
       const choice = (await response.json()).choices?.[0];
       const answer = typeof choice?.message?.content === 'string' ? choice.message.content.trim() : '';
-      if (!answer || answer.length > 8000) return evidence;
+      if (!answer || answer.length > 8000) return { ...evidence, inferenceStatus: 'provider-no-answer' };
       if (answerKey && choice.finish_reason === 'stop') {
         // A successful reply remains useful even if the cache write fails.
         await redisCommand(['SET', answerKey, answer, 'EX', answerTtl]).catch(() => {});
       }
       return { ...evidence, answer, answerMode: 'generated' };
     } catch {
-      return evidence;
+      return { ...evidence, inferenceStatus: failure };
     }
   };
 }

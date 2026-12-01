@@ -13,7 +13,9 @@ test('makes no model call if the budget is denied or Redis is unavailable', asyn
   for (const response of [Response.json({ result: [0] }), new Response('', { status: 503 })]) {
     let calls = 0;
     const infer = createInference(config, async () => { calls++; return response; });
-    assert.deepEqual(await infer('How to install?', evidence), evidence);
+    const result = await infer('How to install?', evidence);
+    assert.equal(result.answer, evidence.answer);
+    assert.match(result.inferenceStatus, /^(reservation|redis)-unavailable$/);
     assert.equal(calls, 1);
   }
 });

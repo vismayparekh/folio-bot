@@ -117,3 +117,23 @@ test('a pasted GitHub repository URL gets a plain project overview and shares th
   assert.equal(answer('https://github.com/other/invoice-api').hasEvidence, false);
   assert.equal(answer(`${owner}/invoice-ui`, 'invoice-api').activeProject, 'invoice-api');
 });
+
+test('a quiz repo with no description gets a plain overview grounded in real route declarations', () => {
+  const url = `${owner}/learning-demo`;
+  const path = 'feature/urls.py';
+  const sourceURL = url + '/blob/main/' + path + '#L1-L10';
+  const search = createSearch({ projects: [{
+    repo: 'learning-demo', url, summary: '', stack: [],
+    chunks: [{
+      path, heading: path, kind: 'source', url: sourceURL,
+      text: ['teacher_dashboard', 'student_dashboard', 'create_quiz', 'take_quiz', 'show_results']
+        .map(name => `    path("${name}/", views.${name}, name="${name}"),`).join('\n'),
+    }],
+  }] });
+  const result = search(url);
+  assert.match(result.answer, /web app for running quizzes/);
+  assert.match(result.answer, /teachers and students/);
+  assert.match(result.answer, /view results/);
+  assert.match(result.modelEvidence, /views.take_quiz/);
+  assert.ok(result.sources.some(item => item.url === sourceURL));
+});
