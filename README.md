@@ -88,3 +88,21 @@ when a README is missing. Coverage is bounded, so a missing result does not
 establish that a feature is absent. When optional inference is enabled, only
 the retrieved evidence (up to 2,400 characters before JSON encoding) and the
 question are sent to the model. Ingestion itself uses no model credits.
+
+### Shared answers for frequent questions
+
+FolioBot can reuse generated answers to common project overview, technology
+stack, install, and local-run questions for 24 hours. The same Upstash database
+handles answer caching and spend limits. Cache hits skip model calls and budget
+reservations. On a cache miss a short Redis lock prevents duplicate generation
+for concurrent requests. While the first answer is being generated, concurrent
+visitors receive the cited retrieval fallback.
+
+The model, prompt, project, selected evidence, and citation URLs are part of the
+cache key. Updates to the retrieved code or source revision automatically use a
+new key. FolioBot caches only completed model answers for recognized templates.
+It does not pre-generate answers with your credit. Portfolio-wide repo listings
+and language filters are answered directly from the index.
+
+The [golden question set](evals/common-questions.json) covers common wording and
+is checked by the automated tests.

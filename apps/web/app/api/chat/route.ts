@@ -32,10 +32,10 @@ export async function POST(request: Request) {
   }
   try {
     const answer = await getSearch();
-    const { hasEvidence, modelEvidence = undefined, ...evidence } = answer(question, scope, previousQuestion, activeProject);
+    const { hasEvidence, modelEvidence = undefined, commonQuestion = undefined, ...evidence } = answer(question, scope, previousQuestion, activeProject);
     const summarize = createInference();
     const visitor = request.headers.get('x-vercel-forwarded-for') ?? 'unknown';
-    return Response.json(summarize && hasEvidence ? await summarize(question, evidence, visitor, modelEvidence) : evidence);
+    return Response.json(summarize && hasEvidence ? await summarize(commonQuestion ?? question, evidence, visitor, modelEvidence, Boolean(commonQuestion)) : evidence);
   } catch {
     return Response.json({ error: 'The project index is unavailable. Please try again shortly.' }, { status: 503 });
   }

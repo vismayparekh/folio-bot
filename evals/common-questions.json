@@ -1,0 +1,21 @@
+{
+  "project": [
+    {"question": "What is {repo}?", "intent": "What does this project do?"},
+    {"question": "What is this project about?", "intent": "What does this project do?"},
+    {"question": "What does it do?", "intent": "What does this project do?"},
+    {"question": "Give me a summary", "intent": "What does this project do?"},
+    {"question": "How do I run it?", "intent": "How do I run this project locally?"},
+    {"question": "How do I run {repo} locally?", "intent": "How do I run this project locally?"},
+    {"question": "What are the setup instructions?", "intent": "How do I run this project locally?"},
+    {"question": "How do I install it?", "intent": "How do I install this project?"},
+    {"question": "What is the tech stack?", "intent": "What is the technology stack?"},
+    {"question": "What technologies does it use?", "intent": "What is the technology stack?"},
+    {"question": "Which file creates the invoice?", "intent": null},
+    {"question": "Give me a summary of the invoice handler in three words", "intent": null}
+  ],
+  "portfolio": [
+    {"question": "Which projects use Python?", "expected": "language-filter"},
+    {"question": "What is the tech stack across all projects?", "expected": "project-stacks"},
+    {"question": "What projects can I explore?", "expected": "project-list"}
+  ]
+}

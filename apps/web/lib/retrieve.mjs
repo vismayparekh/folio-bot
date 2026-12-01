@@ -72,6 +72,28 @@ function projectOverview(project) {
   };
 }
 
+function technologyAnswer(project) {
+  const pathsSeen = new Set();
+  const manifest = project.chunks.filter(item => {
+    if (item.kind !== 'manifest' || pathsSeen.has(item.path)) return false;
+    pathsSeen.add(item.path);
+    return true;
+  }).slice(0, 3);
+  const stack = project.stack.length ? `GitHub lists: ${project.stack.join(', ')}.` : '';
+  const paths = manifest.length ? `Dependency and build files: ${[...new Set(manifest.map(item => item.path))].join(', ')}.` : '';
+  return {
+    answer: [stack, paths].filter(Boolean).join(' ') || 'The indexed evidence does not identify a technology stack.',
+    sources: [source(project.url, project.repo), ...manifest.map(item => fileSource(project.repo, item))],
+    modelEvidence: modelContext([
+      ...(stack ? [{ heading: 'GitHub language and topics', text: stack }] : []),
+      ...manifest,
+    ]),
+    activeProject: project.repo,
+    hasEvidence: Boolean(stack || manifest.length),
+    commonQuestion: 'What is the technology stack?',
+  };
+}
+
 function setupAnswer(project) {
   const section = project.chunks.find(chunk => !isCode(chunk) && setupHeading.test(chunk.heading));
   if (!section) return null;
@@ -116,7 +138,7 @@ export function createSearch(index) {
     const query = question.trim();
     const fixed = findProject(scope);
     if (scope && !fixed) {
-      return { answer: 'This repository is outside the configured project index.', sources: [], activeProject: null, hasEvidence: false, modelEvidence: undefined };
+      return { answer: 'This repository is outside the configured project index.', sources: [], activeProject: null, hasEvidence: false, modelEvidence: undefined, commonQuestion: undefined };
     }
     const setup = /\b(install|setup|set up|getting started|run|start|launch)\b/i.test(query);
     const summary = /\b(summary|summari[sz]e|overview|tell me about)\b/i.test(query);
@@ -124,6 +146,20 @@ export function createSearch(index) {
     const technology = query.match(/\b(?:use|using|with|built in)\s+([\w+#.-]+)\s*[?!.]*$/i)?.[1]?.toLowerCase();
     const plural = /\b(projects|repos|repositories)\b/i.test(query);
     const list = /^(?:list|show|what|which)\b.*\b(?:projects|repos|repositories)\b\s*(?:(?:can i explore|are available)\s*)?\??$/i.test(query);
+    if (!fixed && !names.length && plural && /\b(?:tech(?:nology)? stack|technologies)\b/i.test(query)) {
+      const known = portfolio.filter(project => project.stack.length);
+      return {
+        answer: known.length
+          ? ['GitHub languages and topics by project:', ...known.map(project =>
+            `• ${project.repo}: ${project.stack.join(', ')}`)].join('\n')
+          : 'No project languages or topics are available in the index.',
+        sources: known.map(project => source(project.url, project.repo)),
+        activeProject: null,
+        hasEvidence: false,
+        modelEvidence: undefined,
+        commonQuestion: undefined,
+      };
+    }
     if (!fixed && !names.length && (list || (technology && plural))) {
       const matches = technology ? portfolio.filter(project => project.stack.some(item => item.toLowerCase() === technology)) : portfolio;
       return {
@@ -134,6 +170,7 @@ export function createSearch(index) {
         activeProject: null,
         hasEvidence: false,
         modelEvidence: undefined,
+        commonQuestion: undefined,
       };
     }
     const last = namedProjects(previousQuestion ?? '');
@@ -142,19 +179,37 @@ export function createSearch(index) {
     const project = fixed || explicit || (contextual ? findProject(activeProject) || (last.length === 1 ? last[0] : null) : null);
 
     if (fixed && names.length && !names.some(candidate => candidate.repo === fixed.repo)) {
-      return { answer: `This chat is scoped to ${fixed.repo}. Open the portfolio chat to ask about another project.`, sources: [source(fixed.url, fixed.repo)], activeProject: fixed.repo, hasEvidence: false, modelEvidence: undefined };
+      return { answer: `This chat is scoped to ${fixed.repo}. Open the portfolio chat to ask about another project.`, sources: [source(fixed.url, fixed.repo)], activeProject: fixed.repo, hasEvidence: false, modelEvidence: undefined, commonQuestion: undefined };
     }
-    if (project && setup) {
-      const answer = setupAnswer(project);
-      if (answer) return answer;
+    if (project) {
+      const title = normalize(project.repo);
+      const phrasing = normalize(query);
+      const target = phrasing === title ? 'this project' : phrasing.replace(` ${title}`, ' this project');
+      const commonOverview = /^(?:this project|what is (?:it|this project)|what does (?:it|this project) do|what is (?:it|this project) about|tell me about (?:it|this project)|(?:give me )?(?:a )?summary(?: of (?:it|this project))?|summari[sz]e (?:it|this project))$/.test(target);
+      const commonSetup = /^(?:how (?:do i|to|can i) (?:run|install|start|set up) (?:(?:it|this project) )?locally|how (?:do i|to|can i) (?:run|install|start|set up)(?: it| this project)?|(?:what are the )?(?:local )?setup(?: instructions)?)$/.test(target);
+      const commonStack = /^(?:tech(?:nology)? stack|what (?:is (?:the )?tech(?:nology)? stack(?: of (?:it|this project))?|tech(?:nology)? stack does (?:it|this project) use|(?:technologies|frameworks) does (?:it|this project) use))$/.test(target);
+      if (commonStack) return technologyAnswer(project);
+      if (setup) {
+        const response = setupAnswer(project);
+        if (response) {
+          const installOnly = /\binstall\b/.test(target);
+          return {
+            ...response,
+            commonQuestion: commonSetup
+              ? (installOnly ? 'How do I install this project?' : 'How do I run this project locally?')
+              : undefined,
+          };
+        }
+      }
+      if (!setup && commonOverview) return { ...projectOverview(project), commonQuestion: 'What does this project do?' };
     }
     if (project && !setup) {
       const title = normalize(project.repo);
       const overviewPhrases = [title, `what is ${title}`, `what does ${title} do`, `explain ${title}`, 'what is it', 'what does it do'];
-      if (summary || overviewPhrases.includes(normalize(query))) return projectOverview(project);
+      if (summary || overviewPhrases.includes(normalize(query))) return { ...projectOverview(project), commonQuestion: undefined };
     }
     if (!project && summary && /^(?:(?:give me|show me) (?:a )?)?(?:summary|overview|summari[sz]e)(?: please)?$/i.test(normalize(query))) {
-      return { answer: 'Which project would you like me to summarize?', sources: [], activeProject: null, hasEvidence: false, modelEvidence: undefined };
+      return { answer: 'Which project would you like me to summarize?', sources: [], activeProject: null, hasEvidence: false, modelEvidence: undefined, commonQuestion: undefined };
     }
 
     const seen = new Set();
@@ -176,6 +231,7 @@ export function createSearch(index) {
         activeProject: project?.repo ?? null,
         hasEvidence: false,
         modelEvidence: undefined,
+        commonQuestion: undefined,
       };
     }
     const resultProject = selected.every(item => item.repo === selected[0].repo) ? findProject(selected[0].repo) : null;
@@ -184,6 +240,7 @@ export function createSearch(index) {
         ? `${item.path}\n${item.text.split('\n').slice(0, 12).join('\n').slice(0, 500)}`
         : excerpt(item.text, 360)).join('\n\n'),
       modelEvidence: modelContext(selected),
+      commonQuestion: undefined,
       sources: selected.map(item => source(item.url, `${item.repo} · ${item.heading}`)),
       activeProject: project?.repo ?? (resultProject && !resultProject.profile ? resultProject.repo : null),
       hasEvidence: true,

@@ -75,3 +75,23 @@ test('builds an overview from code and answers implementation questions with lin
   assert.match(detail.answer, /createInvoice/);
   assert.equal(detail.sources[0].url, fileURL + '#L5-L5');
 });
+
+test('routes golden portfolio questions without inference and recognizes safe shared intents', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const golden = JSON.parse(await readFile(new URL('../evals/common-questions.json', import.meta.url)));
+  for (const project of index.projects) {
+    for (const { question, intent } of golden.project) {
+      const result = answer(question.replace('{repo}', project.repo), undefined, '', project.repo);
+      assert.equal(result.commonQuestion ?? null, intent, question);
+      if (intent) {
+        assert.equal(result.activeProject, project.repo, question);
+        assert.ok(result.sources.every(source => source.url.includes('/' + project.repo)), question);
+      }
+    }
+  }
+  for (const { question, expected } of golden.portfolio) {
+    const result = answer(question, undefined, '', 'invoice-api');
+    assert.equal(result.hasEvidence, false, question);
+    assert.equal(result.sources.length, expected === 'language-filter' ? 1 : 2, question);
+  }
+});
