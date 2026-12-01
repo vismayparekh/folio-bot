@@ -1,0 +1,1681 @@
+{
+  "version": 1,
+  "owner": {
+    "github": "vismayparekh",
+    "name": "Vismay Parekh"
+  },
+  "bot": {
+    "name": "FolioBot",
+    "suggested_questions": [
+      "Which projects use Python?",
+      "What does Vismay work on?"
+    ]
+  },
+  "projects": [
+    {
+      "repo": "ai-support-desk",
+      "url": "https://github.com/vismayparekh/ai-support-desk",
+      "summary": "",
+      "stack": [
+        "JavaScript"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "AI Support Desk + Smart Analytics (Zendesk-style)",
+          "text": "A full-stack portfolio project that lets users create support tickets, then **AI auto-triages** each ticket (category, sentiment, priority) and generates an **AI suggested reply**. Admins can view a real-time **analytics dashboard** with charts.\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#ai-support-desk--smart-analytics-zendesk-style"
+        },
+        {
+          "heading": "🌐 Live Demo",
+          "text": "- **Frontend (Web App):** https://ai-supportdesk-app.netlify.app/\n- **Backend (API Base):** https://ai-support-desk.onrender.com  \n- **API Docs (Swagger):** https://ai-support-desk.onrender.com/api/docs/\n\n> Note: Render Free can “sleep” when idle. First load may take ~30–60 seconds.\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#live-demo"
+        },
+        {
+          "heading": "Ticketing (User)",
+          "text": "- Register/Login (JWT)\n- Create tickets (title + description)\n- View “My tickets”\n- Ticket detail page with comments\n- Export tickets to CSV (if enabled)",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#ticketing-user"
+        },
+        {
+          "heading": "AI Auto-Triage (Async)",
+          "text": "- Auto-detects **Category** (e.g., Billing/Login/Other)\n- Predicts **Sentiment** (positive/neutral/negative)\n- Assigns **Priority** (low/medium/high)\n- Generates **AI Suggested Reply**\n- Runs in the background using **Celery + Redis** (non-blocking UI)\n\n> If `OPENAI_API_KEY` is not set, the AI step falls back to a simple rule-based classifier.",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#ai-auto-triage-async"
+        },
+        {
+          "heading": "Admin Dashboard (Staff)",
+          "text": "- Total tickets, avg resolution time, health\n- Charts: tickets by category, status, sentiment\n- Built for “support manager” style analytics\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#admin-dashboard-staff"
+        },
+        {
+          "heading": "🧱 Tech Stack",
+          "text": "**Backend**\n- Python, Django, DRF\n- JWT Auth\n- PostgreSQL (local via Docker / production via Neon)\n- Celery + Redis for async jobs\n- drf-spectacular for Swagger/OpenAPI\n\n**AI**\n- OpenAI API integration (triage + suggested reply)\n\n**Frontend**\n- React (Vite)\n- Tailwind CSS\n- Recharts (charts)\n\n**Dev Services**\n- Docker Compose: Postgres + Redis\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#tech-stack"
+        },
+        {
+          "heading": "📁 Project Structure",
+          "text": "```\nai-support-desk/\n  backend/\n    supportdesk/\n    tickets/\n    manage.py\n  frontend/\n    src/\n    public/\n  docker-compose.yml\n  render.yaml\n  netlify.toml (optional)\n```\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#project-structure"
+        },
+        {
+          "heading": "0) Prereqs",
+          "text": "- Python **3.11+**\n- Node **18+** (Node 20 recommended)\n- Docker Desktop",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#0-prereqs"
+        },
+        {
+          "heading": "macOS Docker PATH fix (only if docker command not found)",
+          "text": "If you see: `zsh: command not found: docker`\n\nRun:\n```bash\necho 'export PATH=\"/Applications/Docker.app/Contents/Resources/bin:$PATH\"' >> ~/.zshrc\nsource ~/.zshrc\ndocker --version\n```\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#macos-docker-path-fix-only-if-docker-command-not-found"
+        },
+        {
+          "heading": "1) Start Postgres + Redis",
+          "text": "From project root:\n```bash\ndocker compose up -d db redis\n```\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#1-start-postgres--redis"
+        },
+        {
+          "heading": "2) Backend (Django + Celery)",
+          "text": "```bash\ncd backend\npython -m venv .venv\nsource .venv/bin/activate   # mac/linux\n# .venv\\Scripts\\activate    # windows powershell\n\npip install -r requirements.txt\n\ncp .env.example .env        # One-time setup\n```",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#2-backend-django--celery"
+        },
+        {
+          "heading": "Edit `backend/.env`",
+          "text": "Set at least:\n- `SECRET_KEY=...`\n- `DEBUG=1`\n- (optional) `OPENAI_API_KEY=[redacted]\n\nNow run:\n```bash\npython manage.py migrate\npython manage.py createsuperuser\npython manage.py runserver\n```",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#edit-backendenv"
+        },
+        {
+          "heading": "Start Celery worker (new terminal)",
+          "text": "```bash\ncd backend\nsource .venv/bin/activate\ncelery -A supportdesk worker -l info\n```",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#start-celery-worker-new-terminal"
+        },
+        {
+          "heading": "Backend URLs",
+          "text": "- Swagger UI: http://127.0.0.1:8000/api/docs/\n- OpenAPI schema: http://127.0.0.1:8000/api/schema/\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#backend-urls"
+        },
+        {
+          "heading": "3) Frontend (React)",
+          "text": "```bash\ncd frontend\nnpm install\ncp .env.example .env\nnpm run dev\n```\n\nOpen:\n- http://127.0.0.1:5173\n\n> Make sure frontend points to backend:\n- Local: `http://127.0.0.1:8000`\n- Production: `https://ai-support-desk.onrender.com`\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#3-frontend-react"
+        },
+        {
+          "heading": "🧪 Demo Flow (Local or Live)",
+          "text": "1. Register a new user and login\n2. Create a ticket\n3. Wait a few seconds → AI fields populate (refresh if needed)\n4. Open ticket detail → view AI summary + suggested reply\n5. Login as superuser/admin → view Admin Dashboard\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#demo-flow-local-or-live"
+        },
+        {
+          "heading": "🔐 Environment Variables (Backend)",
+          "text": "Common:\n- `SECRET_KEY` – Django secret\n- `DEBUG` – `1` for local, `0` for production\n- `DATABASE_URL` – production DB URL (Neon)\n- `ALLOWED_HOSTS` – `ai-support-desk.onrender.com` (production)\n- `CORS_ALLOWED_ORIGINS` – Netlify URL (production)\n- `CSRF_TRUSTED_ORIGINS` – Netlify URL (production)\n\nAI:\n- `OPENAI_API_KEY` – if not set, fallback mode used\n- `OPENAI_MODEL` – example: `gpt-5.2`\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#environment-variables-backend"
+        },
+        {
+          "heading": "🚀 Deployment (Free)",
+          "text": "**Database:** Neon (Postgres)  \n**Backend:** Render (Django + Gunicorn)  \n**Frontend:** Netlify (React build)",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#deployment-free"
+        },
+        {
+          "heading": "Production URLs",
+          "text": "- Frontend: https://ai-supportdesk-app.netlify.app/  \n- Backend: https://ai-support-desk.onrender.com  \n\n> Make sure Render has:\n- `CORS_ALLOWED_ORIGINS=https://ai-supportdesk-app.netlify.app/\n- `CSRF_TRUSTED_ORIGINS=https://ai-supportdesk-app.netlify.app/\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#production-urls"
+        },
+        {
+          "heading": "Netlify shows “Page not found”",
+          "text": "- Ensure SPA redirect is enabled (React Router)\n- Add `_redirects` in `frontend/public/_redirects`:\n  ```\n  /* /index.html 200\n  ```",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#netlify-shows-page-not-found"
+        },
+        {
+          "heading": "Render shows Not Found on `/`",
+          "text": "That’s fine. Use:\n- `/api/docs/` for Swagger",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#render-shows-not-found-on"
+        },
+        {
+          "heading": "Live login doesn’t work but local works",
+          "text": "Local DB and Neon DB are different. Create users on live separately.\n\n---",
+          "url": "https://github.com/vismayparekh/ai-support-desk/blob/main/README.md#live-login-doesnt-work-but-local-works"
+        }
+      ]
+    },
+    {
+      "repo": "Buynary-Cart",
+      "url": "https://github.com/vismayparekh/Buynary-Cart",
+      "summary": "",
+      "stack": [
+        "HTML"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "INFO_591_Project",
+          "text": "Buynary Cart\n\nThis repository contains a Django-based shopping cart project that enables users to browse products, add items to their cart, apply discounts, and proceed to checkout. The project incorporates various features, including user authentication, product categorization, and a flexible discount system.\n\nFeatures\n\nUser Authentication:\nUsers can register, log in, and log out.\nAuthenticated users have access to personalized features such as setting budgets and viewing their order history.\n\nProduct Management:\nProducts are categorized, allowing users to easily navigate through different product types.\nEach product includes details such as name, category, and price.\n\nShopping Cart:\nUsers can add products to their shopping cart and view the cart at any time.\nQuantity adjustments and product removal are supported.\n\nDiscount Strategies:\nThe project supports multiple discount strategies, including quantity-based discounts and coupon-based discounts.\nDiscounts are dynamically applied based on the user's cart content.\n\nBudget Control:\nUsers can set budgets, and the system notifies them if their cart total exceeds the set budget during checkout.\n\nObservers:\nObservers, such as the BudgetExceededObserver and PriceDecreasedObserver, provide real-time notifications to users based on certain conditions.\n\nCheckout Process:\nUsers can proceed to checkout, where various discounts are applied based on the cart's content.\nThe system supports payment methods like credit cards and PayPal.\n\nGetting Started\nFollow these steps to set up and run the project locally:\n\n1. Clone the repository\n2. Make sure you have python, and postgresql alongwith pgadmin installed (Can be downloaded from official website)\n3. Install django:\n    ```\n    pip install django\n    ```\n4. Install psycopg2 module:\n ",
+          "url": "https://github.com/vismayparekh/Buynary-Cart/blob/main/README.md#info_591_project"
+        },
+        {
+          "heading": "INFO_591_Project",
+          "text": "```\n    pip install psycopg2\n    ```\n\n5. Enter database details in settings like this: \n    ```\n    DATABASES = {\n    'default': {\n        'ENGINE': 'django.db.backends.postgresql',\n        'NAME': 'Buynary_cart',\n        'USER': 'postgres',\n        'PASSWORD':'your_password',\n        'HOST':'localhost',\n        'PORT': '5432',\n        }\n    }\n    ```\n\n\n6. Make migrations: \n    ```\n    python manage.py makemigrations\n    ```\n7. Run Migrations:\n    ```\n    python manage.py migrate\n    ```\n8. Run sync db :\n    ```\n    python manage.py migrate --run-syncdb\n    ```\n\n9. With this query enter products in the products table:\n    ```\n   INSERT INTO public.\"Shopping_cart_system_product\" (name, price, category) VALUES\n    ('Laptop', 1000, 'Electronics'),\n    ('Smartphone', 500, 'Electronics'),\n    ('Headphones', 80, 'Electronics'),\n    ('T-Shirt', 20, 'Clothing'),\n    ('Jeans', 40, 'Clothing'),\n    ('Sneakers', 60, 'Clothing'),\n    ('Pain Reliever', 10, 'Pharmacy'),\n    ('Vitamins', 15, 'Pharmacy'),\n    ('Allergy Medication', 13, 'Pharmacy'),\n    ('Milk', 8, 'Groceries'),\n    ('Bread', 10, 'Groceries'),\n    ('Fresh Vegetables', 15,'Groceries');\n    ```\n\n11. Run the server:\n    ```\n    python manage.py runserver\n    ```\n12. You can now access the website through the link you get in the cmd after running the runserver command.",
+          "url": "https://github.com/vismayparekh/Buynary-Cart/blob/main/README.md#info_591_project"
+        }
+      ]
+    },
+    {
+      "repo": "chat-with-pdf-rag",
+      "url": "https://github.com/vismayparekh/chat-with-pdf-rag",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "🚀 Project Overview",
+          "text": "This project implements a **Chat with PDF system** using:\n\n-   LangChain\n-   Google Gemini (LLM + Embeddings)\n-   Qdrant (Vector Database)\n-   Docker (for Qdrant service)\n-   Python CLI interface\n\nThe system allows users to:\n\n👉 Ask questions about a PDF document\\\n👉 Retrieve relevant chunks from the PDF\\\n👉 Generate context-aware answers using Gemini\n\nThis is a complete **RAG (Retrieval-Augmented Generation) pipeline**.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#project-overview"
+        },
+        {
+          "heading": "🎯 Problem Statement",
+          "text": "Large Language Models (LLMs):\n\n-   Do NOT have access to your private PDFs\n-   Cannot remember custom documents\n-   May hallucinate when lacking context\n-   Cannot search long documents efficiently\n\nOrganizations need a way to:\n\n-   Query internal documents\n-   Extract knowledge from PDFs\n-   Build private AI assistants\n-   Avoid hallucinations\n-   Provide source citations (page numbers)\n\nThis project solves that by implementing a **RAG architecture**.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#problem-statement"
+        },
+        {
+          "heading": "✅ Eliminates Hallucinations",
+          "text": "Answers are generated strictly from retrieved PDF context.",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#eliminates-hallucinations"
+        },
+        {
+          "heading": "✅ Enables Private Document AI",
+          "text": "Useful for: - Enterprise documentation - Legal contracts - Financial\nreports - Research papers - Internal knowledge bases",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#enables-private-document-ai"
+        },
+        {
+          "heading": "✅ Scalable Architecture",
+          "text": "Can evolve into: - Enterprise AI assistant - Multi-document search\nsystem - Knowledge base chatbot - Internal company copilot\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#scalable-architecture"
+        },
+        {
+          "heading": "🏗️ Architecture Overview",
+          "text": "PDF\\\n↓\\\nText Chunking\\\n↓\\\nGemini Embeddings\\\n↓\\\nQdrant Vector Database\\\n↓\\\nUser Query\\\n↓\\\nSimilarity Search\\\n↓\\\nLLM Generates Answer Using Retrieved Context\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#architecture-overview"
+        },
+        {
+          "heading": "📁 Project Structure",
+          "text": "BUILDING CHAT WITH PDF PROJECT USING RAG/\n    │\n    ├── venv/\n    ├── .env\n    ├── all.pdf\n    ├── chat.py\n    ├── index.py\n    ├── docker-compose.yml\n    ├── requirements.txt\n    ├── README.md\n    └── .gitignore\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#project-structure"
+        },
+        {
+          "heading": "⚙️ Technologies Used",
+          "text": "-   Python 3.10+\n-   LangChain\n-   Google Generative AI (Gemini)\n-   Qdrant Vector Database\n-   Docker\n-   Dotenv\n-   Recursive Text Splitter\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#technologies-used"
+        },
+        {
+          "heading": "Step 1: Index PDF",
+          "text": "Run:\n\n    python index.py\n\nThis: - Loads PDF - Splits into chunks - Generates embeddings - Stores\nvectors in Qdrant\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#step-1-index-pdf"
+        },
+        {
+          "heading": "Step 2: Ask Questions",
+          "text": "Run:\n\n    python chat.py\n\nThis: - Accepts user query - Retrieves relevant chunks - Sends context\nto Gemini - Returns grounded answer with page references\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#step-2-ask-questions"
+        },
+        {
+          "heading": "🐳 Running Qdrant via Docker",
+          "text": "docker-compose up -d\n\nQdrant runs at:\n\n    http://localhost:6333\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#running-qdrant-via-docker"
+        },
+        {
+          "heading": "🔐 Environment Variables",
+          "text": "Create `.env` file:\n\n    GOOGLE_API_KEY=[redacted]\n\n⚠️ Never hardcode API keys.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#environment-variables"
+        },
+        {
+          "heading": "🚀 When To Use This Project",
+          "text": "-   Enterprise document search\n-   AI-powered knowledge base\n-   Research assistant\n-   Legal/financial document analysis\n-   Internal company chatbot\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#when-to-use-this-project"
+        },
+        {
+          "heading": "📈 Resume Value",
+          "text": "Demonstrates:\n\n-   RAG pipeline implementation\n-   Vector database integration\n-   Embedding generation\n-   LLM orchestration\n-   Docker-based deployment\n-   Context-aware AI systems\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#resume-value"
+        },
+        {
+          "heading": "🔮 Future Improvements",
+          "text": "-   Add web UI (Streamlit / FastAPI)\n-   Multi-PDF support\n-   Metadata filtering\n-   Citation formatting\n-   Streaming responses\n-   Cloud deployment\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/chat-with-pdf-rag/blob/main/readme.md#future-improvements"
+        }
+      ]
+    },
+    {
+      "repo": "Content-Sharing-Platform",
+      "url": "https://github.com/vismayparekh/Content-Sharing-Platform",
+      "summary": "",
+      "stack": [],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "CoreFoundationGenAI",
+      "url": "https://github.com/vismayparekh/CoreFoundationGenAI",
+      "summary": "Foundational Generative AI learning repository covering tokenization, prompting, structured outputs, CoT automation, and LLM APIs.",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "📌 What Is This Project?",
+          "text": "CoreFoundationGenAI is a hands-on foundational learning repository\ndesigned to help developers understand and implement core Generative AI\n(GenAI) concepts using modern Large Language Models (LLMs) such as\nOpenAI and Gemini.\n\nThis project walks step-by-step through:\n\n-   Tokenization\n-   Prompt Engineering\n-   Zero-shot & Few-shot prompting\n-   Structured outputs\n-   Chain-of-Thought reasoning\n-   Automated reasoning pipelines\n-   Persona-based prompting\n\nIt is structured as modular learning units so you can build strong\npractical understanding from basics to advanced prompt strategies.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#what-is-this-project"
+        },
+        {
+          "heading": "🧠 What Is Generative AI?",
+          "text": "Generative AI refers to AI systems that can generate:\n\n-   Text\n-   Code\n-   Summaries\n-   Structured data\n-   Logical reasoning\n-   Conversations\n\nThese systems are powered by Large Language Models (LLMs) like OpenAI\nGPT models and Google Gemini.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#what-is-generative-ai"
+        },
+        {
+          "heading": "🎯 Purpose of This Repository",
+          "text": "This repository is built to:\n\n-   Understand how LLMs work at a practical level\n-   Learn how prompts influence outputs\n-   Automate reasoning using structured techniques\n-   Compare multiple AI providers\n-   Build production-ready AI workflows\n\nIt is designed for:\n\n-   Developers entering GenAI\n-   Backend engineers integrating AI APIs\n-   Students learning prompt engineering\n-   AI engineers building reasoning systems\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#purpose-of-this-repository"
+        },
+        {
+          "heading": "📂 Project Structure",
+          "text": "CoreFoundationGenAI/\n    │\n    ├── 01-tokenization/\n    ├── 02-OpenAI/\n    ├── 03-GeminiAPI/\n    ├── 04-GeminiWithOpenAI/\n    ├── 05-ZeroShotPrompting/\n    ├── 06-FewShotPrompting/\n    ├── 07-StructuredOutputWithFewShot/\n    ├── 08-ChainOfThought(CoT)Prompting/\n    ├── 09-AutomateChainOfThought(CoT)Prompting/\n    ├── 10-PersonaPrompting/\n    │\n    ├── requirements.txt\n    └── README.md\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#project-structure"
+        },
+        {
+          "heading": "Definition",
+          "text": "Tokenization is the process of breaking text into smaller units called\ntokens. LLMs process input in tokens, not characters or words. Token\ncount directly affects cost, speed, and context limits.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Optimizing API cost\n-   Handling large prompts\n-   Debugging context window errors",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   Production AI apps\n-   Long-document summarization\n-   RAG pipelines\n-   Chatbots with memory\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use"
+        },
+        {
+          "heading": "Definition",
+          "text": "Using OpenAI models through API calls to generate text, summaries,\nstructured outputs, or reasoning results.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-1"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Building AI-powered backend services\n-   Integrating AI into web or mobile apps\n-   Automating workflows",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-1"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   SaaS platforms\n-   Customer support bots\n-   AI copilots\n-   Enterprise automation\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-1"
+        },
+        {
+          "heading": "Definition",
+          "text": "Using Google Gemini models for text generation and reasoning through\nGoogle's API.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-2"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Comparing model performance\n-   Designing multi-model systems\n-   Using Google Cloud ecosystem",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-2"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   Enterprise AI systems\n-   Multi-cloud architectures\n-   AI benchmarking environments\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-2"
+        },
+        {
+          "heading": "Definition",
+          "text": "Building systems that support multiple AI providers and abstract their\ndifferences into a unified interface.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-3"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Avoiding vendor lock-in\n-   Comparing quality and cost\n-   Designing flexible AI systems",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-3"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   Production AI platforms\n-   Enterprise AI infrastructure\n-   AI orchestration systems\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-3"
+        },
+        {
+          "heading": "Definition",
+          "text": "Providing direct instructions to the model without examples.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-4"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Simple tasks\n-   Quick automation\n-   Straightforward summarization",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-4"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   Text rewriting tools\n-   Basic chatbots\n-   Simple data extraction\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-4"
+        },
+        {
+          "heading": "Definition",
+          "text": "Providing examples in the prompt to guide model behavior and improve\nconsistency.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-5"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Classification tasks\n-   Controlled formatting\n-   Reducing output variability",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-5"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   Sentiment analysis\n-   Data labeling systems\n-   Information extraction pipelines\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-5"
+        },
+        {
+          "heading": "Definition",
+          "text": "Forcing AI responses into structured formats such as JSON for\nmachine-readability.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-6"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Storing outputs in databases\n-   Automation pipelines\n-   Backend processing",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-6"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   AI-driven dashboards\n-   API-based services\n-   Data processing systems\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-6"
+        },
+        {
+          "heading": "Definition",
+          "text": "Encouraging the model to reason step-by-step before giving a final\nanswer.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-7"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Complex reasoning tasks\n-   Mathematical problems\n-   Logical analysis",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-7"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   AI tutoring systems\n-   Financial analysis tools\n-   Decision-support systems\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-7"
+        },
+        {
+          "heading": "Definition",
+          "text": "Separating reasoning and execution programmatically to build structured\nAI workflows.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-8"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Building AI agents\n-   Multi-step automation\n-   Improving reliability",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-8"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   Agent-based systems\n-   Workflow orchestration engines\n-   Autonomous automation platforms\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-8"
+        },
+        {
+          "heading": "Definition",
+          "text": "Assigning a role or personality to influence AI tone and expertise.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#definition-9"
+        },
+        {
+          "heading": "When To Use",
+          "text": "-   Domain-specific assistants\n-   Professional tone control\n-   Specialized advisory systems",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#when-to-use-9"
+        },
+        {
+          "heading": "Where To Use",
+          "text": "-   Healthcare assistants\n-   Financial advisory bots\n-   Developer copilots\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#where-to-use-9"
+        },
+        {
+          "heading": "Clone Repository",
+          "text": "git clone https://github.com/YOUR_USERNAME/CoreFoundationGenAI.git\n    cd CoreFoundationGenAI",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#clone-repository"
+        },
+        {
+          "heading": "Create Virtual Environment",
+          "text": "python3 -m venv venv\n    source venv/bin/activate",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#create-virtual-environment"
+        },
+        {
+          "heading": "Install Requirements",
+          "text": "pip install -r requirements.txt",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#install-requirements"
+        },
+        {
+          "heading": "Add API Keys",
+          "text": "Create a `.env` file:\n\n    OPENAI_API_KEY=[redacted]\n    GEMINI_API_KEY=[redacted]\n\nDo NOT commit `.env` to GitHub.",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#add-api-keys"
+        },
+        {
+          "heading": "Run a Module",
+          "text": "Example:\n\n    cd 08-ChainOfThought(CoT)Prompting\n    python main.py\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#run-a-module"
+        },
+        {
+          "heading": "🔥 Skills You Gain",
+          "text": "-   Prompt engineering mastery\n-   LLM API integration\n-   Structured AI output design\n-   Reasoning automation\n-   Multi-provider AI architecture understanding\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/CoreFoundationGenAI/blob/main/README.md#skills-you-gain"
+        }
+      ]
+    },
+    {
+      "repo": "COVID-19-Prediction-Model",
+      "url": "https://github.com/vismayparekh/COVID-19-Prediction-Model",
+      "summary": "",
+      "stack": [],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "Development-of-an-Advanced-Information-Retrieval-System",
+      "url": "https://github.com/vismayparekh/Development-of-an-Advanced-Information-Retrieval-System",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "Enhancing-Prehospital-Triage-Efficacy-through-Machine-Learning",
+      "url": "https://github.com/vismayparekh/Enhancing-Prehospital-Triage-Efficacy-through-Machine-Learning",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "flagship-feature-flags",
+      "url": "https://github.com/vismayparekh/flagship-feature-flags",
+      "summary": "",
+      "stack": [
+        "TypeScript"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "FlagShip — Feature Flags Platform",
+          "text": "FlagShip is a portfolio-grade **Feature Flags + Targeting + Rollouts** platform:\n- Multi-tenant: **Organizations → Projects → Environments**\n- **Feature flags** with per-environment state (enabled + rollout %)\n- **Targeting rules** (basic clause builder) + deterministic rollout\n- **RBAC** (Owner/Admin/Developer/Viewer)\n- **Audit log** (tracks meaningful changes)\n- Public **SDK evaluate endpoint** (protected by per-environment client key)\n- Polished **React + Tailwind** UI\n- **Django Admin** with superuser access (superuser sees everything)",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#flagship--feature-flags-platform"
+        },
+        {
+          "heading": "🌐 Live Demo",
+          "text": "- Frontend (Web App): https://flagship-feature-flags.vercel.app  \n- Backend (API Base): https://flagship-feature-flags.onrender.com  \n- Health Check: https://flagship-feature-flags.onrender.com/api/health/  \n- Django Admin: https://flagship-feature-flags.onrender.com/admin/  \n\n> Note: Render Free can “sleep” when idle. First API request may take ~30–60 seconds.\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#live-demo"
+        },
+        {
+          "heading": "What is FlagShip?",
+          "text": "FlagShip is a **feature flags platform** (similar to LaunchDarkly) that helps teams **release and control features safely** without redeploying code.\n\nInstead of pushing a risky change directly to 100% users, you can:\n- Turn a feature **ON/OFF instantly**\n- Roll it out to **5% → 20% → 50% → 100%** gradually\n- Target only specific users (example: `vip_*`, country = `US`, plan = `pro`)\n- Track who changed what using an **audit log**\n\nThis is exactly how real companies ship changes in production without breaking things.\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#what-is-flagship"
+        },
+        {
+          "heading": "Why is it useful?",
+          "text": "In real production systems, releasing features is risky:\n- A new UI/checkout can break payments\n- A fraud rule change can block real customers\n- A backend migration can increase latency\n\nFlagShip solves this by giving you:\n✅ **Safe rollouts** (gradual release)  \n✅ **Instant rollback** (turn OFF in 1 second)  \n✅ **Targeted release** (only certain users get it)  \n✅ **Multi-environment control** (staging vs prod)  \n✅ **Enterprise access control** (RBAC)  \n✅ **Audit trail** (compliance + debugging)\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#why-is-it-useful"
+        },
+        {
+          "heading": "Real-world examples",
+          "text": "You would use this platform when:\n- You want to test a new checkout with 10% users first\n- You want only internal employees to see a “beta” feature\n- You want to enable a feature only for premium customers\n- You want to roll back instantly if errors increase\n- You want full tracking for compliance (finance/healthcare)\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#real-world-examples"
+        },
+        {
+          "heading": "What makes this project “enterprise-grade”?",
+          "text": "FlagShip is built like a real enterprise SaaS product:\n- Multi-tenant structure: **Organizations → Projects → Environments**\n- **RBAC permissions** (Owner/Admin/Developer/Viewer)\n- **Audit log** for every meaningful change\n- Deterministic rollout (same user gets consistent results)\n- Public **SDK Evaluate** endpoint protected by a client key\n- Clean professional UI (React + Tailwind)\n- Django Admin (superuser sees all data like a platform admin)",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#what-makes-this-project-enterprise-grade"
+        },
+        {
+          "heading": "Table of Contents",
+          "text": "- [Features](#features)\n- [Tech Stack](#tech-stack)\n- [Architecture](#architecture)\n- [Quick Start (Docker)](#quick-start-docker--recommended)\n- [First Run: End-to-End Example](#first-run-end-to-end-example)\n- [SDK Evaluate API](#sdk-evaluate-api)\n- [RBAC (Who can do what)](#rbac-who-can-do-what)\n- [Environment Variables](#environment-variables)\n- [Local Setup (No Docker)](#local-setup-no-docker)\n- [Troubleshooting](#troubleshooting)\n- [GitHub: Push the project](#github-push-the-project)\n- [Deployment Options (Recommended)](#deployment-options-recommended)\n- [Roadmap Ideas](#roadmap-ideas)\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#table-of-contents"
+        },
+        {
+          "heading": "Feature Flags",
+          "text": "- Create a flag once per Project\n- Each Environment has its own state:\n  - `enabled` (true/false)\n  - `rollout_percentage` (0–100)",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#feature-flags"
+        },
+        {
+          "heading": "Targeting Rules",
+          "text": "- Per-flag-state rules:\n  - Priority ordering (lower runs first)\n  - Clause matching (field/op/value)\n  - Optional per-rule rollout %\n  - Variation output (basic boolean value)",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#targeting-rules"
+        },
+        {
+          "heading": "SDK Tester behavior",
+          "text": "- Deterministic rollout:\n  - Same user key always gets same result for a given flag\n  - Useful for safe production ramp-ups\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#sdk-tester-behavior"
+        },
+        {
+          "heading": "Tech Stack",
+          "text": "**Backend**\n- Python 3.11\n- Django + Django REST Framework\n- SimpleJWT (access/refresh tokens)\n- PostgreSQL (Docker), SQLite fallback (local)\n\n**Frontend**\n- React + TypeScript (Vite)\n- TailwindCSS\n- React Router\n- Axios\n- Lucide icons\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#tech-stack"
+        },
+        {
+          "heading": "Architecture",
+          "text": "**UI (React)** talks to **API (Django REST)** via JWT auth.\n\n**SDK Evaluate endpoint** is public but protected using the environment **client key**:\n- `POST /api/sdk/evaluate/`\n- `X-Client-Key: `\n- Returns all flag decisions for the given environment + user.\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#architecture"
+        },
+        {
+          "heading": "1) Prereqs",
+          "text": "- Docker + Docker Compose",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#1-prereqs"
+        },
+        {
+          "heading": "2) Start everything",
+          "text": "```bash\ncd flagship-feature-flags\ndocker compose up --build\n```\n\nServices:\n- Frontend: http://localhost:5173\n- Backend API health: http://localhost:8000/api/health/\n- Django Admin: http://localhost:8000/admin/",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#2-start-everything"
+        },
+        {
+          "heading": "3) Create superuser (admin)",
+          "text": "In a new terminal:\n```bash\ndocker compose exec backend python manage.py createsuperuser\n```",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#3-create-superuser-admin"
+        },
+        {
+          "heading": "4) Login",
+          "text": "- Register a normal user in the UI (recommended for testing multi-tenancy), OR\n- Login as the superuser (superuser can access everything)",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#4-login"
+        },
+        {
+          "heading": "5) Stop / start later",
+          "text": "```bash\n# stop containers\ndocker compose down\n\n# start again\ndocker compose up\n```\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#5-stop--start-later"
+        },
+        {
+          "heading": "First Run: End-to-End Example",
+          "text": "This is a full real-world flow to confirm EVERYTHING works.",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#first-run-end-to-end-example"
+        },
+        {
+          "heading": "Step 1 — Create a normal user",
+          "text": "1. Open UI: http://localhost:5173\n2. Go to **Register**\n3. Create a user (example):\n   - Email: `alice@test.com`\n   - Password: [redacted]\n4. Login\n\n✅ Expected: your first org is created (or you can create org from UI if enabled).\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#step-1--create-a-normal-user"
+        },
+        {
+          "heading": "Step 2 — Create a project and environments",
+          "text": "1. Go to **Projects**\n2. Click **New Project**\n   - Name: `Payments Platform`\n   - Key: `payments`\n   - Description: `Checkout & payments services`\n3. Click the project → add environments:\n   - `Staging` / `stage`\n   - `Production` / `prod`\n\n✅ Expected:\n- Environments show client/server keys\n- Copy button works\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#step-2--create-a-project-and-environments"
+        },
+        {
+          "heading": "Step 3 — Create feature flags",
+          "text": "1. Go to **Feature Flags**\n2. Select:\n   - Project: `Payments Platform`\n   - Environment: `Production (prod)`\n3. Click **New Flag**\n   - Name: `New Checkout`\n   - Key: `new_checkout`\n   - Description: `Enable new checkout UI`\n\n✅ Expected:\n- You see the flag row\n- Toggle works (Enabled on/off)\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#step-3--create-feature-flags"
+        },
+        {
+          "heading": "Step 4 — Rollout % test",
+          "text": "1. In **Production**, enable the flag\n2. Click the rollout pill (ex: `100%`)\n3. Set rollout to `20%`, Save\n\n✅ Expected:\n- Pill updates to 20%\n- SDK tester shows `reason: rollout_excluded` for many users\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#step-4--rollout--test"
+        },
+        {
+          "heading": "Step 5 — Rules test (target VIP users)",
+          "text": "1. Click **Rules** icon on `new_checkout`\n2. Add rule:\n   - Priority: `0`\n   - Rollout: `100`\n   - Variation: `true`\n   - Clause: `User key` → `starts_with` → `vip_`\n3. Save\n\n✅ Expected:\n- `vip_123` gets `reason: rule_match` + `value: true`\n- normal users still follow rollout/default\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#step-5--rules-test-target-vip-users"
+        },
+        {
+          "heading": "Endpoint",
+          "text": "`POST /api/sdk/evaluate/`",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#endpoint"
+        },
+        {
+          "heading": "Auth",
+          "text": "Header:\n- `X-Client-Key: `\n\nBody example:\n```json\n{\n  \"user\": {\n    \"key\": \"user_123\",\n    \"email\": \"user@example.com\",\n    \"country\": \"US\",\n    \"plan\": \"pro\",\n    \"segment\": \"beta\"\n  }\n}\n```",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#auth"
+        },
+        {
+          "heading": "Curl example",
+          "text": "```bash\ncurl -X POST \"http://localhost:8000/api/sdk/evaluate/\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-Client-Key: YOUR_ENV_CLIENT_KEY\" \\\n  -d '{\"user\":{\"key\":\"user_123\",\"email\":\"user@example.com\",\"country\":\"US\",\"plan\":\"pro\"}}'\n```\n\nResponse example:\n```json\n{\n  \"environment\": \"prod\",\n  \"flags\": {\n    \"new_checkout\": {\n      \"value\": false,\n      \"reason\": \"rollout_excluded\",\n      \"variation\": { \"on\": true, \"off\": false }\n    }\n  }\n}\n```\n\n**Reason meanings**\n- `off` → flag disabled in this env\n- `rollout_excluded` → flag enabled but user falls outside rollout %\n- `rule_match` → first matching rule returned a value\n- `default` → no rules matched; default variation returned\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#curl-example"
+        },
+        {
+          "heading": "RBAC (Who can do what)",
+          "text": "Roles:\n- `viewer` → read-only\n- `developer` → create/update flags, states, rules\n- `admin` → higher-level project/org actions (varies by implementation)\n- `owner` → full org control\n\n**Superuser**\n- Sees all orgs/projects/environments/flags across all users\n- Bypasses org membership checks\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#rbac-who-can-do-what"
+        },
+        {
+          "heading": "Backend (`backend/.env`)",
+          "text": "Common local values:\n```env\nDJANGO_DEBUG=1\nDJANGO_SECRET_KEY=dev-secret-change-me\nDJANGO_ALLOWED_HOSTS=localhost,127.0.0.1\n\nCORS_ALLOWED_ORIGINS=http://localhost:5173\nCSRF_TRUSTED_ORIGINS=http://localhost:5173\n\n# Docker/Postgres (compose) example:\nDATABASE_URL=postgres://postgres:postgres@db:5432/postgres\n```\n\n**Production notes**\n- Set `DJANGO_DEBUG=0`\n- Use a strong `DJANGO_SECRET_KEY`\n- Set `DJANGO_ALLOWED_HOSTS=your-domain.com`\n- Set CORS/CSRF origins to your frontend domain",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#backend-backendenv"
+        },
+        {
+          "heading": "Frontend (`frontend/.env`)",
+          "text": "```env\nVITE_API_BASE_URL=http://localhost:8000\n```\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#frontend-frontendenv"
+        },
+        {
+          "heading": "Backend",
+          "text": "```bash\ncd backend\npython -m venv .venv\nsource .venv/bin/activate   # mac/linux\n# .venv\\Scripts\\activate    # windows\n\npip install -r requirements.txt\ncp .env.example .env\npython manage.py migrate\npython manage.py createsuperuser\npython manage.py runserver\n```\n\nBackend: http://localhost:8000",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#backend"
+        },
+        {
+          "heading": "Frontend",
+          "text": "```bash\ncd frontend\nnpm install\ncp .env.example .env\nnpm run dev\n```\n\nFrontend: http://localhost:5173\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#frontend"
+        },
+        {
+          "heading": "1) CORS error for `X-Client-Key`",
+          "text": "If you see:\n`Request header field x-client-key is not allowed by Access-Control-Allow-Headers`\n\nFix in Django settings:\n- ensure CORS is configured to allow `X-Client-Key` header\n- then restart backend container",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#1-cors-error-for-x-client-key"
+        },
+        {
+          "heading": "2) 404 favicon.ico",
+          "text": "This is harmless during dev. If you want to fix it:\n- add a favicon to `frontend/public/favicon.ico`",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#2-404-faviconico"
+        },
+        {
+          "heading": "3) Reset DB fully (Docker)",
+          "text": "⚠️ This deletes all data:\n```bash\ndocker compose down -v\ndocker compose up --build\n```",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#3-reset-db-fully-docker"
+        },
+        {
+          "heading": "4) View logs",
+          "text": "```bash\ndocker compose logs -f backend\ndocker compose logs -f frontend\n```\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#4-view-logs"
+        },
+        {
+          "heading": "GitHub: Push the project",
+          "text": "From the repo root (`flagship-feature-flags/`):\n```bash\ngit init\ngit add .\ngit commit -m \"Initial commit: FlagShip feature flags platform\"\n```\n\nCreate a repo on GitHub (empty), then:\n```bash\ngit branch -M main\ngit remote add origin https://github.com//.git\ngit push -u origin main\n```\n\nRecommended `.gitignore` checks:\n- Make sure you are NOT committing:\n  - `.env`\n  - `db.sqlite3`\n  - `node_modules/`\n  - python `__pycache__/`\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#github-push-the-project"
+        },
+        {
+          "heading": "Option A (Simple): Deploy Backend + Frontend separately",
+          "text": "**Backend**\n- Deploy Django API (Docker) on any platform that supports containers\n- Use Postgres in production\n- Run migrations on deploy\n\n**Frontend**\n- Build static site and deploy to Netlify/Vercel, set:\n  - `VITE_API_BASE_URL=https://your-backend-domain`",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#option-a-simple-deploy-backend--frontend-separately"
+        },
+        {
+          "heading": "Option B (All-in-one): Docker deploy",
+          "text": "- Deploy `docker-compose.yml` to a VM (DigitalOcean / AWS EC2 / Lightsail)\n- Put Nginx in front (TLS + routing)\n\n**Production checklist**\n- DEBUG off\n- proper ALLOWED_HOSTS\n- Postgres managed DB\n- secure SECRET_KEY\n- HTTPS enabled\n- rotate keys as needed\n\n---",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#option-b-all-in-one-docker-deploy"
+        },
+        {
+          "heading": "Roadmap Ideas",
+          "text": "To make it even more “enterprise”:\n- Multi-variation flags (string/number/json)\n- Segments (saved audiences)\n- Prerequisites (flag depends on other flag)\n- Approvals / change requests\n- Webhooks + event streaming\n- Metrics: flag toggles graph, rollout trends, impact insights",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/main/README.md#roadmap-ideas"
+        }
+      ]
+    },
+    {
+      "repo": "FormBuilder-Project",
+      "url": "https://github.com/vismayparekh/FormBuilder-Project",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "Hugging-Face-full-training",
+      "url": "https://github.com/vismayparekh/Hugging-Face-full-training",
+      "summary": "",
+      "stack": [
+        "Jupyter Notebook"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "README",
+          "text": "Welcome To LLM course of Hugging Face",
+          "url": "https://github.com/vismayparekh/Hugging-Face-full-training/blob/main/readme.md"
+        }
+      ]
+    },
+    {
+      "repo": "Image-Generation-with-MNIST-Dataset-using-GAN",
+      "url": "https://github.com/vismayparekh/Image-Generation-with-MNIST-Dataset-using-GAN",
+      "summary": "",
+      "stack": [
+        "Jupyter Notebook"
+      ],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "Little-Lemon-Project",
+      "url": "https://github.com/vismayparekh/Little-Lemon-Project",
+      "summary": "",
+      "stack": [],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "local-llm-deployment",
+      "url": "https://github.com/vismayparekh/local-llm-deployment",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "📌 Project Overview",
+          "text": "This project demonstrates how to deploy a **Local Large Language Model\n(LLM)** using:\n\n-   FastAPI (API Layer)\n-   Ollama (Local LLM Runtime)\n-   Gemma 2B Model\n-   HuggingFace Transformers (Multimodal Example)\n\nThe system allows users to interact with a locally running AI model via\nREST APIs without relying on external cloud-based LLM providers.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#project-overview"
+        },
+        {
+          "heading": "🎯 Problem Statement",
+          "text": "Most AI applications today depend on cloud-based APIs (OpenAI, etc.).\nWhile convenient, this introduces:\n\n-   🔒 Data privacy risks\n-   💰 API usage costs\n-   🌐 Internet dependency\n-   ⏳ Latency issues\n-   📦 Limited customization\n\nOrganizations handling sensitive financial, healthcare, or enterprise\ndata require:\n\n-   Fully local inference\n-   No external API calls\n-   Cost-controlled AI usage\n-   Customizable deployment\n\nThis project solves that problem by building a **self-hosted AI system**\nusing open-source models.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#problem-statement"
+        },
+        {
+          "heading": "✅ Data Privacy",
+          "text": "All inference happens locally. No external API calls.",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#data-privacy"
+        },
+        {
+          "heading": "✅ Cost Control",
+          "text": "No per-token API billing.",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#cost-control"
+        },
+        {
+          "heading": "✅ Offline Capability",
+          "text": "Runs without internet after model download.",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#offline-capability"
+        },
+        {
+          "heading": "✅ Full Control",
+          "text": "You control model selection, system prompts, and deployment\narchitecture.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#full-control"
+        },
+        {
+          "heading": "🏗 Architecture Overview",
+          "text": "User → FastAPI → Ollama → Gemma Model → Response → JSON API Output",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#architecture-overview"
+        },
+        {
+          "heading": "Flow:",
+          "text": "1.  User sends request to `/chat`\n2.  FastAPI receives the message\n3.  Ollama forwards the message to Gemma\n4.  Model generates response locally\n5.  FastAPI returns JSON response\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#flow"
+        },
+        {
+          "heading": "📁 Project Structure",
+          "text": "LOCAL-LLM-DEPLOYMENT/\n    │\n    ├── ollama-fastAPI/\n    │   ├── server.py\n    │\n    ├── HuggingFace-Basic/\n    │   ├── main.py\n    │\n    ├── requirements.txt\n    ├── README.md\n    └── .gitignore\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#project-structure"
+        },
+        {
+          "heading": "⚙️ Technologies Used",
+          "text": "-   Python 3.10+\n-   FastAPI\n-   Uvicorn\n-   Ollama\n-   HuggingFace Transformers\n-   Torch\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#technologies-used"
+        },
+        {
+          "heading": "1️⃣ Install Ollama",
+          "text": "Download from: https://ollama.com/download",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#1-install-ollama"
+        },
+        {
+          "heading": "2️⃣ Pull Model",
+          "text": "ollama pull gemma:2b",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#2-pull-model"
+        },
+        {
+          "heading": "3️⃣ Start Ollama",
+          "text": "ollama serve",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#3-start-ollama"
+        },
+        {
+          "heading": "4️⃣ Install Dependencies",
+          "text": "pip install -r requirements.txt",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#4-install-dependencies"
+        },
+        {
+          "heading": "5️⃣ Run FastAPI Server",
+          "text": "uvicorn server:app --reload\n\nServer runs at: http://127.0.0.1:8000\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#5-run-fastapi-server"
+        },
+        {
+          "heading": "Root Endpoint",
+          "text": "GET /\n\nResponse: { \"Hello\": \"World\" }\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#root-endpoint"
+        },
+        {
+          "heading": "Chat Endpoint",
+          "text": "POST /chat\n\nBody: { \"message\": \"Explain machine learning in simple terms\" }\n\nResponse: { \"response\": \"Machine learning is...\" }\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#chat-endpoint"
+        },
+        {
+          "heading": "🔐 Security & Privacy Benefits",
+          "text": "-   Fully local inference\n-   No external API calls\n-   Enterprise-ready architecture\n-   Prevents sensitive data leakage\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#security--privacy-benefits"
+        },
+        {
+          "heading": "🚀 Future Improvements",
+          "text": "-   Streaming responses\n-   Conversation memory\n-   Authentication layer\n-   Docker support\n-   Kubernetes deployment\n-   RAG integration\n-   Vector database integration\n-   Monitoring & logging\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#future-improvements"
+        },
+        {
+          "heading": "📈 Resume Value",
+          "text": "This project demonstrates:\n\n-   Backend API development\n-   AI system integration\n-   Local LLM deployment\n-   Model orchestration\n-   Multimodal AI handling\n-   Production system design thinking\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/local-llm-deployment/blob/main/readme.md#resume-value"
+        }
+      ]
+    },
+    {
+      "repo": "maintainerlens",
+      "url": "https://github.com/vismayparekh/maintainerlens",
+      "summary": "AI assistant for summarizing, classifying, and finding duplicate GitHub issues",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "MaintainerLens",
+          "text": "AI assistant for triaging GitHub issues and preparing pull request reviews.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#maintainerlens"
+        },
+        {
+          "heading": "Project links",
+          "text": "| Resource | What you can explore |\n| --- | --- |\n| [Live app on Render](https://maintainerlens-live.onrender.com/) | Load public GitHub repositories, triage issues, and generate replies and PR review briefs. |\n| [GitHub source code](https://github.com/vismayparekh/maintainerlens) | Browse the Vue frontend, FastAPI backend, setup instructions, and tests. |\n| [Hugging Face Space](https://huggingface.co/spaces/vismayparekh/maintainerlens-demo) | Walk through saved examples and benchmark results. |\n| [Hugging Face benchmark dataset](https://huggingface.co/datasets/vismayparekh/maintainerlens-benchmark) | Explore the issue-classification and duplicate-retrieval benchmarks. |\n| [Hugging Face classifier and model card](https://huggingface.co/vismayparekh/maintainerlens-issue-classifier) | Download the trained issue classifier and read its holdout results. |\n| [Live FastAPI docs](https://maintainerlens-live.onrender.com/docs) | Explore the API endpoints in Swagger UI. |\n| [Evaluation report](data/evaluation/2026-11-27-results.md) | See live response times, classifier comparisons, and the LoRA experiment. |\n| [Assistant quality review](data/evaluation/assistant-quality-review.md) | Review findings on reply accuracy, PR checklists, and issue labels. |",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#project-links"
+        },
+        {
+          "heading": "Portfolio demo",
+          "text": "The static Vue build shows curated issues, pull requests, and discussions from\nscikit-learn and pandas. It includes saved severity and label suggestions, a\nrelated-issue match, PR review briefs, an edited reply, and a discussion with\nan accepted answer. It also shows the classification, duplicate-retrieval, and\nPR checklist benchmark results. Descriptions are paraphrased and link to the\noriginal public GitHub records.\n\nBuild and preview the portfolio version locally without starting FastAPI:\n\n```bash\ncd frontend\nnpm ci\nnpm run build:demo\nnpm run preview -- --outDir dist-demo\n```\n\nThe portfolio build runs in the browser with bundled examples. The Docker\napp below provides live GitHub loading, private-reporting guidance, new AI\nsuggestions, and review storage.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#portfolio-demo"
+        },
+        {
+          "heading": "Run the Docker demo",
+          "text": "Build the image and open the dashboard at `http://127.0.0.1:7860`:\n\n```bash\ndocker build -t maintainerlens-demo .\ndocker run --rm -p 127.0.0.1:7860:7860 \\\n  --mount source=maintainerlens-demo-data,target=/app/data \\\n  maintainerlens-demo\n```\n\nFastAPI serves the compiled Vue dashboard and API on the same port. The named\nvolume keeps reply and issue reviews between container restarts. Public issue\nand PR loading works without a token. To enable Hugging Face generation or\nuse GitHub authentication, add `--env-file .env` to `docker run`. To enable\nsemantic related-issue search, add `-e MAINTAINERLENS_SEMANTIC_SEARCH=1`. The\nfirst semantic lookup downloads the embedding model. Mount a second named\nvolume at `/app/.cache` to reuse the downloaded model across runs.\n\nCheck the packaged dashboard and API, including live public repository loading:\n\n```bash\npython tests/smoke_demo.py http://127.0.0.1:7860 --repository psf/requests\n```\n\nGitHub Actions runs the Python tests, builds Vue, and starts the Docker demo on\npushes and pull requests. The CI smoke test exercises health, built assets,\nrepository API routing, and public hosting restrictions without GitHub or\nHugging Face credentials.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#run-the-docker-demo"
+        },
+        {
+          "heading": "Host the live demo on Render",
+          "text": "The [Render blueprint](render.yaml) builds the existing Dockerfile as one\nFree web service with `/api/health` as its health check. Connect this repository\nin the Render dashboard and create a Blueprint from the branch containing\n`render.yaml`. Use a workspace without a payment method for a preview that\nsuspends when included usage runs out. The service can take about a minute\nto wake after inactivity. [Render Free limits](https://render.com/docs/free)\n\nHosted mode lets visitors browse current public issues and pull requests\nusing GitHub REST. Set `GITHUB_TOKEN` in Render's environment settings with\nread access to public repositories. Hosted REST calls authenticate only after\nverifying the repository is public. Discussions also uses this token.\nHosted review storage and export are disabled. The local Docker run keeps\nthem available.\n\nTo enable fresh AI generation, add an inference credential as `HF_TOKEN`\nand optionally set `HF_MODEL` in the Render environment. The Blueprint\nenables `MAINTAINERLENS_PUBLIC_GENERATION=1`, so visitors can generate issue\nsummaries, replies, and PR briefs without an access key. All visitors share\n10 generation attempts per UTC day on the running service. An instance\nrestart resets the counter. Track actual provider charges in\n[Hugging Face inference usage](https://huggingface.co/settings/inference-providers/overview).\n\nSet `MAINTAINERLENS_PUBLIC_GENERATION=0` to require the generated\n`MAINTAINERLENS_DEMO_ACCESS_KEY` for generation again. API clients pass that\nkey in the `X-MaintainerLens-Access-Key` request header. Keep provider\ncredentials in Render's environment settings.\n\nFor a deployment created without a provider key, run the credential-free\nsmoke test against its HTTPS URL:\n\n```bash\npython tests/smoke_demo.py https://.onrender.com",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#host-the-live-demo-on-render"
+        },
+        {
+          "heading": "Host the live demo on Render",
+          "text": "--public-demo\n```",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#host-the-live-demo-on-render"
+        },
+        {
+          "heading": "Run locally",
+          "text": "Create and activate a virtual environment, then install the dependencies:\n\n```bash\npython3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\n```\n\nStart the Vue frontend and Python API in separate terminals.\n\nTerminal 1, from the repository root:\n\n```bash\nuvicorn app.api:app --reload --host 127.0.0.1 --port 8000\n```\n\nTerminal 2:\n\n```bash\ncd frontend\nnpm install\nnpm run dev\n```\n\nOpen the Vite URL shown in the terminal (usually `http://localhost:5173`) and\nenter a public GitHub repository as `owner/repo` or as a GitHub URL. The app\nfetches up to 20 recent open issues to review and up to 100 recently updated\nclosed issues as historical candidates, excluding pull requests. No GitHub\ntoken is required for this first version.\n\nThe original Gradio interface remains available from the repository root as a\nlegacy alternative:\n\n```bash\npython -m app.app\n```\n\nThe Vue interface shows a searchable, category-filterable inbox beside the\nselected issue's description and related issues. Potential matches compare each\nopen issue against the other open issues in the current batch and the fetched\nclosed-issue history. Up to three ranked suggestions link to candidate issues.\nSimilarity scores are signals, not probabilities, and suggestions are not\nconfirmed duplicates. Review them before taking action.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#run-locally"
+        },
+        {
+          "heading": "Review suggested GitHub labels",
+          "text": "After fetching an issue inbox, open an issue to see **Suggested GitHub labels**\nbelow its description. MaintainerLens reads the repository's label catalog\nonce per inbox and uses the exact GitHub label names. It can suggest one\ncategory label and up to two topics supported by the title. It skips existing\nlabels, archived labels, and extra category labels when a category is already\npresent. Use the issue link to apply any suggestions you agree with on GitHub.\n\nAPI callers can request suggestions with\n`GET /api/issues?repository=owner/repo&include_label_suggestions=true`.\nSuggestions are returned as `suggested_labels` on each issue. A catalog\nfailure sets `label_suggestions_status` to `unavailable` and still returns the\nissues and their related context. The portfolio build uses bundled examples.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#review-suggested-github-labels"
+        },
+        {
+          "heading": "Review issue severity",
+          "text": "The live Issues inbox suggests **High** for reported startup blockers or\ndata loss, **Moderate** for a concrete failure in a workflow, and **Low**\nfor an explicitly cosmetic or wording issue. It shows **Needs review** when\nthe reported impact is unclear or the issue is a question or feature request.\nEach suggestion includes its reason. The inbox keeps its existing order.\n\nUse **Severity decision** to save your choice in the current browser, or\nchoose **Use suggestion** to clear your override. The issue API returns the\noriginal suggestion under `severity` with a `level` and `reason`. The browser\nchoice is local to the issue and device.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#review-issue-severity"
+        },
+        {
+          "heading": "Route possible security reports",
+          "text": "When an issue has a security-related label or its visible text contains a\nvulnerability signal, the issue view offers the repository's GitHub security\npage and security policy. Use **Report a vulnerability** on GitHub when the\nrepository enables it. The policy may provide a private contact instead.\n**Copy private-reporting reply** copies a short message that keeps further\ntechnical details out of the public thread.\n\nFlagged issues use the local reporting guidance and stay out of related-issue\nresults and AI requests. The API returns the guidance as `security_guidance`.\nIts reply endpoint returns a local message and an empty checklist when it\ndetects a possible security report in the submitted text.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#route-possible-security-reports"
+        },
+        {
+          "heading": "Read public GitHub Discussions",
+          "text": "Set `GITHUB_TOKEN` in the backend environment using a token with read access to\nthe public repository's Discussions, then restart FastAPI. Choose\n**Discussions**, enter a repository such as `pandas-dev/pandas`, and select\n**Fetch discussions**. Open a thread to read its post, existing labels, accepted\nanswer when available, and a preview of up to five recent comments.\n\nThe API exposes `GET /api/discussions?repository=owner/repo&limit=10` and\n`GET /api/discussions/{number}?repository=owner/repo`. A repository with\nDiscussions disabled has a separate empty state. Use the thread link for the\nfull conversation.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#read-public-github-discussions"
+        },
+        {
+          "heading": "Review public pull requests",
+          "text": "In the Vue dashboard, switch to **Pull requests**, enter a public GitHub\nrepository, and select **Fetch pull requests**. The inbox lists up to 20\nrecently updated open pull requests, including drafts. Select a pull request\nto see its description, branches, total changed-file count, line counts, and\na preview of up to 20 files. Issue references come from closing keywords and\nGitHub issue links in the description.\n\nClick **Generate review brief** for a summary and review checklist. Only this\naction sends the selected description and file metadata to the configured\nHugging Face provider. The brief uses those inputs to suggest what to check.\nOpen the pull request on GitHub to inspect the diff and review status.\n\nThe equivalent API routes are `GET /api/pull-requests`,\n`GET /api/pull-requests/{number}`, and `POST /api/pull-requests/{number}/analyze`.\nPass `repository=owner/repo` to each route. If you use a fine-grained token,\nenable read access to pull requests for the repository.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#review-public-pull-requests"
+        },
+        {
+          "heading": "Evaluate PR review briefs",
+          "text": "The [PR development manifest](data/evaluation/pr-review-development.csv)\ncontains six public PRs across scikit-learn and pandas, with two each for\ndocumentation, bug fixes, and tests. Capture their metadata and generate one\nbrief per PR:\n\n```bash\npython -m app.pr_benchmark generate data/evaluation/pr-review-development.csv \\\n  --snapshot data/evaluation/snapshots/pr-review-development.json \\\n  --output data/evaluation/snapshots/pr-review-development-run-1.jsonl\n```\n\nThe snapshot freezes PR descriptions and file metadata. A new run can use\nthe same snapshot with a fresh output path. Each result records the model,\nelapsed inference time, and run ID. The scorer associates grades with the\nspecific generated run. Snapshots and generated drafts stay local.\n\nRead the captured description and file metadata before grading the brief.\nScore each dimension on a 0–2 scale. Give 2 for fully meeting the criterion,\n1 for a useful result that needs a meaningful correction, and 0 for an absent\nor materially misleading result.\n\n| Dimension | Full-credit criterion |\n| --- | --- |\n| Change accuracy | Describes the visible scope correctly and attributes unverified results to the PR author. |\n| Author intent | Captures the main purpose and preserves qualifications, uncertainty, and crossed-out proposals. |\n| Actionable review checks | Provides concrete, PR-specific verification steps and avoids unsupported claims about implementation or tests. |\n\nThe first development run (Nov 26, 2026) generated all six briefs using the\nconfigured DeepSeek V4.1 Flash model. An assistant graded each brief against\nthe captured metadata. This is a development baseline with one reviewer.\n\n| Dimension | Score | Full-credit briefs |\n| --- | ---: | ---: |\n| Change accuracy | 12/12 | 6/6 |\n| Author intent | 12/12 |",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#evaluate-pr-review-briefs"
+        },
+        {
+          "heading": "Evaluate PR review briefs",
+          "text": "6/6 |\n| Actionable review checks | 10/12 | 4/6 |\n\nThe [grade sheet](data/evaluation/pr-review-development-grades.csv) records\nthe findings and suggested corrections. The weaker checklists spent time on\nPR-template fields or broadened review to a case the author excluded. Score\nthe existing run locally without calling the model again:\n\n```bash\npython -m app.pr_benchmark score \\\n  data/evaluation/snapshots/pr-review-development-run-1.jsonl \\\n  data/evaluation/pr-review-development-grades.csv\n```",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#evaluate-pr-review-briefs"
+        },
+        {
+          "heading": "Collect human PR feedback in Argilla",
+          "text": "Install the optional SDK with `python -m pip install -r requirements-argilla.txt`.\nUse an Argilla 2.8 server and set `ARGILLA_API_URL` and `ARGILLA_API_KEY` for\nits owner account. See the [Argilla deployment guide](https://docs.argilla.io/latest/getting_started/how-to-deploy-argilla-with-docker/)\nfor another machine. The local setup in this workspace is available at\n`http://127.0.0.1:6900` and keeps its login in the ignored\n`.cache/argilla-local/credentials.env` file.\nAfter a restart of this machine, run `bash .cache/argilla-local/start-local.sh`\nfrom the project root to bring the existing local review server back up.\n\nImport the same captured PRs and generated briefs used in the benchmark:\n\n```bash\n# With the workspace's local Argilla server\nsource .cache/argilla-local/credentials.env\npython -m app.argilla_feedback import \\\n  --snapshot data/evaluation/snapshots/pr-review-development.json \\\n  --run data/evaluation/snapshots/pr-review-development-run-1.jsonl\n```\n\nOpen **maintainerlens / pr-review-development** in Argilla. Score change\naccuracy, author intent, and actionable review checks from 0 to 2. Enter a\nreplacement checklist if you would change the generated one, or use notes for\nsummary corrections. Import uses only the captured PR data and generated\nbriefs, so benchmark grades stay out of the annotation interface. Running the\nsame import again keeps the existing records and responses.\nUse a different `--dataset` name when importing a new benchmark run.\n\nExport submitted reviews to a fresh filename:\n\n```bash\npython -m app.argilla_feedback export \\\n  --output data/evaluation/snapshots/pr-review-human-grades.csv\n```\n\nThe CSV contains one row per reviewer and PR. When multiple people annotate,\nuse `--reviewer-id` to export one reviewer for `app.pr_benchmark",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#collect-human-pr-feedback-in-argilla"
+        },
+        {
+          "heading": "Collect human PR feedback in Argilla",
+          "text": "score`.\nCompare those scores with the development grade sheet after the blind review.\n\nA [second assistant review](data/evaluation/pr-review-assistant-second-pass.csv)\nof the same six briefs matched all 18 initial ratings and supplied two replacement\nchecklists. This pass used the original benchmark context and outputs. The local\nArgilla dataset `pr-review-assistant-second-pass` holds those submissions, and\n`pr-review-development` remains available for independent human feedback.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#collect-human-pr-feedback-in-argilla"
+        },
+        {
+          "heading": "Background semantic matches",
+          "text": "To enable hybrid related-issue search in the Vue dashboard, install the optional\ndependencies and start the local API with semantic search enabled:\n\n```bash\npython -m pip install -r requirements-semantic.txt\nMAINTAINERLENS_SEMANTIC_SEARCH=1 python -m uvicorn app.api:app \\\n  --host 127.0.0.1 --port 8000\n```\n\nUse `npm run dev` from `frontend/` as usual. The inbox and text matches load\nfirst. If an open issue has no text matches, its Related issues panel shows\nsearch progress and updates when the semantic results arrive. Existing text\nmatches stay visible. The first semantic lookup can take longer while the\nmodel downloads or embeds the candidate issues. Later lookups reuse embeddings\nfor unchanged issue text within the same API process. Run a single API worker\nfor this local workflow so both requests can access the same candidate batch.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#background-semantic-matches"
+        },
+        {
+          "heading": "AI summaries and category suggestions",
+          "text": "Select an issue and click **Generate AI suggestion** to request a concise\nsummary and suggested category from Hugging Face Inference Providers.\nThe app sends only the selected issue's title and description, and only after\nyou click the button. The request is routed to a model provider, so use this\nonly for content you are comfortable sharing. Inference usage may incur charges.\nThe existing text-based category and similarity features continue to work\nindependently.\nAI summaries are limited to 500 characters for review. If the provider returns\na longer summary, MaintainerLens shortens it at a word boundary and indicates\nthat in the interface.\n\nAfter generating an AI suggestion, edit the summary or category in the review\npanel and save it locally. Reviews are kept in the ignored\n`data/maintainer_reviews.sqlite3` database; the issue body is not stored, and\nfeedback is not sent to Hugging Face. Use **Export saved reviews** to export\nthe issue link/title, AI suggestion, reviewed summary/category, and timestamp\nto the ignored `data/maintainer_reviews.csv`. Saving another review for the\nsame issue updates its latest saved review.\n\nCreate a fine-grained Hugging Face token with **Make calls to Inference\nProviders** permission, then add it to the project-root `.env` file:\n\n```text\nHF_TOKEN=[redacted]\n```\n\nThe default model is `deepseek-ai/DeepSeek-V4.1-Flash:cheapest`. To choose\nanother model available through an Inference Provider, set `HF_MODEL` in `.env`.\nFree Hugging Face accounts currently have no included Inference Providers\ncredits; check your account billing before using it. Restart the app after\nchanging environment settings. Never commit or share the token.\n\nThe Category column first checks recognized GitHub labels, then uses title\nsignals and common keywords in the",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#ai-summaries-and-category-suggestions"
+        },
+        {
+          "heading": "AI summaries and category suggestions",
+          "text": "issue title and body to suggest Bug,\nQuestion, Feature request, or Other. This is a rule-based baseline, not a\ntrained classifier.\n\nUse Bug for clearly broken existing behavior, Question when the author is\nprimarily seeking help or information without establishing a project defect,\nand Feature request for a new software capability. Use Other for issues\noutside those cases, such as automated CI/status notices without a concrete\nproduct defect, credential or account maintenance, and promotional or\ndocumentation-only requests. An error message or failed CI check alone does\nnot make an issue a Bug; a reported expected result or reproduction alone\ndoes not prove a project defect. For troubleshooting questions where the\nbehavior may come from setup, configuration, or an incorrect expectation, use\nQuestion unless a project defect is established.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#ai-summaries-and-category-suggestions"
+        },
+        {
+          "heading": "Draft and review maintainer replies",
+          "text": "Select an issue and choose **Generate reply draft** or **Write from scratch**.\nEdit the reply and the reproduction checklist, then choose **Save reply review**\nto record them locally. Leave the checklist empty when reproduction does not\napply. **Copy reply** copies the reply for manual use. MaintainerLens sends the\nselected issue text and up to three candidate issue titles and numbers to\nHugging Face only when you request a draft. It adds links from those candidates\nwhen the model selects them. Replies are never posted automatically.\nReply generation can make one additional provider call when the output is\nincomplete or fails schema validation. See the [reply reliability benchmark](data/evaluation/reply-generation-reliability.md) for the measured comparison.\n\n**Export reply reviews** downloads the original draft, the edited text, and the\nelapsed time from starting either mode to clicking save. Assisted time includes\nprovider latency. Reviews are stored in the local SQLite database alongside\nsummary reviews. An issue can have more than one reply trial.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#draft-and-review-maintainer-replies"
+        },
+        {
+          "heading": "Compare reply drafting time",
+          "text": "The [reply pilot](data/evaluation/reply-pilot.csv) uses eight public GitHub\nissues from pandas and Pydantic. Recruit at least two reviewers and assign\nsequences A and B in turn. Each reviewer sees all eight issues once, with four\nmanual and four assisted replies. Sequence B swaps the assigned mode for every\nissue, so each case can be compared across reviewers. The study covers reply\ndrafting with the issue description as context. It leaves related-issue search\nand AI summaries out of both conditions.\n\n1. Install the dependencies from **Run locally** and configure the Hugging\n   Face provider. Build the dashboard once, then serve it with a separate\n   SQLite file per participant so each export only contains their study trials.\n   Stop and restart the pilot server with a fresh path between participants.\n\n   ```bash\n   (cd frontend && npm ci && npm run build)\n   MAINTAINERLENS_REVIEW_DB=.cache/reply-pilot/reviewer-01.sqlite3 \\\n     python -m uvicorn app.web:app --host 127.0.0.1 --port 7872\n   ```\n\n2. Print the assigned sequence from another terminal and give that reviewer only\n   their assigned list. Use `plan B` for the second reviewer.\n\n   ```bash\n   python -m app.reply_pilot plan A --base-url http://127.0.0.1:7872\n   ```\n\n3. For each link in order, read the issue in MaintainerLens and then click\n   **Write from scratch** (manual) or **Generate reply draft** (assisted).\n   Draft a reply you would send as a maintainer and add a reproduction checklist\n   only where it applies. Use the same instructions in both modes. Use only the\n   supplied issue description and the assigned mode. Click **Save reply review**\n   once when the reply is ready. If a draft fails or a case is abandoned, log the\n   reason and move on. The timer includes generation latency and records\n  ",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#compare-reply-drafting-time"
+        },
+        {
+          "heading": "Compare reply drafting time",
+          "text": "completed trials. Use **Export reply reviews** and keep a separate CSV for\n   each participant, even if it only contains the header.\n\n4. Create a shuffled quality-review sheet that hides modes, times, and original\n   drafts. Ask an independent reviewer to compare the final reply and checklist\n   with the issue description. Mark `factual_error` as `yes` for any factual\n   error or unsupported claim and `no` otherwise. Leave unchecked rows blank.\n   Keep exports and grades local unless participants agree to share them.\n\n   ```bash\n   python -m app.reply_pilot blind --group-a reviewer-01.csv \\\n     --group-b reviewer-02.csv --output blinded-replies.csv\n   python -m app.reply_pilot score --group-a reviewer-01.csv \\\n     --group-b reviewer-02.csv --grades blinded-replies.csv\n   ```\n\nRepeat `--group-a` and `--group-b` as more participants join. Report completion\ncounts, factual errors among checked replies, unchanged assisted drafts, and the\ncase-matched drafting-time difference. The last metric compares median manual\nand assisted times within each issue completed in both modes, then takes the\nmedian of those differences. Use the same model and collect participant runs\nclose together because the public issue descriptions can change. Describe the\nfindings as an exploratory pilot with the exact participant count. The\n`python -m app.reply_benchmark ` command still summarizes one\nstandalone export.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#compare-reply-drafting-time"
+        },
+        {
+          "heading": "Evaluate the baseline",
+          "text": "The [evaluation report](data/evaluation/2026-11-27-results.md) records live\nresponse times, the classifier holdout, and the LoRA experiment. The\n[assistant quality review](data/evaluation/assistant-quality-review.md)\ncovers PR checklists, issue labels, and reply accuracy. The\n[expanded holdouts](data/evaluation/expanded-holdout-results.md) add\n39 issues for classification, 28 for duplicate retrieval, and 12 PR briefs. The\n[published classifier](https://huggingface.co/vismayparekh/maintainerlens-issue-classifier)\nincludes its model card and holdout manifest.\n\nCreate a CSV of recent issues to label:\n\n```bash\npython -m app.evaluate export psf/requests --limit 20 \\\n  --output data/evaluation/psf-requests.csv\n```\n\nIn the CSV, fill `expected_category` with `Bug`, `Question`, `Feature request`,\nor `Other` (use Bug for clearly broken behavior, Question for help requests\nwithout an established project defect, Feature request for new software\ncapabilities, and Other for the rest, including CI/status-only,\ncredential/account-maintenance, promotional, or documentation-only issues).\nAn error message or failed CI check alone does not make an issue a Bug, and a\nreported expected result or reproduction alone does not prove a defect. Use\nQuestion for troubleshooting where configuration or an incorrect expectation\nmay explain the behavior. Use the same\n`duplicate_group` value for issues you confirm are duplicates; leave it blank\nfor issues that are not duplicates. The scorer fetches issue text from GitHub\nby number and does not store issue bodies in the CSV. It ignores existing\nGitHub labels when scoring categories so the text baseline is evaluated\nindependently.\n\nRun the evaluation after annotating the rows:\n\n```bash\npython -m app.evaluate score data/evaluation/psf-requests.csv\n```",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#evaluate-the-baseline"
+        },
+        {
+          "heading": "Evaluate similar-issue suggestions",
+          "text": "The similarity-only CSV uses `repository`, `number`, `title`, `url`, and\n`duplicate_group`; it does not require category labels. Issues in the same\nduplicate group are treated as duplicate pairs. All other issue pairs within\neach repository are treated as negatives, so include deliberately similar\nnon-duplicates as hard negatives.\nRecommendations weight title overlap more heavily than body overlap and\ndownweight terms that appear in many issues in the comparison set.\n\nScore the development set with:\n\n```bash\npython -m app.evaluate score-similarity \\\n  data/evaluation/similarity-development.csv\n```\n\nThe development set contains maintainer-confirmed duplicate reports and\nmanually reviewed hard negatives. Keep it separate from the sealed validation\nsets; do not use those validation results to tune similarity behavior.\nThe similarity holdout CSVs are sealed validation sets: score each only once,\nand do not use their results to tune similarity behavior.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#evaluate-similar-issue-suggestions"
+        },
+        {
+          "heading": "Optional GitHub authentication",
+          "text": "GitHub limits unauthenticated API requests. To avoid rate limits during\nevaluation, create a GitHub token with read-only access to the public\nrepositories you evaluate, then add it to a `.env` file in the project root:\n\n```text\nGITHUB_TOKEN=[redacted]\n```\n\nThe `.env` file is ignored by Git. Do not commit the token or share it in chat.\nMaintainerLens uses it for API requests when present and continues to work\nwithout a token otherwise.\n\nThe report includes category accuracy, per-category precision/recall/F1,\nmacro F1 across categories present in the reference labels, and similar-issue\npair precision/recall/F1. It also reports top-3 precision and recall across\ndirected query-to-candidate links. Precision uses the suggestions actually\nreturned and recall uses all annotated links in the evaluated pools.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#optional-github-authentication"
+        },
+        {
+          "heading": "Reproduce the development baseline",
+          "text": "The [published Hugging Face benchmark](https://huggingface.co/datasets/vismayparekh/maintainerlens-benchmark)\ncontains the category and duplicate-retrieval development and test splits.\nUse the [initial release revision](https://huggingface.co/datasets/vismayparekh/maintainerlens-benchmark/tree/b8921856888c18153275eea26ec254b85f7ee7f2)\nto pin benchmark membership. The [dataset card](data/evaluation/README.md)\ndocuments the schema and intended use. Capture the development issue text\nonce, then reuse the same snapshots for later comparisons:\n\n```bash\npython -m app.evaluate score data/evaluation/psf-requests.csv \\\n  --snapshot data/evaluation/snapshots/psf-requests.json\npython -m app.evaluate score-similarity data/evaluation/similarity-development.csv \\\n  --snapshot data/evaluation/snapshots/similarity-development.json\n```\n\nThe first run fetches public issue text from GitHub. Rerunning with the same\nsnapshot uses the saved text offline. The `snapshots/` directory is ignored by\nGit to keep complete issue bodies out of the repository.\n\n| Development baseline (Nov 26, 2026) | Result |\n| --- | --- |\n| Rule-based category classification, 27 issues | 26/27 correct, 95% macro F1 |\n| Weighted text overlap, 40 issues | 93% top-3 precision, 67% top-3 recall, 78% pair F1 |\n\nThese curated development results provide a comparison point for future\nmodels.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#reproduce-the-development-baseline"
+        },
+        {
+          "heading": "Compare a trained issue classifier",
+          "text": "The first trained baseline uses word TF-IDF and logistic regression. It was\ntrained locally on 594 public issues from VS Code, JupyterLab, Sphinx, and\nHTTPX. Those repositories are outside the published benchmark. GitHub labels\nprovided weak supervision for 160 bugs, 160 questions, 160 feature requests,\nand 114 documentation issues mapped to Other. The model uses titles and\ndescriptions at inference time.\n\nBoth methods received the same frozen issue text, with GitHub labels\nexcluded, on the published 40-issue category test split.\n\n| Method | Macro F1 | Accuracy | Bug recall |\n| --- | ---: | ---: | ---: |\n| Text rules | 74.5% | 30 / 40 | 9 / 10 |\n| Trained classifier | 78.8% | 32 / 40 | 4 / 10 |\n\nThe trained classifier correctly predicted all 10 feature requests and all\n10 Other cases on this sample. It misclassified six bugs as questions.\nThe application continues to use the rules for live triage. Use separate\ndevelopment data to improve the bug/question distinction and a fresh test set\nto assess that revision.\n\nFrom the project root with the virtual environment active:\n\n```bash\npython -m pip install -r requirements-training.txt\npython -m app.train_classifier collect .cache/issue-classifier/training.json\npython -m app.train_classifier train .cache/issue-classifier/training.json \\\n  .cache/issue-classifier/model-v1\npython -m app.train_classifier compare .cache/issue-classifier/model-v1 \\\n  data/evaluation/fresh-holdout-40.csv \\\n  --snapshot .cache/issue-classifier/holdout.json \\\n  --output .cache/issue-classifier/holdout-results.json\n```\n\nThe commands use new output paths. Reuse existing text snapshots to reproduce\na run, since GitHub issue text and labels can change. Issue bodies, the saved\nmodel, per-class scores, and per-issue predictions stay in the ignored cache.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#compare-a-trained-issue-classifier"
+        },
+        {
+          "heading": "Bug versus support-question follow-up",
+          "text": "Codex reviewed the reports and recorded a rationale for each label in\n[16 curated Poetry examples](data/evaluation/bug-question-curated.csv) and a\n[24-issue holdout](data/evaluation/bug-question-holdout.csv). The holdout has\nfour bugs and four support questions each from Textual, Ruff, and Pyright.\nThese repositories are outside both models' training data and the earlier\nbenchmarks. The labels were fixed before scoring and would benefit from\nindependent review.\n\nThe revision trained on the original 594 examples plus the 16 curated cases.\nIt weighted curated examples six times as much as weakly labeled examples\nand multiplied the balanced Bug class weight by 1.35. All three methods\ncould predict any of the four original categories. Macro F1 averages the two\ncategories represented in this holdout.\n\n| Method | Bugs caught | Questions correct | Correct overall | Macro F1 |\n| --- | ---: | ---: | ---: | ---: |\n| Text rules | 7 / 12 | 3 / 12 | 10 / 24 | 50.4% |\n| First trained model | 8 / 12 | 6 / 12 | 14 / 24 | 68.6% |\n| Revised model | 9 / 12 | 3 / 12 | 12 / 24 | 56.8% |\n\nThe revision caught one additional bug and classified two questions as bugs.\nIt also sent more questions to Feature request. The first trained model\nperformed better overall on this follow-up. The live app still uses the rules.\nThis small, deliberately balanced holdout covers the bug/question distinction.\nThe earlier four-category test remains the source for the broader comparison.\n\n```bash\npython -m app.train_classifier train .cache/issue-classifier/training.json \\\n  .cache/issue-classifier/model-v2 --curated data/evaluation/bug-question-curated.csv \\\n  --curated-snapshot .cache/issue-classifier/bug-question-curated.json\npython -m app.train_classifier compare .cache/issue-classifier/model-v1 \\\n ",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#bug-versus-support-question-follow-up"
+        },
+        {
+          "heading": "Bug versus support-question follow-up",
+          "text": "data/evaluation/bug-question-holdout.csv --candidate .cache/issue-classifier/model-v2 \\\n  --snapshot .cache/issue-classifier/bug-question-holdout.json \\\n  --output .cache/issue-classifier/bug-question-results.json\n```",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#bug-versus-support-question-follow-up"
+        },
+        {
+          "heading": "Collect independent issue labels in Argilla",
+          "text": "The local workspace **maintainerlens-issue-review** has a 32-issue queue,\n**bug-question-blind-01**, drawn from pre-commit, Black, aiohttp, and mypy.\nGitHub labels were used to find candidates. Argilla shows the captured title\nand description, leaving source labels and model suggestions out of the\nreview screen. The cases come from repositories outside the classifier's\nexisting training data and both scored classification holdouts.\n\nAsk two reviewers to open the same queue with separate Argilla annotator\naccounts. Each reviewer chooses a category and writes one detail from the\nreport that supports it. Ask them to use **Unclear** where the report leaves\nthe distinction open and to work independently from the captured text.\n\nExport with the workspace owner's API credentials:\n\n```bash\nsource .cache/argilla-local/credentials.env\npython -m app.argilla_issue_review status\npython -m app.argilla_issue_review export \\\n  --reviews .cache/issue-classifier/bug-question-blind-01-reviews.csv \\\n  --consensus .cache/issue-classifier/bug-question-blind-01-consensus.csv\n```\n\nThe consensus CSV includes cases with at least two matching submitted labels\nand excludes disagreements and **Unclear**. The individual review file\nretains the evidence for adjudication. The consensus CSV and its captured\nsnapshot can be passed to `app.train_classifier train` with `--curated` and\n`--curated-snapshot`. Use new output paths for each export.\n\nTo recreate the Argilla queue, import the existing snapshot with\n`python -m app.argilla_issue_review import .cache/issue-classifier/bug-question-blind-01.json`.\nThe `collect` command samples a new snapshot from the then-current public\nissues and should be used with a fresh dataset name.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#collect-independent-issue-labels-in-argilla"
+        },
+        {
+          "heading": "Compare semantic duplicate retrieval",
+          "text": "Install the optional dependencies and reuse the development snapshot:\n\n```bash\npython -m pip install -r requirements-semantic.txt\npython -m app.evaluate score-similarity data/evaluation/similarity-development.csv \\\n  --snapshot data/evaluation/snapshots/similarity-development.json \\\n  --compare-semantic\n```\n\n[BGE-small](https://huggingface.co/BAAI/bge-small-en-v1.5) embeds each issue's\ntitle and description locally. [FAISS](https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances)\nranks candidates within the same repository by cosine similarity. Both methods\nreturn up to three suggestions per issue. The semantic score floor defaults to\n0.8 and can be changed with `--semantic-threshold` for development comparisons.\n\nThe first semantic run downloads the model into `.cache/fastembed/`. With the\nmodel and snapshot available locally, set `HF_HUB_OFFLINE=1` to run offline.\nRetrieval time is the median of three passes over all candidate pools. It includes\ntext processing or embedding, ranking, and filtering. Model loading and issue\nfetching happen before timing begins.\n\n| Method on the 40-issue development snapshot | Top-3 precision | Top-3 recall | Median retrieval time |\n| --- | ---: | ---: | ---: |\n| Weighted text overlap | 93% | 67% | 10.62 ms |\n| BGE-small and FAISS, cosine floor 0.8 | 72% | 100% | 14.52 s |\n\nThe embedding method surfaced all 21 labeled duplicate pairs on this curated\nsample and returned more false positives.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#compare-semantic-duplicate-retrieval"
+        },
+        {
+          "heading": "Compare hybrid duplicate retrieval",
+          "text": "With the same optional dependencies and snapshot, run:\n\n```bash\nHF_HUB_OFFLINE=1 python -m app.evaluate score-similarity \\\n  data/evaluation/similarity-development.csv \\\n  --snapshot data/evaluation/snapshots/similarity-development.json \\\n  --compare-hybrid\n```\n\nRun the semantic comparison once to cache the model before using offline mode.\nThe hybrid method keeps text-overlap results when available and uses FAISS for\nqueries with an empty result. Its default cosine cutoff is 0.85, selected on\nthe development set. A bounded in-memory cache reuses vectors by issue text,\nso unchanged issues skip embedding on repeat runs and edits get fresh vectors.\n\nCold retrieval starts with an empty embedding cache and a loaded model. Warm\nretrieval is the median of three repeat passes using the same cache.\n\n| Method on the 40-issue development snapshot | Top-3 precision | Top-3 recall | Pair F1 | Retrieval time |\n| --- | ---: | ---: | ---: | --- |\n| Weighted text overlap | 93% | 67% | 78% | 11.15 ms median |\n| Hybrid, cosine cutoff 0.85 | 90% | 90% | 93% | 11.18 s cold, 11.91 ms warm median |\n\nThe hybrid recovered 20 of 21 labeled duplicate pairs, compared with 14 for\ntext overlap on the development set.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#compare-hybrid-duplicate-retrieval"
+        },
+        {
+          "heading": "Similarity holdout result",
+          "text": "The 40-issue `similarity-holdout-4.csv` split was scored once at the 0.85 cutoff\nselected on development data. Both methods used the same candidate pools.\n\n| Method | Labeled pairs recovered | Top-3 precision | Top-3 recall | Pair F1 | Retrieval time |\n| --- | ---: | ---: | ---: | ---: | --- |\n| Weighted text overlap | 10 / 20 | 83% | 50% | 62% | 17.26 ms median |\n| Hybrid, cosine cutoff 0.85 | 17 / 20 | 89% | 85% | 87% | 11.94 s cold, 18.37 ms warm median |\n\nTimings are from one local machine and exclude GitHub fetching and model\nloading. The other holdout splits were left unscored in this run.",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#similarity-holdout-result"
+        },
+        {
+          "heading": "Run tests",
+          "text": "```bash\npython -m unittest discover -s tests\n```",
+          "url": "https://github.com/vismayparekh/maintainerlens/blob/main/README.md#run-tests"
+        }
+      ]
+    },
+    {
+      "repo": "MNIST-Handwritten-Digit-Recognition-using-Neural-Networks",
+      "url": "https://github.com/vismayparekh/MNIST-Handwritten-Digit-Recognition-using-Neural-Networks",
+      "summary": "",
+      "stack": [],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "Policy-Gradient-for-CartPole",
+      "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole",
+      "summary": "",
+      "stack": [
+        "Jupyter Notebook"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "INFO536 Project 5: Policy Gradient for CartPole",
+          "text": "**Due Date: Nov 5th, 2024**",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#info536-project-5-policy-gradient-for-cartpole"
+        },
+        {
+          "heading": "Overview",
+          "text": "In this project, you will implement a simple reinforcement learning algorithm --- **REINFORCE** to solve the classic **CartPole** problem using **PyTorch**.\n\nCartPole is a popular problem in reinforcement learning. The objective is to keep a pole balanced upright on a moving cart. The agent controls the cart by either pushing it left or right, and must learn to maximize the time the pole stays upright.",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#overview"
+        },
+        {
+          "heading": "CartPole Environment Description",
+          "text": "The **CartPole** environment consists of:\n- **State**: A 4-dimensional vector representing:\n  1. Cart position\n  2. Cart velocity\n  3. Pole angle\n  4. Pole velocity at the tip\n- **Action space**: The agent can take two actions:\n  - Move the cart to the left (0)\n  - Move the cart to the right (1)\n- **Goal**: The agent's task is to keep the pole balanced for as long as possible. If the pole angle exceeds a certain threshold or the cart moves out of bounds, the episode ends.\n\n- More details here: https://www.gymlibrary.dev/environments/classic_control/cart_pole/",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#cartpole-environment-description"
+        },
+        {
+          "heading": "Requirements",
+          "text": "You are required to implement a **Policy Gradient** algorithm, specifically using the **REINFORCE** algorithm (one simple variant of **Policy Gradient**), to solve the CartPole environment. We will use **PyTorch** to build the neural network model that represents the policy, which will output a probability distribution over the actions.",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#requirements"
+        },
+        {
+          "heading": "Deliverables",
+          "text": "1. **Report**: Include a brief report explaining your implementation, including any challenges faced, and show the performance of your agent (e.g., plot a graph of scores over time).\n2. **Code Submission**: Provide a fully-commented Python script that can be run to train the agent in the CartPole environment.",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#deliverables"
+        },
+        {
+          "heading": "Step 1: Install Dependencies",
+          "text": "You will need the following Python packages:\n\n```bash\npip install gym torch numpy matplotlib\n```",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#step-1-install-dependencies"
+        },
+        {
+          "heading": "Step 2: Define the Policy Network",
+          "text": "Create a simple neural network.",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#step-2-define-the-policy-network"
+        },
+        {
+          "heading": "Step 3: Implement the REINFORCE Algorithm",
+          "text": "You will implement the REINFORCE algorithm to optimize the policy. The key steps are:\n\n1. **Sample actions**: Use the policy network to sample actions based on the current state.\n2. **Store rewards**: After each action, store the corresponding rewards.\n3. **Update policy**: After the episode ends, calculate the total reward and update the policy using gradient ascent.\n\nMore details about **REINFORCE** algorithm: https://dilithjay.com/blog/reinforce-a-quick-introduction-with-code",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#step-3-implement-the-reinforce-algorithm"
+        },
+        {
+          "heading": "Step 4: Training the Agent",
+          "text": "The training process will run for multiple episodes. At the end of each episode, you should:\n\n- Compute the discounted rewards.\n- Normalize the rewards to stabilize training.\n- Use the policy gradient to update the policy network weights.",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#step-4-training-the-agent"
+        },
+        {
+          "heading": "Step 5: Plot the Results",
+          "text": "Once the training is complete, plot a graph showing the **average reward** per episode over time to show how the agent improves.",
+          "url": "https://github.com/vismayparekh/Policy-Gradient-for-CartPole/blob/master/README.md#step-5-plot-the-results"
+        }
+      ]
+    },
+    {
+      "repo": "Predictive-Analysis-for-the-2024-USA-ICC-Men-s-T20-World-Cup",
+      "url": "https://github.com/vismayparekh/Predictive-Analysis-for-the-2024-USA-ICC-Men-s-T20-World-Cup",
+      "summary": "",
+      "stack": [
+        "Jupyter Notebook"
+      ],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "pydantic-models",
+      "url": "https://github.com/vismayparekh/pydantic-models",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "📌 What is Pydantic?",
+          "text": "Pydantic is a Python library used for **data validation and data modeling** using Python type hints.\n\nIt ensures that:\n- Input data matches expected types\n- Required fields are present\n- Business rules are enforced\n- Invalid data raises structured validation errors\n\nIt is widely used in modern backend systems, especially with **FastAPI**, where automatic request and response validation is required.\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#what-is-pydantic"
+        },
+        {
+          "heading": "🎯 Why Pydantic is Important",
+          "text": "In real-world backend systems:\n\n- APIs receive data from users or external services.\n- Data may be incorrect, incomplete, or malicious.\n- Systems must validate data before processing it.\n\nPydantic helps by:\n\n✔ Enforcing strict typing  \n✔ Automatically validating incoming data  \n✔ Providing clear error messages  \n✔ Preventing invalid data from reaching business logic  \n✔ Improving backend reliability and security  \n\nWithout proper validation, applications may crash, store incorrect data, or behave unpredictably.\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#why-pydantic-is-important"
+        },
+        {
+          "heading": "🚀 When Should You Use Pydantic?",
+          "text": "You should use Pydantic when:",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#when-should-you-use-pydantic"
+        },
+        {
+          "heading": "1️⃣ Building APIs",
+          "text": "- Validating request bodies\n- Structuring response models\n- Enforcing schema consistency",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#1-building-apis"
+        },
+        {
+          "heading": "2️⃣ Working with JSON Data",
+          "text": "- Parsing raw dictionaries safely\n- Converting JSON into structured Python objects",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#2-working-with-json-data"
+        },
+        {
+          "heading": "3️⃣ Backend Systems",
+          "text": "- Enforcing business rules\n- Validating configuration data\n- Preventing runtime type errors",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#3-backend-systems"
+        },
+        {
+          "heading": "4️⃣ FastAPI Development",
+          "text": "FastAPI uses Pydantic internally for:\n- Request validation\n- Response serialization\n- OpenAPI documentation generation",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#4-fastapi-development"
+        },
+        {
+          "heading": "5️⃣ Complex or Nested Data Structures",
+          "text": "- Orders with items\n- User profiles\n- Organizational hierarchies\n- Recursive tree structures\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#5-complex-or-nested-data-structures"
+        },
+        {
+          "heading": "📂 Project Structure",
+          "text": "This repository demonstrates Pydantic concepts from beginner to advanced level.\n\n```\n01-first_model.py              → Basic Pydantic model\n02-product_model.py            → Typed product model\n03-field_example.py            → Field constraints and metadata\n04-employee_model.py           → Structured employee model\n05-fieldValidation.py          → Field-level validation\n06-ComputedField.py            → Computed / derived fields\n07-AdvanceValidators.py        → Advanced custom validators\n08-Nested_model.py             → Nested models\n09-Self-reference.py           → Recursive/self-referencing models\n10-AdvanceNestedModel.py       → Complex nested structures\n11-PydanticSerialization.py    → Serialization (dict, JSON)\n```\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#project-structure"
+        },
+        {
+          "heading": "1️⃣ Basic Models",
+          "text": "Define structured data using Python classes and type annotations.\n\n**Use Case:** Validating simple API input.\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#1-basic-models"
+        },
+        {
+          "heading": "2️⃣ Field Constraints (`Field`)",
+          "text": "Add:\n- Default values\n- Minimum/maximum length\n- Greater than / less than conditions\n- Metadata\n\n**Use Case:** Enforcing business rules like price > 0.\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#2-field-constraints-field"
+        },
+        {
+          "heading": "3️⃣ Field Validators",
+          "text": "Custom validation logic for specific fields.\n\n**Use Case:**\n- Email normalization\n- Password strength validation\n- Trimming unwanted spaces\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#3-field-validators"
+        },
+        {
+          "heading": "4️⃣ Computed Fields",
+          "text": "Create derived properties based on other fields.\n\n**Use Case:**\n- Calculating total price\n- Generating full name\n- Derived business logic values\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#4-computed-fields"
+        },
+        {
+          "heading": "5️⃣ Advanced Validators",
+          "text": "Model-level validation and cross-field validation.\n\n**Use Case:**\n- Confirm password match\n- Validate date ranges\n- Conditional logic validation\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#5-advanced-validators"
+        },
+        {
+          "heading": "6️⃣ Nested Models",
+          "text": "Models inside other models.\n\n**Use Case:**\n- Order → Customer → Address\n- Company → Employees\n- Structured API responses\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#6-nested-models"
+        },
+        {
+          "heading": "7️⃣ Self-Referencing Models",
+          "text": "Recursive data modeling.\n\n**Use Case:**\n- Organizational trees\n- Comment threads\n- Category hierarchies\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#7-self-referencing-models"
+        },
+        {
+          "heading": "8️⃣ Serialization",
+          "text": "Convert models to:\n- Python dictionaries\n- JSON\n\n**Use Case:**\n- Sending API responses\n- Logging structured data\n- Frontend communication\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#8-serialization"
+        },
+        {
+          "heading": "🏗 Real-World Production Importance",
+          "text": "In enterprise systems, Pydantic:\n\n- Prevents invalid API requests\n- Protects databases from bad data\n- Improves debugging clarity\n- Reduces runtime errors\n- Standardizes data schemas\n- Makes backend systems more maintainable\n\nIn AI/ML systems:\n- Validates model inputs\n- Ensures clean structured data\n- Prevents pipeline failures\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#real-world-production-importance"
+        },
+        {
+          "heading": "🛠 Technologies Used",
+          "text": "- Python 3.9+\n- Pydantic\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#technologies-used"
+        },
+        {
+          "heading": "1️⃣ Clone Repository",
+          "text": "```bash\ngit clone https://github.com/your-username/pydantic-models.git\ncd pydantic-models\n```",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#1-clone-repository"
+        },
+        {
+          "heading": "2️⃣ Create Virtual Environment (Recommended)",
+          "text": "```bash\npython -m venv venv\nsource venv/bin/activate   # Mac/Linux\nvenv\\Scripts\\activate      # Windows\n```",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#2-create-virtual-environment-recommended"
+        },
+        {
+          "heading": "3️⃣ Install Dependencies",
+          "text": "```bash\npip install pydantic\n```",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#3-install-dependencies"
+        },
+        {
+          "heading": "4️⃣ Run Any Example File",
+          "text": "```bash\npython 01-first_model.py\n```\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#4-run-any-example-file"
+        },
+        {
+          "heading": "🎯 Learning Outcome",
+          "text": "After completing this project, you will understand:\n\n- How to build structured data models\n- How to enforce strict validation\n- How to handle nested and recursive data\n- How to serialize backend objects\n- Why Pydantic is essential in modern Python backend systems\n\n---",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#learning-outcome"
+        },
+        {
+          "heading": "💼 Interview Relevance",
+          "text": "This project covers topics frequently asked in interviews:\n\n- API data validation\n- Type enforcement in Python\n- JSON serialization\n- Nested object modeling\n- Input sanitization\n- FastAPI integration\n\n---\n\n⭐ If you found this helpful, consider giving the repository a star!",
+          "url": "https://github.com/vismayparekh/pydantic-models/blob/main/readme.md#interview-relevance"
+        }
+      ]
+    },
+    {
+      "repo": "pyreactx",
+      "url": "https://github.com/vismayparekh/pyreactx",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "PyReactX — Minimal Full-Stack Template (Python + React) with Auth, DB, CI & Cloud Deploy",
+          "text": "**PyReactX** is a tiny, readable full-stack starter that takes beginners from “hello world” to a **production-like** app: React SPA, Python API, JWT auth, SQLite, OpenAPI docs, CI, and cloud deploy (Render + Netlify).\n\n> Demo credentials for local runs: `demo@user.com` / `demo123`\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#pyreactx--minimal-full-stack-template-python--react-with-auth-db-ci--cloud-deploy"
+        },
+        {
+          "heading": "Why this project is useful",
+          "text": "Most tutorials skip real-world parts (CORS, tokens, envs, CI, deploy). **PyReactX** keeps the codebase small so you can read it end-to-end, and still includes:\n\n- ✅ **JWT auth** (register/login) with bcrypt hashing  \n- ✅ **SQLite** persistence (no external DB needed for dev)  \n- ✅ Correct **CORS** for local + cloud  \n- ✅ Simple **rate-limit** middleware  \n- ✅ **OpenAPI** schema you can import in Swagger/Postman  \n- ✅ **CI (GitHub Actions)** with tests + formatting  \n- ✅ **Cloud deploy**: API on Render (Docker) + SPA on Netlify (instructions included)\n\nPerfect as a portfolio piece: small enough to understand, realistic enough to ship.\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#why-this-project-is-useful"
+        },
+        {
+          "heading": "Features",
+          "text": "- Login/Register → gets JWT, stored in `localStorage`, auto-sent as `Authorization: Bearer …`\n- Todo CRUD (user-scoped) with pagination\n- `/health` endpoint, `/openapi.json` spec, optional Swagger page (`myapp/docs.html`)\n- Global rate-limit (requests/min/IP)\n- Runtime API config so **same build works locally and in prod**\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#features"
+        },
+        {
+          "heading": "Architecture",
+          "text": "```\nReact SPA (Netlify)    PyReactX API (Render)\n  | fetch(API_BASE)               | JWT issue/verify, CORS, rate-limit\n  |                               v\n  |---------------------------> SQLite (file on server)\n```\n\n- Frontend reads `API_BASE` from a tiny **runtime-config.js** generated at build time.\n- Backend is a ~200-line micro-framework (routing, JSON, CORS, middleware).\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#architecture"
+        },
+        {
+          "heading": "Project Structure",
+          "text": "```\npyreactx/\n├─ backend/\n│  ├─ app.py           # tiny HTTP framework (routing, CORS, JSON, middleware)\n│  ├─ auth.py          # JWT + bcrypt helpers\n│  ├─ config.py        # HOST/PORT/CORS/JWT_SECRET/RATE_LIMIT from env\n│  └─ simpledb.py      # SQLite helpers\n├─ examples/\n│  └─ hello_world/\n│     └─ backend/main.py   # API app: routes, middleware, OpenAPI\n├─ myapp/                  # React SPA (Parcel)\n│  ├─ index.html\n│  ├─ index.js\n│  ├─ styles.css\n│  └─ runtime-config.js    # overwritten in Netlify build to set window.API_BASE\n├─ .github/workflows/ci.yml\n├─ Dockerfile              # backend (Render)\n├─ netlify.toml            # frontend (Netlify)\n└─ README.md\n```\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#project-structure"
+        },
+        {
+          "heading": "1) Backend",
+          "text": "```bash\npython3 -m venv .venv\nsource .venv/bin/activate\npip install bcrypt PyJWT python-dotenv\npython3 -m examples.hello_world.backend.main\n# ✅ http://127.0.0.1:5000\n```\n\nOptional `.env` for local:\n```env\nHOST=127.0.0.1\nPORT=5000\nCORS_ALLOW_ORIGIN=*\nJWT_SECRET=[redacted]\nRATE_LIMIT_PER_MIN=60\n```",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#1-backend"
+        },
+        {
+          "heading": "2) Frontend",
+          "text": "```bash\ncd myapp\nnpm install\nnpm start\n# ✅ http://localhost:1234\n```\n\n> **Local dev calls local API** by default. In production the Netlify build sets `window.API_BASE` to your backend URL.\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#2-frontend"
+        },
+        {
+          "heading": "Environment (Production)",
+          "text": "**Render (backend)**  \nSet in Render → *Service → Environment*:\n- `CORS_ALLOW_ORIGIN` = `https://.netlify.app`  *(no trailing slash)*\n- `JWT_SECRET` = long random string\n- `RATE_LIMIT_PER_MIN` = `60`\n\n**Netlify (frontend)**  \nSet in Netlify → *Site settings → Build & deploy → Environment variables*:\n- `API_BASE` = `https://.onrender.com`\n\n**Netlify build** (from `netlify.toml`) writes `myapp/runtime-config.js`:\n```toml\n[build]\n  base    = \"myapp\"\n  command = \"bash -lc 'echo Building with API_BASE=$API_BASE && printf \"window.API_BASE=\\\"%s\\\";\\n\" \"$API_BASE\" > runtime-config.js && npm ci && npm run build'\"\n  publish = \"dist\"\n```\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#environment-production"
+        },
+        {
+          "heading": "API (Quick Reference)",
+          "text": "| Method | Path                     | Auth | Description                    |\n|-------:|--------------------------|:----:|--------------------------------|\n| GET    | `/health`                |  –   | Service status                 |\n| GET    | `/hello`                 |  –   | Welcome message                |\n| POST   | `/auth/register`         |  –   | Create user `{email,password}` |\n| POST   | `/auth/login`            |  –   | Login, returns `{user, token}` |\n| GET    | `/me`                    | JWT  | Current user                   |\n| GET    | `/todos?page&limit`      | JWT  | Paginated todos                |\n| POST   | `/todos`                 | JWT  | Create `{title}`               |\n| PATCH  | `/todos/:id/toggle`      | JWT  | Toggle done                    |\n| DELETE | `/todos/:id`             | JWT  | Delete todo                    |\n\nOpenAPI: `/openapi.json`\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#api-quick-reference"
+        },
+        {
+          "heading": "CI",
+          "text": "GitHub Actions (`.github/workflows/ci.yml`) runs on every push/PR:\n\n- Install Python deps\n- Format check (Black)\n- Tests (Pytest – includes a placeholder test)\n\nAdd a badge (optional):\n```md\n\n```\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#ci"
+        },
+        {
+          "heading": "Backend → Render (Docker)",
+          "text": "1. Push repo to GitHub.\n2. Render: **New → Web Service → Docker → select repo**.\n3. Env vars: set `JWT_SECRET`, `CORS_ALLOW_ORIGIN`, `RATE_LIMIT_PER_MIN`.\n4. Deploy. Verify:\n   - `/health` responds `{\"status\":\"ok\"}`\n   - `/openapi.json` loads\n\n> Optional: Add a **Disk** mounted at `/app` so `pyreactx.db` persists redeploys.",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#backend--render-docker"
+        },
+        {
+          "heading": "Frontend → Netlify",
+          "text": "1. Netlify: **New site → Import from Git** → select repo.  \n2. `netlify.toml` auto-configures build (`base=myapp`, `publish=dist`).  \n3. Set env `API_BASE` to your Render URL.  \n4. Deploy (use “Deploy project without cache” after env changes).  \n5. Verify `/runtime-config.js` on the site contains your backend URL.\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#frontend--netlify"
+        },
+        {
+          "heading": "Security Notes",
+          "text": "- JWT stored in `localStorage` (simple demo). For higher security, move to HttpOnly cookies + CSRF.\n- Rate limiting is in-memory; use Redis/CDN/WAF for real production scale.\n- Rotate `JWT_SECRET` if compromised (invalidates existing tokens).\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#security-notes"
+        },
+        {
+          "heading": "Roadmap",
+          "text": "- Refresh tokens + auto-renew\n- Postgres option via SQLAlchemy\n- Swagger UI page inside the SPA\n- E2E tests (Playwright/Cypress)\n- Role-based access\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#roadmap"
+        },
+        {
+          "heading": "Screenshots (replace with your own)",
+          "text": "```\ndocs/screenshots/login.png\ndocs/screenshots/todos.png\n```\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#screenshots-replace-with-your-own"
+        },
+        {
+          "heading": "License",
+          "text": "MIT © 2025 Vismay Parekh\n\n---",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#license"
+        },
+        {
+          "heading": "Troubleshooting",
+          "text": "- **CORS blocked**  \n  Ensure backend `CORS_ALLOW_ORIGIN` equals your exact frontend origin (no trailing slash).\n\n- **Frontend still calls 127.0.0.1 in prod**  \n  Check:\n  1. Netlify build log prints `Building with API_BASE=...`  \n  2. `/runtime-config.js` on the site contains your backend URL  \n  3. In `index.html`, `` is **before** ``",
+          "url": "https://github.com/vismayparekh/pyreactx/blob/main/README.md#troubleshooting"
+        }
+      ]
+    },
+    {
+      "repo": "Quiz-Application",
+      "url": "https://github.com/vismayparekh/Quiz-Application",
+      "summary": "",
+      "stack": [
+        "HTML"
+      ],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "rag-async-distributed-workers",
+      "url": "https://github.com/vismayparekh/rag-async-distributed-workers",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "🚀 Project Overview",
+          "text": "This project implements a Production-Ready Retrieval-Augmented\nGeneration (RAG) system with:\n\n-   FastAPI (API Layer)\n-   RQ (Redis Queue) for asynchronous task processing\n-   Valkey/Redis for message brokering\n-   Qdrant (Vector Database)\n-   OpenAI Embeddings\n-   OpenAI LLM (GPT-5)\n-   Distributed Worker Architecture\n-   Docker support\n\nThis architecture allows scalable, non-blocking RAG query processing.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#project-overview"
+        },
+        {
+          "heading": "🎯 Problem Statement",
+          "text": "Standard RAG implementations:\n\n-   Block API while LLM generates response\n-   Do not scale well under load\n-   Cannot handle concurrent users efficiently\n-   Mix web server and heavy LLM processing\n-   Lack distributed processing\n\nIn production systems, we need:\n\n-   Async task handling\n-   Job queueing\n-   Worker-based architecture\n-   Horizontal scaling capability\n-   Fault tolerance\n\nThis project solves that by introducing:\n\nDistributed RAG with Async Queue + Worker Architecture\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#problem-statement"
+        },
+        {
+          "heading": "Non-Blocking API",
+          "text": "The API immediately returns a Job ID while processing continues in\nbackground.",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#non-blocking-api"
+        },
+        {
+          "heading": "Scalable Architecture",
+          "text": "Workers can be scaled independently.",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#scalable-architecture"
+        },
+        {
+          "heading": "Production-Grade Design",
+          "text": "Separates: - Web Layer - Task Queue - Worker Execution - Vector\nDatabase - LLM",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#production-grade-design"
+        },
+        {
+          "heading": "Enterprise Use Case Ready",
+          "text": "Ideal for: - Enterprise knowledge assistants - Multi-user document\nsearch systems - AI copilots - Internal company RAG systems -\nHigh-traffic AI services\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#enterprise-use-case-ready"
+        },
+        {
+          "heading": "🏗️ Architecture Overview",
+          "text": "User → FastAPI\\\n↓\\\nJob Enqueued (RQ)\\\n↓\\\nRedis / Valkey\\\n↓\\\nWorker picks job\\\n↓\\\nSimilarity Search (Qdrant)\\\n↓\\\nLLM Generation\\\n↓\\\nResult stored\\\n↓\\\nUser fetches job result\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#architecture-overview"
+        },
+        {
+          "heading": "📁 Project Structure",
+          "text": "RAGWITHASYNCQUEUE&DISTRIBUTEDWORKERS/\n    │\n    ├── client/\n    │   ├── rq_client.py\n    │\n    ├── queues/\n    │   ├── worker.py\n    │\n    ├── main.py\n    ├── server.py\n    ├── docker-compose.yml\n    ├── README.md\n    └── .gitignore\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#project-structure"
+        },
+        {
+          "heading": "⚙️ Technologies Used",
+          "text": "-   Python 3.10+\n-   FastAPI\n-   Redis / Valkey\n-   RQ (Redis Queue)\n-   Qdrant\n-   OpenAI Embeddings\n-   OpenAI GPT Model\n-   Docker\n-   Dotenv\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#technologies-used"
+        },
+        {
+          "heading": "🧠 How It Works",
+          "text": "1.  User sends query to POST /chat\n2.  API enqueues job\n3.  Worker processes query\n4.  Worker performs similarity search in Qdrant\n5.  LLM generates contextual answer\n6.  Result stored in job return value\n7.  User retrieves result via /job-status\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#how-it-works"
+        },
+        {
+          "heading": "🐳 Docker Setup",
+          "text": "Start Redis (Valkey):\n\ndocker-compose up -d\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#docker-setup"
+        },
+        {
+          "heading": "🔐 Environment Variables",
+          "text": "Create `.env`:\n\nOPENAI_API_KEY=[redacted]\n\nNever hardcode secrets.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#environment-variables"
+        },
+        {
+          "heading": "🚀 When To Use This Architecture",
+          "text": "Use when:\n\n-   High concurrent users\n-   Heavy LLM processing\n-   Long-running AI tasks\n-   Multi-worker deployment\n-   Production AI systems\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#when-to-use-this-architecture"
+        },
+        {
+          "heading": "📈 Resume Value",
+          "text": "Demonstrates:\n\n-   Distributed system design\n-   Async job processing\n-   Queue-based architecture\n-   Vector DB integration\n-   Scalable RAG pipelines\n-   Production AI system thinking\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#resume-value"
+        },
+        {
+          "heading": "🔮 Future Improvements",
+          "text": "-   Add Kubernetes deployment\n-   Add monitoring\n-   Add retry/failure handling\n-   Add authentication\n-   Add rate limiting\n-   Add streaming responses\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/rag-async-distributed-workers/blob/main/readme.md#future-improvements"
+        }
+      ]
+    },
+    {
+      "repo": "Sequence-Classification-with-Deep-Neural-Networks",
+      "url": "https://github.com/vismayparekh/Sequence-Classification-with-Deep-Neural-Networks",
+      "summary": "",
+      "stack": [
+        "Jupyter Notebook"
+      ],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "shadow-challenge",
+      "url": "https://github.com/vismayparekh/shadow-challenge",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "Realistic Shadow Generator",
+          "text": "This project composites a cutout foreground subject onto a background image and generates a **believable cast shadow** (silhouette-based — not a drop shadow). It outputs:\n\n- `composite.png` (final render)\n- `shadow_only.png` (debug)\n- `mask_debug.png` (debug)\n\nSupports:\n- Directional light control (angle 0–360, elevation 0–90)\n- Contact shadow (dark + sharp near contact)\n- Soft falloff (blur + opacity decay with distance)\n- (Bonus) Depth map bending/warping (optional)\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#realistic-shadow-generator"
+        },
+        {
+          "heading": "Project Structure",
+          "text": "```\nshadow-challenge/\n  assets/                       # Provided background images\n  shadow-solution/\n    main.py                     # CLI entry (runs pipeline)\n    shadow.py                   # Shadow math / warp / falloff\n    utils.py                    # Image IO + blending helpers\n    foreground.png              # Your cutout PNG (transparent background)\n    output/                     # Generated outputs (created on run)\n    ts-viewer/                  # Optional interactive UI (TypeScript)\n```\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#project-structure"
+        },
+        {
+          "heading": "Requirements",
+          "text": "- Python 3.10+ recommended\n- macOS / Windows / Linux\n\nPython libs:\n- numpy\n- opencv-python\n- pillow\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#requirements"
+        },
+        {
+          "heading": "Setup (Python)",
+          "text": "From `shadow-solution/`:\n\n```bash\ncd shadow-solution\npython3 -m venv .venv\nsource .venv/bin/activate\npip install numpy opencv-python pillow\n```\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#setup-python"
+        },
+        {
+          "heading": "Foreground Preparation (Important)",
+          "text": "Your `foreground.png` must be a **cutout PNG with transparency** (alpha channel).\n\n**Mac quick method:**\nFinder → right click your photo → **Quick Actions → Remove Background**  \nRename result to `foreground.png` and put it in `shadow-solution/`.\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#foreground-preparation-important"
+        },
+        {
+          "heading": "Run (CLI)",
+          "text": "From `shadow-solution/`:\n\n```bash\npython3 main.py \\\n  --fg foreground.png \\\n  --bg \"../assets/B_Child Room.JPG\" \\\n  --angle 60 \\\n  --elev 30 \\\n  --x 220 --y 160 \\\n  --scale 1.0 \\\n  --out output\n```\n\nOutputs will be saved to:\n\n```\nshadow-solution/output/\n  composite.png\n  shadow_only.png\n  mask_debug.png\n```\n\nOpen the final image:\n\n```bash\nopen output/composite.png\n```\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#run-cli"
+        },
+        {
+          "heading": "Parameters",
+          "text": "- `--angle` (0–360): light direction (shadow is cast opposite)\n- `--elev` (0–90): light elevation (low elev = long shadow)\n- `--x --y`: foreground placement (top-left)\n- `--scale`: scale foreground before compositing\n- `--depth` (optional): grayscale depth map (0–255). If provided, shadow will bend/warp slightly.\n\nExample with depth map:\n\n```bash\npython3 main.py \\\n  --fg foreground.png \\\n  --bg \"../assets/B_Child Room.JPG\" \\\n  --depth \"../assets/depth_map.png\" \\\n  --angle 120 --elev 20 \\\n  --x 200 --y 140 \\\n  --out output\n```\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#parameters"
+        },
+        {
+          "heading": "Debug Images",
+          "text": "- `mask_debug.png`  \n  Shows the alpha mask used for shadow.  \n  ✅ Should look like the subject silhouette only.  \n  ❌ If you see a big rectangle at the bottom, the cutout is wrong (background not fully removed).\n\n- `shadow_only.png`  \n  The shadow alpha output for validation.\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#debug-images"
+        },
+        {
+          "heading": "Optional: TypeScript Viewer (UI)",
+          "text": "A simple Vite-based viewer can display outputs and (if configured with backend) regenerate images via sliders.",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#optional-typescript-viewer-ui"
+        },
+        {
+          "heading": "Start viewer",
+          "text": "```bash\ncd ts-viewer\nnpm install\nnpm run dev\n```\n\nOpen the shown URL (usually `http://localhost:5173`).\n\n> If you implemented a Node/Express backend, the sliders can call Python to regenerate outputs automatically.\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#start-viewer"
+        },
+        {
+          "heading": "Notes / Tips",
+          "text": "- Best results happen when the subject’s **feet/contact point** are visible.\n- If the subject is sitting / floating visually, contact shadows may look less realistic.\n- Choose a background with a visible “floor plane” for stronger realism.\n\n---",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#notes--tips"
+        },
+        {
+          "heading": "Deliverables",
+          "text": "Generated in `shadow-solution/output/`:\n\n- `composite.png`\n- `shadow_only.png`\n- `mask_debug.png`\n\nSource:\n- `main.py`, `shadow.py`, `utils.py`\n- (optional) `ts-viewer/` UI",
+          "url": "https://github.com/vismayparekh/shadow-challenge/blob/main/README.md#deliverables"
+        }
+      ]
+    },
+    {
+      "repo": "SMART-ATTENDANCE-SYSTEM",
+      "url": "https://github.com/vismayparekh/SMART-ATTENDANCE-SYSTEM",
+      "summary": "",
+      "stack": [
+        "Jupyter Notebook"
+      ],
+      "profile": false,
+      "chunks": []
+    },
+    {
+      "repo": "vismayparekh",
+      "url": "https://github.com/vismayparekh/vismayparekh",
+      "summary": "",
+      "stack": [],
+      "profile": true,
+      "chunks": [
+        {
+          "heading": "👨‍💻 Professional Summary",
+          "text": "I am a **Full Stack Python & AI Engineer** focused on designing scalable backend systems, intelligent AI-driven applications, and cloud-native microservices architectures.\n\nI specialize in:\n\n- 🔹 High-performance backend systems (FastAPI, Django)\n- 🔹 Modern frontend development (React + TypeScript)\n- 🔹 LLM & Retrieval-Augmented Generation (RAG) pipelines\n- 🔹 Vector databases & semantic search\n- 🔹 AWS-based scalable deployments\n- 🔹 Clean architecture & production-grade systems\n\nMy goal is building **secure, scalable, intelligent systems** that solve real-world business problems.\n\n---",
+          "url": "https://github.com/vismayparekh/vismayparekh/blob/main/README.md#professional-summary"
+        },
+        {
+          "heading": "🏗 System Architecture Expertise",
+          "text": "```text\n                ┌────────────────────┐\n                │      Frontend      │\n                │   React / TS UI    │\n                └──────────┬─────────┘\n                           │ REST / WebSocket\n                ┌──────────▼─────────┐\n                │     Backend API     │\n                │ FastAPI / Django    │\n                └──────────┬─────────┘\n                           │\n        ┌──────────────────┼──────────────────┐\n        │                  │                  │\n ┌──────▼──────┐    ┌──────▼──────┐    ┌──────▼──────┐\n │ PostgreSQL  │    │   Redis     │    │ Vector DB   │\n │  Database   │    │  Caching    │    │ Embeddings  │\n └─────────────┘    └─────────────┘    └─────────────┘\n                           │\n                    ┌──────▼──────┐\n                    │  LLM Layer  │\n                    │ OpenAI / AI │\n                    └─────────────┘\n                           │\n                    ┌──────▼──────┐\n                    │    AWS      │\n                    │ Docker / CI │\n                    └─────────────┘\n```\n\nI design systems that are:\n- Scalable\n- Fault tolerant\n- Secure\n- Cost-efficient\n- AI-integrated\n\n---",
+          "url": "https://github.com/vismayparekh/vismayparekh/blob/main/README.md#system-architecture-expertise"
+        },
+        {
+          "heading": "🐍 Contribution Snake Animation",
+          "text": "> ⚠️ Requires GitHub Action setup (explained below)\n\n\n  \n\n\n---",
+          "url": "https://github.com/vismayparekh/vismayparekh/blob/main/README.md#contribution-snake-animation"
+        },
+        {
+          "heading": "🎯 Current Focus",
+          "text": "- AI-driven backend automation\n- Scalable microservices architecture\n- Retrieval-Augmented Generation systems\n- Performance optimization in distributed systems\n\n---",
+          "url": "https://github.com/vismayparekh/vismayparekh/blob/main/README.md#current-focus"
+        },
+        {
+          "heading": "📫 Connect",
+          "text": "- 💼 GitHub: https://github.com/vismayparekh  \n- 📧 Email: vismayparekh0398@gmail.com  \n\n---",
+          "url": "https://github.com/vismayparekh/vismayparekh/blob/main/README.md#connect"
+        }
+      ]
+    },
+    {
+      "repo": "weather-cli-ai-agent",
+      "url": "https://github.com/vismayparekh/weather-cli-ai-agent",
+      "summary": "",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "📌 Project Overview",
+          "text": "This project is a **Command-Line AI Agent** that:\n\n-   Uses a Large Language Model (Gemini via OpenAI SDK)\n-   Implements Chain-of-Thought reasoning (START → PLAN → TOOL → OUTPUT)\n-   Supports tool calling\n-   Fetches real-time weather data\n-   Can execute Linux commands via tool integration\n\nIt demonstrates how to build an **AI Agent with structured reasoning and\ntool usage**.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#project-overview"
+        },
+        {
+          "heading": "🎯 Problem Statement",
+          "text": "Modern AI models can generate text, but real-world applications require:\n\n-   Structured reasoning\n-   Multi-step planning\n-   Tool integration (APIs, system commands, etc.)\n-   Controlled execution flow\n-   Deterministic JSON outputs\n\nMost simple chatbot implementations: - Do not separate reasoning steps -\nDo not safely integrate tools - Do not control output format - Cannot\norchestrate multi-step workflows\n\nThis project solves that problem by building a:\n\n> 🧠 Structured AI Agent that follows START → PLAN → TOOL → OUTPUT\n> execution steps.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#problem-statement"
+        },
+        {
+          "heading": "✅ 1. Demonstrates Agent Architecture",
+          "text": "Shows how modern AI agents: - Plan steps - Decide when to call tools -\nObserve tool output - Generate final responses",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#1-demonstrates-agent-architecture"
+        },
+        {
+          "heading": "✅ 2. Tool Integration Example",
+          "text": "Includes: - Weather API tool - System command execution tool",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#2-tool-integration-example"
+        },
+        {
+          "heading": "✅ 3. Structured JSON Output",
+          "text": "Forces the model to respond in a strict JSON schema using Pydantic.",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#3-structured-json-output"
+        },
+        {
+          "heading": "✅ 4. Real-World Agent Foundation",
+          "text": "This structure can be extended to: - Coding assistants - DevOps agents -\nResearch agents - RAG systems - Enterprise copilots\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#4-real-world-agent-foundation"
+        },
+        {
+          "heading": "🏗️ Architecture Overview",
+          "text": "User Input\\\n↓\\\nLLM (Gemini)\\\n↓\\\nPLAN step\\\n↓\\\nIf needed → TOOL call\\\n↓\\\nOBSERVE tool output\\\n↓\\\nContinue PLAN\\\n↓\\\nOUTPUT final answer\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#architecture-overview"
+        },
+        {
+          "heading": "📁 Project Structure",
+          "text": "WEATHER-CLICODING-AGENT/\n    │\n    ├── agent.py          # Chain-of-Thought agent with tool calling\n    ├── main.py           # Simple LLM CLI interaction\n    ├── requirements.txt\n    ├── README.md\n    └── .gitignore\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#project-structure"
+        },
+        {
+          "heading": "⚙️ Technologies Used",
+          "text": "-   Python 3.10+\n-   OpenAI SDK (Gemini API)\n-   Pydantic\n-   Requests\n-   Dotenv\n-   JSON Schema enforcement\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#technologies-used"
+        },
+        {
+          "heading": "🌦️ get_weather(city: str)",
+          "text": "-   Fetches real-time weather information\n-   Uses Open-Meteo or wttr.in API",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#get_weathercity-str"
+        },
+        {
+          "heading": "🖥️ run_command(cmd: str)",
+          "text": "-   Executes Linux commands\n-   Returns system output\n\n⚠️ Note: In production systems, command execution must be sandboxed for\nsecurity.\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#run_commandcmd-str"
+        },
+        {
+          "heading": "1️⃣ Clone Repository",
+          "text": "git clone https://github.com/your-username/weather-clicoding-agent.git\n    cd weather-clicoding-agent",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#1-clone-repository"
+        },
+        {
+          "heading": "2️⃣ Create Virtual Environment",
+          "text": "python -m venv venv\n    source venv/bin/activate  # Mac/Linux\n    venv\\Scripts\\activate   # Windows",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#2-create-virtual-environment"
+        },
+        {
+          "heading": "3️⃣ Install Dependencies",
+          "text": "pip install -r requirements.txt",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#3-install-dependencies"
+        },
+        {
+          "heading": "4️⃣ Create .env File",
+          "text": "OPENAI_API_KEY=[redacted]\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#4-create-env-file"
+        },
+        {
+          "heading": "Run Chain-of-Thought Agent:",
+          "text": "python agent.py",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#run-chain-of-thought-agent"
+        },
+        {
+          "heading": "Run Simple CLI Chat:",
+          "text": "python main.py\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#run-simple-cli-chat"
+        },
+        {
+          "heading": "🧠 How It Works Internally",
+          "text": "The system enforces a strict JSON schema:\n\n    {\n      \"step\": \"START | PLAN | TOOL | OUTPUT\",\n      \"content\": \"string\",\n      \"tool\": \"string\",\n      \"input\": \"string\"\n    }\n\nThis ensures: - Predictable execution - Structured reasoning -\nControlled tool usage\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#how-it-works-internally"
+        },
+        {
+          "heading": "🔐 Security Considerations",
+          "text": "-   Never expose API keys in source code\n-   Avoid unrestricted command execution in production\n-   Always validate tool inputs\n-   Use environment variables for secrets\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#security-considerations"
+        },
+        {
+          "heading": "🚀 When To Use This Architecture",
+          "text": "Use this approach when building:\n\n-   AI coding assistants\n-   AI DevOps agents\n-   Automated research agents\n-   Enterprise workflow agents\n-   RAG-based systems\n-   Task automation systems\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#when-to-use-this-architecture"
+        },
+        {
+          "heading": "📈 Resume Value",
+          "text": "This project demonstrates:\n\n-   AI Agent design\n-   Tool orchestration\n-   API integration\n-   Structured prompting\n-   JSON schema enforcement\n-   Multi-step reasoning systems\n\n------------------------------------------------------------------------",
+          "url": "https://github.com/vismayparekh/weather-cli-ai-agent/blob/main/readme.md#resume-value"
+        }
+      ]
+    }
+  ]
+}
