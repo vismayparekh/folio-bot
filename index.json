@@ -1958,6 +1958,20 @@
           "kind": "source",
           "text": "instance.delete()",
           "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/cd77c0af0a4db046999c23cd381223b142436d40/backend/apps/core/views.py#L134-L134"
+        },
+        {
+          "heading": "backend/apps/flags/views.py",
+          "path": "backend/apps/flags/views.py",
+          "kind": "source",
+          "text": "\"env\": instance.state.environment.key,\n                \"rule_id\": instance.id,\n                \"priority\": instance.priority,\n                \"rollout_percentage\": instance.rollout_percentage,\n            },\n        )\n        instance.delete()\n\n\n@api_view([\"POST\"])\n@permission_classes([AllowAny])\ndef sdk_evaluate(request):\n    client_key = request.headers.get(\"X-Client-Key\") or request.query_params.get(\"client_key\")\n    if not client_key:\n        return Response({\"detail\": \"Missing X-Client-Key\"}, status=status.HTTP_401_UNAUTHORIZED)\n\n    env = Environment.objects.filter(client_sdk_key=client_key).select_related(\"project\").first()\n    if not env:\n        return Response({\"detail\": \"Invalid client key\"}, status=status.HTTP_401_UNAUTHORIZED)\n\n    user = (request.data or {}).get(\"user\") or {}\n    user_key = str(user.get(\"key\") or \"\")\n    if not user_key:\n        return Response({\"detail\": \"user.key is required\"}, status=status.HTTP_400_BAD_REQUEST)\n\n    states = FlagState.objects.filter(environment=env).select_related(\"flag\").prefetch_related(\"rules\")\n    out = {}\n\n    for st in states:\n        flag_key = st.flag.key\n\n        if not st.enabled:",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/cd77c0af0a4db046999c23cd381223b142436d40/backend/apps/flags/views.py#L210-L241"
+        },
+        {
+          "heading": "backend/apps/flags/views.py",
+          "path": "backend/apps/flags/views.py",
+          "kind": "source",
+          "text": "obj.enabled = not obj.enabled\n        obj.save()\n        audit(\n            self.request.user,\n            obj.environment.project.org,\n            \"flagstate.toggle\",\n            {\"flag\": obj.flag.key, \"env\": obj.environment.key, \"enabled\": obj.enabled},\n        )\n        return Response(FlagStateSerializer(obj).data)\n\n\nclass FlagRuleViewSet(viewsets.ModelViewSet):\n    serializer_class = FlagRuleSerializer\n    permission_classes = [IsAuthenticated, HasMinRole]\n    min_role = \"developer\"\n\n    def get_queryset(self):\n        user = self.request.user\n        qs = FlagRule.objects.select_related(\n            \"state\",\n            \"state__environment\",\n            \"state__environment__project\",\n            \"state__environment__project__org\",\n            \"state__flag\",\n        )\n        if not user.is_superuser:\n            qs = qs.filter(state__environment__project__org__memberships__user=user).distinct()\n        state_id = self.request.query_params.get(\"state_id\")\n        if state_id:\n            qs = qs.filter(state_id=state_id)\n        return qs\n\n    def perform_create(self, serializer):\n        obj = serializer.save()\n        org = obj.state.environment.project.org",
+          "url": "https://github.com/vismayparekh/flagship-feature-flags/blob/cd77c0af0a4db046999c23cd381223b142436d40/backend/apps/flags/views.py#L137-L171"
         }
       ],
       "coverage": {
@@ -4322,6 +4336,20 @@
           "kind": "source",
           "text": "DATABASES = {\n    \"default\": {\n        \"ENGINE\": \"django.db.backends.postgresql\",\n        \"NAME\": \"FinalQuizCopy\",\n        \"USER\": \"postgres\",\n        \"PASSWORD\": \"1998\",\n        \"HOST\": \"localhost\",\n        \"PORT\": \"5433\"\n    }\n}\n\n\n\n# Password validation\n# https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators\n\nAUTH_PASSWORD_VALIDATORS = [\n    {\n        \"NAME\": \"django.contrib.auth.password_validation.UserAttributeSimilarityValidator\",\n    },\n    {\n        \"NAME\": \"django.contrib.auth.password_validation.MinimumLengthValidator\",\n    },\n    {\n        \"NAME\": \"django.contrib.auth.password_validation.CommonPasswordValidator\",\n    },\n    {\n        \"NAME\": \"django.contrib.auth.password_validation.NumericPasswordValidator\",\n    },\n]\n\n\n# Internationalization\n# https://docs.djangoproject.com/en/4.2/topics/i18n/\n\nLANGUAGE_CODE = \"en-us\"",
           "url": "https://github.com/vismayparekh/Quiz-Application/blob/022b55d7a677e0b6248e6c92f478078ea5e04dc4/quizproject/settings.py#L77-L114"
+        },
+        {
+          "heading": "quiz/views.py",
+          "path": "quiz/views.py",
+          "kind": "source",
+          "text": "# Check if the quiz has not expired and the student has attempts left\n        if quiz.Deadline >= timezone.now() and quiz.MaxAttempts >= 0:\n            quiz.MaxAttempts -= 1\n            quiz.save()\n\n            # Retrieve all questions for the chosen quiz\n            all_questions = Question.objects.filter(quiz=quiz)\n\n            # Randomly select 5 questions\n            selected_questions = sample(list(all_questions), min(5, len(all_questions)))\n\n            # Initialize the score\n            score = 0\n\n            # Your existing logic for taking the quiz and calculating the score\n            for question in selected_questions:\n                # Get the correct answer for the question\n                correct_answer = Answer.objects.get(question=question).Ans\n\n                # Get the student's response from the form submission\n                student_response = request.POST.get('question_' + str(question.id))\n\n                # Check each choice field against the correct answer\n                if student_response == correct_answer:\n                    score += 1\n\n            # Update the student's score in the database",
+          "url": "https://github.com/vismayparekh/Quiz-Application/blob/022b55d7a677e0b6248e6c92f478078ea5e04dc4/quiz/views.py#L282-L308"
+        },
+        {
+          "heading": "quiz/views.py",
+          "path": "quiz/views.py",
+          "kind": "source",
+          "text": "return render(request, 'create_quiz.html', {'teachers': teachers})\n\n\ndef edit_quiz(request, quiz_id):\n    quiz = get_object_or_404(QuizTable, pk=quiz_id)\n\n    if request.method == 'POST':\n        # Handle the form submission for editing quiz details\n        quiz_name = request.POST.get('quiz_name')\n        quiz.QuizName = quiz_name\n\n        # Update deadline and max attempts\n        quiz.Deadline = request.POST.get('deadline')\n        quiz.MaxAttempts = int(request.POST.get('max_attempts'))\n        quiz.save()\n\n        # Process questions, choices, and answers\n        questions = request.POST.getlist('questions[]')\n\n        # Ensure there are at least 10 questions\n        if len(questions) < 10:\n            return HttpResponseBadRequest(\"A quiz must have at least 10 questions.\")\n\n        choices_list = request.POST.getlist('choices[]')\n        answers = request.POST.getlist('answers[]')\n\n        # Clear existing questions not present in the submitted list\n        existing_questions = quiz.question_set.all()\n        for question in existing_questions:\n            if question.Ques not in questions:\n                question.delete()",
+          "url": "https://github.com/vismayparekh/Quiz-Application/blob/022b55d7a677e0b6248e6c92f478078ea5e04dc4/quiz/views.py#L191-L222"
         }
       ],
       "coverage": {
