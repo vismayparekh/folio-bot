@@ -44,9 +44,7 @@ function projectOverview(project) {
     files.find(file => file.kind === 'test'),
   ].filter(Boolean);
   const sample = representative.flatMap(file =>
-    project.chunks.find(part => part.path === file.path) ?? []);
-  const outline = representative.length
-    ? `Indexed implementation files include ${representative.map(file => file.path).join(', ')}.` : '';
+    project.chunks.find(part => part.path === file.path) ?? []).slice(0, introduction ? 1 : 3);
   const directories = project.coverage?.top_directories ?? [];
   const coverage = project.coverage ? {
     indexedFiles: project.coverage.files.length,
@@ -61,7 +59,7 @@ function projectOverview(project) {
       ...sample,
     ]),
     coverage,
-    answer: [description || `The index has no short description for ${project.repo}.`, addDetail ? detail : '', outline].filter(Boolean).join(' '),
+    answer: [description || `I found public files for ${project.repo}, but the available project description does not explain what it does.`, addDetail ? detail : ''].filter(Boolean).join(' '),
     sources: [
       source(project.url, project.repo),
       ...(introduction && introduction.url !== project.url ? [fileSource(project.repo, introduction)] : []),
@@ -116,6 +114,7 @@ function setupAnswer(project) {
 export function createSearch(index) {
   const projects = index.projects;
   const portfolio = projects.filter(project => !project.profile);
+  const byURL = new Map(projects.map(project => [new URL(project.url).pathname.toLowerCase(), project]));
   const findProject = slug => slug && projects.find(project => project.repo.toLowerCase() === slug.toLowerCase());
   const namedProjects = query => {
     const text = ` ${normalize(query)} `;
@@ -139,6 +138,24 @@ export function createSearch(index) {
     const fixed = findProject(scope);
     if (scope && !fixed) {
       return { answer: 'This repository is outside the configured project index.', sources: [], activeProject: null, hasEvidence: false, modelEvidence: undefined, commonQuestion: undefined };
+    }
+    // A standalone GitHub link is a request about the project, not a keyword search.
+    const standalone = query.match(/^<?https:\/\/github\.com(\/[\w.-]+\/[\w.-]+)\/?(?:[?#][^\s<>]*)?>?$/i);
+    if (standalone) {
+      const linked = byURL.get(standalone[1].replace(/\.git$/i, '').toLowerCase()) ??
+        byURL.get(standalone[1].toLowerCase());
+      if (!linked || (fixed && linked !== fixed)) {
+        return {
+          answer: fixed ? `This chat is scoped to ${fixed.repo}. Open the portfolio chat to ask about another project.`
+            : 'That repository is outside the configured project index.',
+          sources: fixed ? [source(fixed.url, fixed.repo)] : [],
+          activeProject: fixed?.repo ?? null,
+          hasEvidence: false,
+          modelEvidence: undefined,
+          commonQuestion: undefined,
+        };
+      }
+      return { ...projectOverview(linked), commonQuestion: 'What does this project do?' };
     }
     const setup = /\b(install|setup|set up|getting started|run|start|launch)\b/i.test(query);
     const summary = /\b(summary|summari[sz]e|overview|tell me about)\b/i.test(query);

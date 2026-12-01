@@ -108,3 +108,12 @@ test('does not answer an unrelated question from a dependency name prefix', () =
   assert.equal(result.hasEvidence, false);
   assert.deepEqual(result.sources, []);
 });
+
+test('a pasted GitHub repository URL gets a plain project overview and shares the overview cache key', () => {
+  const result = answer(`${owner}/invoice-api?tab=readme-ov-file`);
+  assert.equal(result.activeProject, 'invoice-api');
+  assert.equal(result.answer, 'An invoice service.');
+  assert.equal(result.commonQuestion, answer('Give me a summary', undefined, '', 'invoice-api').commonQuestion);
+  assert.equal(answer('https://github.com/other/invoice-api').hasEvidence, false);
+  assert.equal(answer(`${owner}/invoice-ui`, 'invoice-api').activeProject, 'invoice-api');
+});

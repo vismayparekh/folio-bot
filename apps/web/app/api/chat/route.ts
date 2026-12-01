@@ -35,7 +35,11 @@ export async function POST(request: Request) {
     const { hasEvidence, modelEvidence = undefined, commonQuestion = undefined, ...evidence } = answer(question, scope, previousQuestion, activeProject);
     const summarize = createInference();
     const visitor = request.headers.get('x-vercel-forwarded-for') ?? 'unknown';
-    return Response.json(summarize && hasEvidence ? await summarize(commonQuestion ?? question, evidence, visitor, modelEvidence, Boolean(commonQuestion)) : evidence);
+    const result = summarize && hasEvidence
+      ? await summarize(commonQuestion ?? question, evidence, visitor, modelEvidence, Boolean(commonQuestion))
+      : evidence;
+    const mode = 'answerMode' in result ? String(result.answerMode) : 'retrieval';
+    return Response.json(result, { headers: { 'X-Folio-Answer-Mode': mode } });
   } catch {
     return Response.json({ error: 'The project index is unavailable. Please try again shortly.' }, { status: 503 });
   }
