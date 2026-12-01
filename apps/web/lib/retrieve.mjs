@@ -1,0 +1,153 @@
+import MiniSearch from 'minisearch';
+
+const stop = new Set('a an about are can could do does for give how i in is it its me my of on please project projects repo repos repositories show tell that the this to use uses using what which who with work'.split(' '));
+const normalize = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const source = (url, label) => ({ url, label });
+const setupHeading = /^(?:how to run|run locally|local (?:setup|development)|getting started|quick ?start|setup|installation|install(?:ation)? instructions|development setup)\b/i;
+
+function prose(text) {
+  return text.replace(/^```[^\n]*\n[\s\S]*?(?:^```[^\n]*$|$(?![\s\S]))/gm, '')
+    .split('\n').filter(line => !/^\s*(?:\||---+$|https?:\/\/\S+\s*$)/.test(line)).join('\n')
+    .replace(/\[([^\]]+)\]\([^\n)]*\)/g, '$1')
+    .replace(/\*\*|__|`/g, '').replace(/^[ \t]*[-*] /gm, '• ')
+    .replace(/([^\n])\n(?=[^\n•])/g, '$1 ').trim();
+}
+
+function excerpt(text, limit) {
+  if (text.length <= limit) return text;
+  const head = text.slice(0, limit);
+  const end = Math.max(head.lastIndexOf('. '), head.lastIndexOf('! '), head.lastIndexOf('? '));
+  if (end > limit / 2) return head.slice(0, end + 1);
+  return head.replace(/\s+\S*$/, '') + '…';
+}
+
+function projectOverview(project) {
+  const introduction = project.chunks.find(chunk =>
+    [normalize(project.repo), 'readme', 'overview', 'introduction', 'about'].includes(normalize(chunk.heading)) &&
+    prose(chunk.text).length >= 25);
+  const summary = excerpt(prose(project.summary) || prose(introduction?.text ?? ''), 300);
+  const description = summary && !/[.!?…]$/.test(summary) ? summary + '.' : summary;
+  const detail = excerpt(prose(introduction?.text ?? ''), 180);
+  const addDetail = detail && description && !normalize(description).includes(normalize(detail)) &&
+    !normalize(detail).includes(normalize(description));
+  return {
+    answer: [description || `The index has no short description for ${project.repo}.`, addDetail ? detail : ''].filter(Boolean).join(' '),
+    sources: [
+      source(project.url, project.repo),
+      ...(introduction && introduction.url !== project.url ? [source(introduction.url, `${project.repo} · ${introduction.heading}`)] : []),
+    ],
+    activeProject: project.repo,
+    hasEvidence: Boolean(description),
+  };
+}
+
+function setupAnswer(project) {
+  const section = project.chunks.find(chunk => setupHeading.test(chunk.heading));
+  if (!section) return null;
+  const commands = [...section.text.matchAll(/^```[^\n]*\n([\s\S]*?)^```[ \t]*$/gm)]
+    .map(match => match[1].trim()).filter(block => block && block.length <= 400).slice(0, 3);
+  const intro = excerpt(prose(section.text), 240);
+  const answer = commands.length
+    ? [intro.split(/\n\n/)[0] || `The ${project.repo} README lists these setup commands:`, ...commands].join('\n\n')
+    : intro;
+  if (!answer) return null;
+  return {
+    answer,
+    sources: [source(section.url, `${project.repo} · ${section.heading}`)],
+    activeProject: project.repo,
+    hasEvidence: true,
+  };
+}
+
+export function createSearch(index) {
+  const projects = index.projects;
+  const portfolio = projects.filter(project => !project.profile);
+  const findProject = slug => slug && projects.find(project => project.repo.toLowerCase() === slug.toLowerCase());
+  const namedProjects = query => {
+    const text = ` ${normalize(query)} `;
+    const matches = portfolio.filter(project => text.includes(` ${normalize(project.repo)} `));
+    return matches.filter(project => !matches.some(other => other !== project &&
+      ` ${normalize(other.repo)} `.includes(` ${normalize(project.repo)} `)));
+  };
+  const docs = projects.flatMap(project => {
+    const card = { repo: project.repo, heading: project.repo, text: project.summary, stack: project.stack.join(' '), url: project.url };
+    return [card, ...project.chunks.map(chunk => ({ ...chunk, repo: project.repo, stack: '' }))];
+  }).map((doc, id) => ({ ...doc, text: prose(doc.text), id }));
+  const search = new MiniSearch({
+    fields: ['repo', 'heading', 'text', 'stack'],
+    storeFields: ['repo', 'heading', 'text', 'url'],
+    processTerm: term => stop.has(term.toLowerCase()) ? null : term.toLowerCase(),
+  });
+  search.addAll(docs);
+
+  return function answer(question, scope, previousQuestion = '', activeProject = '') {
+    const query = question.trim();
+    const fixed = findProject(scope);
+    if (scope && !fixed) {
+      return { answer: 'This repository is outside the configured project index.', sources: [], activeProject: null, hasEvidence: false };
+    }
+    const setup = /\b(install|setup|set up|getting started|run|start|launch)\b/i.test(query);
+    const summary = /\b(summary|summari[sz]e|overview|tell me about)\b/i.test(query);
+    const names = namedProjects(query);
+    const technology = query.match(/\b(?:use|using|with|built in)\s+([\w+#.-]+)\s*[?!.]*$/i)?.[1]?.toLowerCase();
+    const plural = /\b(projects|repos|repositories)\b/i.test(query);
+    const list = /^(?:list|show|what|which)\b.*\b(?:projects|repos|repositories)\b\s*(?:(?:can i explore|are available)\s*)?\??$/i.test(query);
+    if (!fixed && !names.length && (list || (technology && plural))) {
+      const matches = technology ? portfolio.filter(project => project.stack.some(item => item.toLowerCase() === technology)) : portfolio;
+      return {
+        answer: matches.length
+          ? (technology ? matches.map(project => `• ${project.repo}${project.summary ? ' — ' + project.summary : ''}`).join('\n') : 'Here are the public projects in the index.')
+          : 'No public projects match that request.',
+        sources: matches.map(project => source(project.url, project.repo)),
+        activeProject: null,
+        hasEvidence: false,
+      };
+    }
+    const last = namedProjects(previousQuestion ?? '');
+    const explicit = names.length === 1 ? names[0] : null;
+    const contextual = names.length === 0 && !plural && !/\b(?:vismay|portfolio|profile)\b/i.test(query);
+    const project = fixed || explicit || (contextual ? findProject(activeProject) || (last.length === 1 ? last[0] : null) : null);
+
+    if (fixed && names.length && !names.some(candidate => candidate.repo === fixed.repo)) {
+      return { answer: `This chat is scoped to ${fixed.repo}. Open the portfolio chat to ask about another project.`, sources: [source(fixed.url, fixed.repo)], activeProject: fixed.repo, hasEvidence: false };
+    }
+    if (project && setup) {
+      const answer = setupAnswer(project);
+      if (answer) return answer;
+    }
+    if (project && !setup) {
+      const title = normalize(project.repo);
+      const overviewPhrases = [title, `what is ${title}`, `what does ${title} do`, `explain ${title}`, 'what is it', 'what does it do'];
+      if (summary || overviewPhrases.includes(normalize(query))) return projectOverview(project);
+    }
+    if (!project && summary && /^(?:(?:give me|show me) (?:a )?)?(?:summary|overview|summari[sz]e)(?: please)?$/i.test(normalize(query))) {
+      return { answer: 'Which project would you like me to summarize?', sources: [], activeProject: null, hasEvidence: false };
+    }
+
+    const seen = new Set();
+    const selected = search.search(query, {
+      boost: { heading: 3, stack: 3, repo: 2 },
+      prefix: term => term.length >= 4,
+      filter: result => Boolean(result.text) && (!project || result.repo === project.repo),
+    }).filter(item => {
+      if (seen.has(item.url)) return false;
+      seen.add(item.url);
+      return true;
+    }).slice(0, project ? 2 : 3);
+    if (!selected.length) {
+      return {
+        answer: 'I couldn’t find a supported answer in the indexed public documentation.',
+        sources: project ? [source(project.url, project.repo)] : [],
+        activeProject: project?.repo ?? null,
+        hasEvidence: false,
+      };
+    }
+    const resultProject = selected.every(item => item.repo === selected[0].repo) ? findProject(selected[0].repo) : null;
+    return {
+      answer: selected.map(item => excerpt(item.text, 360)).join('\n\n'),
+      sources: selected.map(item => source(item.url, `${item.repo} · ${item.heading}`)),
+      activeProject: project?.repo ?? (resultProject && !resultProject.profile ? resultProject.repo : null),
+      hasEvidence: true,
+    };
+  };
+}

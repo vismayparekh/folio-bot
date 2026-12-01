@@ -1,0 +1,14 @@
+:root { font: 16px/1.5 system-ui, sans-serif; background: #0f1726; color: #e8efff; }
+body { margin: 0; }
+main { width: min(42rem, calc(100% - 2rem)); margin: 3rem auto; }
+h1 { line-height: 1.1; }
+form { display: flex; gap: .5rem; margin-top: 1rem; }
+input, button { padding: .75rem; border-radius: .65rem; border: 1px solid #6b7a9b; font: inherit; }
+input { flex: 1; min-width: 0; background: #fff; }
+button { background: #2563eb; color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; }
+.question, .answer { border-radius: .75rem; padding: .75rem 1rem; overflow-wrap: anywhere; }
+.question { background: #23365a; }
+.answer { background: #18263d; white-space: pre-wrap; }
+.answer p { margin: 0; }
+.answer a { color: #afccff; }

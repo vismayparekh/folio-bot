@@ -1,0 +1,50 @@
+name: Refresh public project index
+on:
+  schedule:
+    - cron: '23 8 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - folio.config.yaml
+      - packages/ingest/**
+      - packages/schema/**
+      - requirements.txt
+      - .github/workflows/ingest.yml
+permissions:
+  contents: write
+concurrency:
+  group: public-project-index
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python packages/ingest/build.py --out "$RUNNER_TEMP/index.json"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Publish changed index
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin refs/heads/data >/dev/null; then
+            git fetch --depth=1 origin refs/heads/data
+            git switch --detach FETCH_HEAD
+          else
+            code=$?
+            if [ "$code" -ne 2 ]; then exit "$code"; fi
+            git switch --orphan data
+          fi
+          cp "$RUNNER_TEMP/index.json" index.json
+          git add index.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh public project index'
+          git push origin HEAD:refs/heads/data

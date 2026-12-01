@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createSearch } from '../apps/web/lib/retrieve.mjs';
+
+const owner = 'https://github.com/example';
+const index = {
+  projects: [
+    {
+      repo: 'invoice-api', url: `${owner}/invoice-api`, summary: 'An invoice service', stack: ['Python'],
+      chunks: [{ heading: 'Installation', text: 'Install dependencies with pip and run the FastAPI server.', url: `${owner}/invoice-api/blob/main/README.md#installation` }],
+    },
+    {
+      repo: 'invoice-ui', url: `${owner}/invoice-ui`, summary: 'An invoice interface', stack: ['TypeScript'],
+      chunks: [{ heading: 'Installation', text: 'Install dependencies with npm.', url: `${owner}/invoice-ui/blob/main/README.md#installation` }],
+    },
+  ],
+};
+const answer = createSearch(index);
+
+test('lists projects matching the requested language with repository sources', () => {
+  assert.deepEqual(answer('Which projects use Python?').sources.map(source => source.url), [`${owner}/invoice-api`]);
+});
+test('scopes a setup question and links to the matching README heading', () => {
+  const result = answer('How do I install it?', 'invoice-api', 'What is invoice-api?');
+  assert.match(result.answer, /pip/);
+  assert.doesNotMatch(result.answer, /npm/);
+  assert.equal(result.sources[0].url, `${owner}/invoice-api/blob/main/README.md#installation`);
+});
+test('does not invent an answer or leak cross-repository matches for unknown scope', () => {
+  assert.match(answer('teleportation').answer, /couldn’t find/);
+  assert.deepEqual(answer('Installation', 'unknown').sources, []);
+});
+
+test('keeps a multi-turn summary and setup on the most recent project', () => {
+  const first = answer('What is invoice-api?');
+  assert.equal(first.activeProject, 'invoice-api');
+  assert.match(first.answer, /An invoice service/);
+  const second = answer('Give me summary', undefined, 'What is invoice-api?', first.activeProject);
+  assert.equal(second.activeProject, 'invoice-api');
+  assert.ok(second.sources.every(source => source.url.includes('/invoice-api')));
+  const third = answer('How do I run it?', undefined, 'Give me summary', second.activeProject);
+  assert.match(third.answer, /pip/);
+  assert.equal(third.sources[0].url, `${owner}/invoice-api/blob/main/README.md#installation`);
+  assert.equal(answer('What is invoice-ui?', undefined, 'How do I run it?', third.activeProject).activeProject, 'invoice-ui');
+  assert.equal(answer('Which projects use Python?', undefined, '', 'invoice-api').activeProject, null);
+});
+
+test('asks for a project when the first question is an unscoped summary', () => {
+  assert.match(answer('Give me a summary').answer, /Which project/);
+});
+
+test('keeps a repository README scoped when someone asks about a different repo', () => {
+  const result = answer('What is invoice-ui?', 'invoice-api');
+  assert.equal(result.activeProject, 'invoice-api');
+  assert.ok(result.sources.every(source => source.url.includes('/invoice-api')));
+  assert.equal(result.hasEvidence, false);
+});

@@ -1,2 +1,72 @@
-# folio-bot
-A reusable chat widget for GitHub READMEs that answers questions about your projects and links to its sources.
+# FolioBot
+
+FolioBot answers questions about public GitHub projects and shows where its
+answers came from. Add one link to your README. Visitors who install the
+extension can open the chat over GitHub, and other visitors can use the web chat.
+
+## Run locally
+
+Use Node.js 22+ and Python 3.12+. Point `folio.config.yaml` at your GitHub account
+and choose which public repositories to include.
+
+```sh
+npm ci
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python packages/ingest/build.py
+npm run dev
+```
+
+Open `http://localhost:3000/chat` and try **Which projects use Python?**
+The ingester uses the public API. If you hit its anonymous rate limit, run it
+with a GitHub token supplied as the `GITHUB_TOKEN` environment variable.
+
+To test the same-page UI, open `chrome://extensions`, enable **Developer
+mode**, and **Load unpacked** from `apps/extension`. Add this to a GitHub README
+you control, then view the rendered README on the same machine.
+
+```md
+[Ask about my projects](http://localhost:3000/chat "README Chat Widget")
+```
+
+Click the link and send a question. The conversation should open on GitHub.
+For a single project, append `?project=YOUR-REPO` to the chat URL.
+
+## Deploy the retrieval demo
+
+1. Push this project to a public GitHub repository and run **Refresh public
+   project index** from Actions. It publishes only the generated `index.json`
+   to a separate `data` branch.
+2. Import the repository into Vercel Hobby for personal, non-commercial use.
+   Select `apps/web` as the project root and allow access to files outside that
+   root so Vercel can resolve the npm workspace. Set `INDEX_URL` to
+   `https://raw.githubusercontent.com/OWNER/REPO/data/index.json`.
+3. Check `/api/health` and ask a question on `/chat`.
+4. Change the README link to the deployed HTTPS chat URL. Extension users
+   can allow that server in **FolioBot extension → Details → Extension
+   options**. The extension sends only chat text and project scope to the
+   approved server.
+5. Test the link in a browser with the extension and a browser without it.
+
+This release uses local full-text retrieval and public source excerpts.
+It requires no Hugging Face API key, Redis database, or paid infrastructure.
+
+## Optional Hugging Face answers
+
+The model is disabled until the Hugging Face and Upstash variables in
+`.env.example` and both budget values are set. Use a dedicated free-tier Redis
+database for this deployment. Set `HF_MODEL` to a specific priced provider and
+model. Confirm the model and available credit in Hugging Face, then set
+`FOLIO_TOTAL_BUDGET_MICRO_USD` below your available credit (one dollar is
+1,000,000 micro-USD). Set `FOLIO_REQUEST_RESERVE_MICRO_USD` at or above that
+provider's worst-case charge for each request, with margin for tokenization
+and any billed reasoning tokens. The server sends at most 500 question
+characters, 2,400 evidence characters, a fixed system prompt, and a
+300-token completion request. Recheck the reserve before changing models
+or prices. Keep provider-side billing safeguards in place.
+
+FolioBot reserves the full configured amount before each model call and
+does not refund unused reservations. The budget counter persists across
+months. If Redis or the model is unavailable or a limit is reached, FolioBot
+returns source excerpts. Set `FOLIO_DISABLED=true` to turn off inference.

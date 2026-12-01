@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "FolioBot for GitHub",
+  "version": "0.3.0",
+  "description": "Opens cited project answers over GitHub READMEs that opt in.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*"
+      ],
+      "js": [
+        "widget.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "host_permissions": [
+    "http://localhost/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "options_page": "options.html"
+}

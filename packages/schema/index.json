@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "owner", "bot", "projects"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "owner": {
+      "type": "object",
+      "required": ["github", "name"],
+      "properties": {"github": {"type": "string", "pattern": "^[A-Za-z0-9-]+$"}, "name": {"type": "string", "minLength": 1}},
+      "additionalProperties": false
+    },
+    "bot": {
+      "type": "object",
+      "required": ["name", "suggested_questions"],
+      "properties": {"name": {"type": "string", "minLength": 1}, "suggested_questions": {"type": "array", "items": {"type": "string"}}},
+      "additionalProperties": false
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["repo", "url", "summary", "stack", "profile", "chunks"],
+        "additionalProperties": false,
+        "properties": {
+          "repo": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+          "url": {"type": "string", "pattern": "^https://github\\.com/"},
+          "summary": {"type": "string"},
+          "stack": {"type": "array", "items": {"type": "string"}},
+          "profile": {"type": "boolean"},
+          "chunks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["heading", "text", "url"],
+              "additionalProperties": false,
+              "properties": {"heading": {"type": "string"}, "text": {"type": "string"}, "url": {"type": "string", "pattern": "^https://github\\.com/"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

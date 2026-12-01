@@ -1,0 +1,13 @@
+version: 1
+owner:
+  github: vismayparekh
+  name: Vismay Parekh
+sources:
+  include_repos: ['*']
+  exclude_repos: [folio-bot]
+  include_forks: false
+bot:
+  name: FolioBot
+  suggested_questions:
+    - Which projects use Python?
+    - What does Vismay work on?

@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+node_modules/
+.next/
+next-env.d.ts
+/data/
+.env*
+!.env.example
+
+# TypeScript source and generated type-check state
+!apps/web/lib/
+*.tsbuildinfo

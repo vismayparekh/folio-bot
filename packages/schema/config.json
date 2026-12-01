@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "owner", "sources", "bot"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "owner": {"$ref": "index.json#/properties/owner"},
+    "bot": {"$ref": "index.json#/properties/bot"},
+    "sources": {
+      "type": "object",
+      "required": ["include_repos", "exclude_repos", "include_forks"],
+      "additionalProperties": false,
+      "properties": {
+        "include_repos": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "exclude_repos": {"type": "array", "items": {"type": "string"}},
+        "include_forks": {"type": "boolean"}
+      }
+    }
+  }
+}
