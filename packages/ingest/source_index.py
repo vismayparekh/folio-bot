@@ -31,6 +31,15 @@ MAX_FILE_BYTES = 65000
 MAX_NOTEBOOK_BYTES = 250_000
 MAX_FILES = 22
 MAX_CHUNKS = 38
+MAX_BEHAVIOR_CHUNKS = 8
+HANDLER_PATH = re.compile(r"(?:^|/)(?:views?|controllers?|handlers?|serializers?|policies|permissions?|models?|settings|config)(?:[./_-]|$)", re.I)
+BEHAVIOR = re.compile(r"deadline|expir|permission|authoriz|authenticat|submission|def perform_create|def create|def post|\.save\(", re.I)
+ENFORCEMENT = re.compile(r"^\s*(?:if|elif|return|raise)\b.*(?:deadline|expir|permission|authoriz|authenticat)", re.I | re.M)
+
+
+def behavior_score(part):
+    code = part["text"]
+    return len({m[0].lower() for m in BEHAVIOR.finditer(code)}) + 8 * bool(ENFORCEMENT.search(code))
 
 
 def classify(entry):
@@ -109,6 +118,7 @@ def collect(gh, owner, repo, redact, markdown_chunks):
     selected.extend(("source", entry) for entry in groups["source"][:MAX_FILES - len(selected)])
     file_index = []
     buckets = []
+    behavior = []
     primary_readme = None
     for kind, entry in selected:
         path = entry["path"]
@@ -138,7 +148,11 @@ def collect(gh, owner, repo, redact, markdown_chunks):
                 continue
             parts = [{**part, "url": url} for part in islice(file_chunks(redact(source), path, url, kind), 6)]
         else:
-            parts = list(islice(file_chunks(redact(text), path, url, kind), 6))
+            parts = list(file_chunks(redact(text), path, url, kind))
+            if kind == "source" and HANDLER_PATH.search(path):
+                ranked = sorted(((behavior_score(part), part) for part in parts),
+                                key=lambda item: -item[0])
+                behavior.extend((score, part) for score, part in ranked[:3] if score > 0)
         if parts:
             buckets.append(parts[:6])
             file_index.append({"path": path, "url": url, "kind": kind})
@@ -152,6 +166,11 @@ def collect(gh, owner, repo, redact, markdown_chunks):
                 break
         if len(chunks) >= MAX_CHUNKS:
             break
+
+    # Reserve extra space for enforcement logic that often appears late in handlers.
+    ranked_behavior = sorted(behavior, key=lambda item: -item[0])
+    extra = [part for _, part in ranked_behavior if part not in chunks][:MAX_BEHAVIOR_CHUNKS]
+    chunks.extend(extra)
 
     # Keep primary README sections first for overview and setup lookups.
     if primary_readme:

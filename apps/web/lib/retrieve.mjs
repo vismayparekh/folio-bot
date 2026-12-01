@@ -6,6 +6,70 @@ const source = (url, label) => ({ url, label });
 const isCode = item => ['source', 'test', 'manifest'].includes(item.kind);
 const fileSource = (repo, item) => source(item.url, `${repo} · ${item.heading ?? item.path}`);
 
+const typoWords = new Map(Object.entries({
+  wht: 'what', waht: 'what', whch: 'which', projct: 'project', projcts: 'projects',
+  abot: 'about', abut: 'about', pythn: 'python', pyhton: 'python', savd: 'saved',
+  submt: 'submit', localy: 'locally', instal: 'install', sumary: 'summary', stak: 'stack',
+}));
+
+function repairQuestion(question) {
+  return question.replace(/\b[a-z]+\b/gi, (word, offset) => {
+    // Leave explicit URLs and file paths untouched.
+    const tokenStart = question.lastIndexOf(' ', offset - 1) + 1;
+    const tokenEnd = question.indexOf(' ', offset);
+    const token = question.slice(tokenStart, tokenEnd === -1 ? undefined : tokenEnd);
+    return /[/.@_-]/.test(token.replace(/[.!?]+$/, '')) ? word : typoWords.get(word.toLowerCase()) ?? word;
+  });
+}
+
+const handlerPath = /(?:^|\/)(?:views?|controllers?|handlers?|policies|permissions?|services?)(?:[./_-]|$)/i;
+const modelPath = /(?:^|\/)(?:models?|schemas?|serializers?)(?:[./_-]|$)/i;
+const settingsPath = /(?:^|\/)(?:settings|config)(?:[./_-]|$)/i;
+
+function evidenceFor(question, search, project) {
+  const deadline = /\b(deadline|expired|expires|expiry|expiration)\b/i.test(question);
+  const submission = /\b(submit|submits|submitted|submission|submissions)\b/i.test(question);
+  const permissions = /\b(who can|permissions?|authorized|authenticated|logged in|login required|access)\b/i.test(question);
+  const technical = project && (deadline || submission || permissions);
+  const query = technical ? [
+    question,
+    deadline && 'deadline expired expires take_quiz',
+    submission && 'submission submit submitted save serializer',
+    permissions && 'permission authentication authorization settings',
+  ].filter(Boolean).join(' ') : question;
+  const options = {
+    boost: { heading: 3, stack: 3, repo: 2 },
+    fields: project ? ['heading', 'text', 'stack', 'symbols'] : undefined,
+    filter: item => Boolean(item.text) && (!project || item.repo === project.repo),
+  };
+  const ranked = search.search(query, options);
+  if (!technical) return ranked;
+  const extra = (item) => {
+    const path = item.path ?? '';
+    let score = 0;
+    if (handlerPath.test(path)) {
+      if (deadline && /(?:if|elif|return)\b[^\n]*(?:deadline|expir)/i.test(item.text)) score += 200;
+      if (submission && /class\s+\w*Submission\w*|def\s+\w*submit\w*|perform_create/i.test(item.text)) score += 170;
+      if (permissions && /permission_classes|has_permission|IsAuthenticated|login_required/i.test(item.text)) score += 60;
+    }
+    if (submission && modelPath.test(path) && /FormSubmission|submitted_at|submission/i.test(item.text)) score += 135;
+    if (permissions && settingsPath.test(path) && /DEFAULT_PERMISSION|DEFAULT_AUTHENTICATION|REST_FRAMEWORK/i.test(item.text)) score += 120;
+    return score;
+  };
+  return ranked.sort((a, b) => extra(b) - extra(a) || b.score - a.score);
+}
+
+function focusExcerpt(item, question) {
+  if (!isCode(item)) return item;
+  const deadline = /\b(deadline|expir\w*)\b/i.test(question);
+  const submission = /\bsubmit\w*|\bsubmission\w*/i.test(question);
+  const lines = item.text.split('\n');
+  const line = lines.findIndex(text => (deadline && /(?:if|elif|return)\b.*(?:deadline|expir)/i.test(text))
+    || (submission && /class\s+\w*Submission\w*|def\s+\w*submit\w*/i.test(text))
+    || /DEFAULT_PERMISSION|DEFAULT_AUTHENTICATION|permission_classes/i.test(text));
+  return line > 3 ? { ...item, text: lines.slice(line - 2).join('\n') } : item;
+}
+
 function modelContext(items) {
   return items.map(item => `[${item.kind ?? 'documentation'}] ${item.path ?? item.heading}\n${item.text.slice(0, 720)}`)
     .join('\n\n').slice(0, 2400);
@@ -113,14 +177,17 @@ function technologyAnswer(project) {
     pathsSeen.add(item.path);
     return true;
   }).slice(0, 3);
+  const documentedStack = project.chunks.find(item => !isCode(item) &&
+    /^(?:tech(?:nology)? stack|technologies used|built with|stack|technologies)$/i.test(normalize(item.heading)));
+  const evidence = documentedStack ? [documentedStack, ...manifest.slice(0, 2)] : manifest;
   const stack = project.stack.length ? `GitHub lists: ${project.stack.join(', ')}.` : '';
   const paths = manifest.length ? `Dependency and build files: ${[...new Set(manifest.map(item => item.path))].join(', ')}.` : '';
   return {
-    answer: [stack, paths].filter(Boolean).join(' ') || 'The indexed evidence does not identify a technology stack.',
-    sources: [source(project.url, project.repo), ...manifest.map(item => fileSource(project.repo, item))],
+    answer: (documentedStack ? excerpt(prose(documentedStack.text), 500) : [stack, paths].filter(Boolean).join(' ')) || 'The indexed evidence does not identify a technology stack.',
+    sources: [source(project.url, project.repo), ...evidence.map(item => fileSource(project.repo, item))],
     modelEvidence: modelContext([
       ...(stack ? [{ heading: 'GitHub language and topics', text: stack }] : []),
-      ...manifest,
+      ...evidence,
     ]),
     activeProject: project.repo,
     hasEvidence: Boolean(stack || manifest.length),
@@ -161,22 +228,32 @@ export function createSearch(index) {
   const docs = projects.flatMap(project => {
     const card = { repo: project.repo, heading: project.repo, text: project.summary, stack: project.stack.join(' '), url: project.url };
     return [card, ...project.chunks.map(chunk => ({ ...chunk, repo: project.repo, stack: '' }))];
-  }).map((doc, id) => ({ ...doc, text: isCode(doc) ? doc.text : prose(doc.text), id }));
+  }).map((doc, id) => ({
+    ...doc,
+    text: isCode(doc) ? doc.text : prose(doc.text),
+    symbols: isCode(doc) ? [...new Set(
+      (doc.text.match(/\b[A-Za-z][A-Za-z_]+\b/g) ?? [])
+        .filter(word => /_|[a-z][A-Z]/.test(word))
+        .flatMap(word => word.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[ _]+/)),
+    )].join(' ') : '',
+    id,
+  }));
   const search = new MiniSearch({
-    fields: ['repo', 'heading', 'text', 'stack'],
+    fields: ['repo', 'heading', 'text', 'stack', 'symbols'],
     storeFields: ['repo', 'heading', 'text', 'url', 'kind', 'path'],
     processTerm: term => stop.has(term.toLowerCase()) ? null : term.toLowerCase(),
   });
   search.addAll(docs);
 
   return function answer(question, scope, previousQuestion = '', activeProject = '') {
-    const query = question.trim();
+    const rawQuery = question.trim();
+    const query = repairQuestion(rawQuery);
     const fixed = findProject(scope);
     if (scope && !fixed) {
       return { answer: 'This repository is outside the configured project index.', sources: [], activeProject: null, hasEvidence: false, modelEvidence: undefined, commonQuestion: undefined };
     }
     // A standalone GitHub link is a request about the project, not a keyword search.
-    const standalone = query.match(/^<?https:\/\/github\.com(\/[\w.-]+\/[\w.-]+)\/?(?:[?#][^\s<>]*)?>?$/i);
+    const standalone = rawQuery.match(/^<?https:\/\/github\.com(\/[\w.-]+\/[\w.-]+)\/?(?:[?#][^\s<>]*)?>?$/i);
     if (standalone) {
       const linked = byURL.get(standalone[1].replace(/\.git$/i, '').toLowerCase()) ??
         byURL.get(standalone[1].toLowerCase());
@@ -238,8 +315,8 @@ export function createSearch(index) {
       const title = normalize(project.repo);
       const phrasing = normalize(query);
       const target = phrasing === title ? 'this project' : phrasing.replace(` ${title}`, ' this project');
-      const commonOverview = /^(?:this project|what is (?:it|this project)|what does (?:it|this project) do|what is (?:it|this project) about|tell me about (?:it|this project)|(?:give me )?(?:a )?summary(?: of (?:it|this project))?|summari[sz]e (?:it|this project))$/.test(target);
-      const commonSetup = /^(?:how (?:do i|to|can i) (?:run|install|start|set up) (?:(?:it|this project) )?locally|how (?:do i|to|can i) (?:run|install|start|set up)(?: it| this project)?|(?:what are the )?(?:local )?setup(?: instructions)?)$/.test(target);
+      const commonOverview = /^(?:this project|what is (?:it|this project)|what does (?:it|this project) do|what (?:is )?(?:it|this project) about|tell me about (?:it|this project)|(?:give me )?(?:a )?summary(?: of (?:it|this project))?|summari[sz]e (?:it|this project))$/.test(target);
+      const commonSetup = /^(?:how (?:do i|i|to|can i) (?:run|install|start|set up) (?:(?:it|this project) )?locally|how (?:do i|i|to|can i) (?:run|install|start|set up)(?: it| this project)?|(?:what are the )?(?:local )?setup(?: instructions)?)$/.test(target);
       const commonStack = /^(?:tech(?:nology)? stack|what (?:is (?:the )?tech(?:nology)? stack(?: of (?:it|this project))?|tech(?:nology)? stack does (?:it|this project) use|(?:technologies|frameworks) does (?:it|this project) use))$/.test(target);
       if (commonStack) return technologyAnswer(project);
       if (setup) {
@@ -266,16 +343,12 @@ export function createSearch(index) {
     }
 
     const seen = new Set();
-    const selected = search.search(query, {
-      boost: { heading: 3, stack: 3, repo: 2 },
-      fields: project ? ['heading', 'text', 'stack'] : undefined,
-      filter: result => Boolean(result.text) && (!project || result.repo === project.repo),
-    }).filter(item => {
+    const selected = evidenceFor(query, search, project).filter(item => {
       const key = item.path ? `${item.repo}:${item.path}` : item.url;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    }).slice(0, 3);
+    }).slice(0, 3).map(item => focusExcerpt(item, query));
     if (!selected.length) {
       return {
         answer: 'I couldn’t find a supported answer in the indexed public documentation.',

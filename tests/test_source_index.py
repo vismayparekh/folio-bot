@@ -46,5 +46,24 @@ class SourceIndexTest(unittest.TestCase):
         self.assertNotIn('"example"', server["text"])
 
 
+    def test_late_enforcement_logic_is_indexed_with_its_line_range(self):
+        text = ("# filler line to push the meaningful logic later\n" * 290 +
+                "def take_quiz(request):\n    if quiz.Deadline >= timezone.now():\n        grade_quiz()\n")
+        revision = "a" * 40
+
+        def github(url):
+            if "/commits/" in url:
+                return {"sha": revision, "commit": {"tree": {"sha": "tree"}}}
+            if "/git/trees/" in url:
+                return {"tree": [{"type": "blob", "mode": "100644", "path": "quiz/views.py",
+                                  "sha": "handler", "size": len(text)}]}
+            return {"encoding": "base64", "size": len(text), "content": base64.b64encode(text.encode()).decode()}
+
+        chunks, _ = collect(github, "owner", {"name": "quiz", "default_branch": "main"}, redact, chunk)
+        enforce = next(part for part in chunks if "quiz.Deadline" in part["text"])
+        self.assertIn("/quiz/views.py#L", enforce["url"])
+        self.assertTrue(enforce["url"].endswith("-L293"))
+
+
 if __name__ == "__main__":
     unittest.main()

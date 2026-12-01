@@ -137,3 +137,32 @@ test('a quiz repo with no description gets a plain overview grounded in real rou
   assert.match(result.modelEvidence, /views.take_quiz/);
   assert.ok(result.sources.some(item => item.url === sourceURL));
 });
+
+test('prefers enforcement, submission models, and documented dependencies over generic matches', () => {
+  const url = `${owner}/audit-demo`;
+  const chunk = (path, text, heading = path, kind = 'source') =>
+    ({ path, heading, text, kind, url: url + '/blob/main/' + path });
+  const search = createSearch({ projects: [{
+    repo: 'audit-demo', url, summary: '', stack: ['Python'],
+    chunks: [
+      chunk('templates/quiz.html', 'Show the quiz deadline and allow students to see it.'),
+      chunk('quiz/views.py', 'def take_quiz(request):\n    if quiz.Deadline >= timezone.now():\n        grade_quiz()'),
+      chunk('core/views.py', 'class FormListCreate(ListCreateAPIView):\n    queryset = Form.objects.all()', 'Form list'),
+      chunk('core/views.py', 'class SubmissionListCreate(ListCreateAPIView):\n    serializer_class = FormSubmissionSerializer', 'Submission handler'),
+      chunk('core/models.py', 'class FormSubmission(models.Model):\n    data = models.JSONField()'),
+      chunk('backend/settings.py', 'REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": ["TokenAuthentication"]}'),
+      chunk('README.md', 'LangChain, Gemini, and Qdrant.', '🧰 Technologies Used', 'documentation'),
+      chunk('requirements.txt', 'Example requirements', 'Requirements', 'manifest'),
+    ],
+  }] });
+  const deadline = search('Can students take a quiz after its deadline?', 'audit-demo');
+  assert.match(deadline.sources[0].url, /quiz\/views\.py$/);
+  assert.match(deadline.modelEvidence, /if quiz\.Deadline/);
+  const submission = search('how forms are savd and who can submit?', 'audit-demo');
+  assert.match(submission.sources[0].label, /Submission handler/);
+  assert.match(submission.modelEvidence, /class FormSubmission/);
+  assert.match(submission.modelEvidence, /DEFAULT_AUTHENTICATION_CLASSES/);
+  const stack = search('What technologies does it use?', 'audit-demo');
+  assert.match(stack.answer, /LangChain, Gemini, and Qdrant/);
+  assert.match(stack.sources[1].url, /README\.md$/);
+});
