@@ -95,3 +95,16 @@ test('routes golden portfolio questions without inference and recognizes safe sh
     assert.equal(result.sources.length, expected === 'language-filter' ? 1 : 2, question);
   }
 });
+
+
+test('does not answer an unrelated question from a dependency name prefix', () => {
+  const url = `${owner}/dependency-demo`;
+  const search = createSearch({ projects: [{
+    repo: 'dependency-demo', url, summary: '', stack: [],
+    chunks: [{ heading: 'requirements.txt', path: 'requirements.txt',
+      kind: 'manifest', text: 'marshmallow==3.26.0', url: url + '/blob/main/requirements.txt' }],
+  }] });
+  const result = search('What is the population of Mars?');
+  assert.equal(result.hasEvidence, false);
+  assert.deepEqual(result.sources, []);
+});

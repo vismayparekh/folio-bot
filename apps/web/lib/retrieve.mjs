@@ -216,7 +216,6 @@ export function createSearch(index) {
     const selected = search.search(query, {
       boost: { heading: 3, stack: 3, repo: 2 },
       fields: project ? ['heading', 'text', 'stack'] : undefined,
-      prefix: term => term.length >= 4,
       filter: result => Boolean(result.text) && (!project || result.repo === project.repo),
     }).filter(item => {
       const key = item.path ? `${item.repo}:${item.path}` : item.url;
