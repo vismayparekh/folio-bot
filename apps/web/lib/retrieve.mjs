@@ -376,16 +376,17 @@ export function createSearch(index) {
         commonQuestion: undefined,
       };
     }
+    const verified = behaviorFallback(query, selected);
     const resultProject = selected.every(item => item.repo === selected[0].repo) ? findProject(selected[0].repo) : null;
     return {
-      answer: behaviorFallback(query, selected) ?? selected.map(item => isCode(item)
+      answer: verified ?? selected.map(item => isCode(item)
         ? `${item.path}\n${item.text.split('\n').slice(0, 12).join('\n').slice(0, 500)}`
         : excerpt(item.text, 360)).join('\n\n'),
       modelEvidence: modelContext(selected),
       commonQuestion: undefined,
       sources: selected.map(item => source(item.url, `${item.repo} · ${item.heading}`)),
       activeProject: project?.repo ?? (resultProject && !resultProject.profile ? resultProject.repo : null),
-      hasEvidence: true,
+      hasEvidence: !verified,
     };
   };
 }

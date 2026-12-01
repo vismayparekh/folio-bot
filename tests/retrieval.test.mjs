@@ -159,11 +159,13 @@ test('prefers enforcement, submission models, and documented dependencies over g
   assert.match(deadline.sources[0].url, /quiz\/views\.py$/);
   assert.match(deadline.modelEvidence, /if quiz\.Deadline/);
   assert.match(deadline.answer, /at or before the deadline/);
+  assert.equal(deadline.hasEvidence, false);
   const submission = search('how forms are savd and who can submit?', 'audit-demo');
   assert.match(submission.sources[0].label, /Submission handler/);
   assert.match(submission.modelEvidence, /class FormSubmission/);
   assert.match(submission.answer, /stored as JSON/);
   assert.match(submission.answer, /does not establish who is allowed/);
+  assert.equal(submission.hasEvidence, false);
   assert.match(submission.modelEvidence, /DEFAULT_AUTHENTICATION_CLASSES/);
   const stack = search('What technologies does it use?', 'audit-demo');
   assert.match(stack.answer, /LangChain, Gemini, and Qdrant/);

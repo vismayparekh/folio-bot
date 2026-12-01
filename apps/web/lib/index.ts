@@ -14,6 +14,8 @@ async function load() {
   if (endpoint.origin !== 'https://raw.githubusercontent.com') throw new Error('INDEX_URL must use raw.githubusercontent.com');
   // Raw GitHub also serves this branch via the short ref used in our setup guide.
   endpoint.pathname = endpoint.pathname.replace(/^(\/[^/]+\/[^/]+)\/refs\/heads\/data\/index\.json$/, '$1/data/index.json');
+  // Rotate the CDN cache key alongside the in-process cache.
+  endpoint.searchParams.set('folio_refresh', String(Math.floor(Date.now() / CACHE_MS)));
   const response = await fetch(endpoint, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000) });
   if (!response.ok || !response.body) throw new Error('Index unavailable');
   const reader = response.body.getReader();
