@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: python -m pip install -r requirements.txt
       - run: python packages/ingest/build.py --local-profile README.md
+      - run: python -m unittest discover -s tests -p "test_*.py"
       - run: npm test
       - run: node --check apps/extension/widget.js && node --check apps/extension/worker.js && node --check apps/extension/options.js
       - run: npm run build

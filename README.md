@@ -49,7 +49,7 @@ For a single project, append `?project=YOUR-REPO` to the chat URL.
    approved server.
 5. Test the link in a browser with the extension and a browser without it.
 
-This release uses local full-text retrieval and public source excerpts.
+FolioBot uses full-text retrieval over indexed public material.
 It requires no Hugging Face API key, Redis database, or paid infrastructure.
 
 ## Optional Hugging Face answers
@@ -70,3 +70,21 @@ FolioBot reserves the full configured amount before each model call and
 does not refund unused reservations. The budget counter persists across
 months. If Redis or the model is unavailable or a limit is reached, FolioBot
 returns source excerpts. Set `FOLIO_DISABLED=true` to turn off inference.
+
+### Public source coverage
+
+With `sources.index_source: true`, the ingester reads the default branch’s Git
+tree and selects public READMEs, docs, dependency manifests, implementation
+files, and tests. It ranks entry points and uses a fixed per-repository budget.
+It skips private repositories, symlinks, generated artifacts, dependency
+folders, binary files, and common sensitive paths. Small notebooks contribute Markdown
+and code cells. Notebook outputs are excluded. It redacts common
+secret patterns from selected text. Use the config’s repository exclusions to
+keep a public project entirely out of the index.
+
+The public `data` branch contains selected excerpts and commit-pinned GitHub
+links. Code citations link to line ranges where available. FolioBot can use source evidence
+when a README is missing. Coverage is bounded, so a missing result does not
+establish that a feature is absent. When optional inference is enabled, only
+the retrieved evidence (up to 2,400 characters before JSON encoding) and the
+question are sent to the model. Ingestion itself uses no model credits.

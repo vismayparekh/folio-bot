@@ -14,7 +14,8 @@
       "properties": {
         "include_repos": {"type": "array", "minItems": 1, "items": {"type": "string"}},
         "exclude_repos": {"type": "array", "items": {"type": "string"}},
-        "include_forks": {"type": "boolean"}
+        "include_forks": {"type": "boolean"},
+        "index_source": {"type": "boolean"}
       }
     }
   }

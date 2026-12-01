@@ -13,6 +13,8 @@ import yaml
 from jsonschema import Draft202012Validator, validate
 from referencing import Registry, Resource
 
+from source_index import collect
+
 ROOT = Path(__file__).resolve().parents[2]
 MAX_INDEX_BYTES = 3_000_000
 MAX_DOCUMENT_BYTES = 60_000
@@ -28,7 +30,7 @@ def gh(path):
 
 
 def redact(text):
-    text = re.sub(r"-----BEGIN [^-\n]+PRIVATE KEY-----[\s\S]*?-----END [^-\n]+PRIVATE KEY-----", "[redacted]", text)
+    text = re.sub(r"-----BEGIN [^-\n]+PRIVATE KEY-----[\s\S]*?-----END [^-\n]+PRIVATE KEY-----", lambda match: "[redacted]" + "\n" * match[0].count("\n"), text)
     text = re.sub(r"(?im)^([^\n]*(?:api[_ -]?key|secret|password|token)\s*[:=]\s*).+$", r"\1[redacted]", text)
     return SECRET.sub("[redacted]", text)
 
@@ -115,7 +117,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "data/index.json")
     parser.add_argument("--local-profile", type=Path, help="Use a local copy of the public profile README for development")
+    parser.add_argument("--repo", action="append", help="Index only these public repository names for development")
     args = parser.parse_args()
+    selected = {name.lower() for name in args.repo or []}
     config = yaml.safe_load((ROOT / "folio.config.yaml").read_text())
     index_schema = json.loads((ROOT / "packages/schema/index.json").read_text())
     config_schema = json.loads((ROOT / "packages/schema/config.json").read_text())
@@ -130,13 +134,22 @@ def main():
     else:
         for repo in public_repos(owner):
             name = repo["name"]
+            if selected and name.lower() not in selected:
+                continue
             if repo["fork"] and not rules["include_forks"]:
                 continue
             if not any(fnmatch.fnmatchcase(name, pattern) for pattern in rules["include_repos"]):
                 continue
             if any(fnmatch.fnmatchcase(name, pattern) for pattern in rules["exclude_repos"]):
                 continue
-            projects.append(project(owner, repo, *readme(owner, name)))
+            if rules.get("index_source", False) and name.lower() != owner.lower():
+                item = project(owner, repo, "", "")
+                item["chunks"], coverage = collect(gh, owner, repo, redact, chunk)
+                if coverage is not None:
+                    item["coverage"] = coverage
+                projects.append(item)
+            else:
+                projects.append(project(owner, repo, *readme(owner, name)))
 
     payload = {"version": 1, "owner": config["owner"], "bot": config["bot"],
                "projects": sorted(projects, key=lambda item: item["repo"].lower())}

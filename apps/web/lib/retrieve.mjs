@@ -3,6 +3,13 @@ import MiniSearch from 'minisearch';
 const stop = new Set('a an about are can could do does for give how i in is it its me my of on please project projects repo repos repositories show tell that the this to use uses using what which who with work'.split(' '));
 const normalize = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const source = (url, label) => ({ url, label });
+const isCode = item => ['source', 'test', 'manifest'].includes(item.kind);
+const fileSource = (repo, item) => source(item.url, `${repo} · ${item.heading ?? item.path}`);
+
+function modelContext(items) {
+  return items.map(item => `[${item.kind ?? 'documentation'}] ${item.path ?? item.heading}\n${item.text.slice(0, 720)}`)
+    .join('\n\n').slice(0, 2400);
+}
 const setupHeading = /^(?:how to run|run locally|local (?:setup|development)|getting started|quick ?start|setup|installation|install(?:ation)? instructions|development setup)\b/i;
 
 function prose(text) {
@@ -30,19 +37,43 @@ function projectOverview(project) {
   const detail = excerpt(prose(introduction?.text ?? ''), 180);
   const addDetail = detail && description && !normalize(description).includes(normalize(detail)) &&
     !normalize(detail).includes(normalize(description));
+  const files = (project.coverage?.files ?? []).filter(isCode);
+  const representative = [
+    files.find(file => file.kind === 'manifest'),
+    ...files.filter(file => file.kind === 'source').slice(0, 2),
+    files.find(file => file.kind === 'test'),
+  ].filter(Boolean);
+  const sample = representative.flatMap(file =>
+    project.chunks.find(part => part.path === file.path) ?? []);
+  const outline = representative.length
+    ? `Indexed implementation files include ${representative.map(file => file.path).join(', ')}.` : '';
+  const directories = project.coverage?.top_directories ?? [];
+  const coverage = project.coverage ? {
+    indexedFiles: project.coverage.files.length,
+    eligibleFiles: project.coverage.eligible_files,
+    treeComplete: project.coverage.tree_complete,
+  } : undefined;
   return {
-    answer: [description || `The index has no short description for ${project.repo}.`, addDetail ? detail : ''].filter(Boolean).join(' '),
+    modelEvidence: modelContext([
+      ...(description ? [{ heading: 'Project description', text: description }] : []),
+      ...(directories.length ? [{ heading: 'Repository structure', text: directories.join(', ') }] : []),
+      ...(introduction ? [introduction] : []),
+      ...sample,
+    ]),
+    coverage,
+    answer: [description || `The index has no short description for ${project.repo}.`, addDetail ? detail : '', outline].filter(Boolean).join(' '),
     sources: [
       source(project.url, project.repo),
-      ...(introduction && introduction.url !== project.url ? [source(introduction.url, `${project.repo} · ${introduction.heading}`)] : []),
+      ...(introduction && introduction.url !== project.url ? [fileSource(project.repo, introduction)] : []),
+      ...sample.map(item => fileSource(project.repo, item)),
     ],
     activeProject: project.repo,
-    hasEvidence: Boolean(description),
+    hasEvidence: Boolean(description || sample.length),
   };
 }
 
 function setupAnswer(project) {
-  const section = project.chunks.find(chunk => setupHeading.test(chunk.heading));
+  const section = project.chunks.find(chunk => !isCode(chunk) && setupHeading.test(chunk.heading));
   if (!section) return null;
   const commands = [...section.text.matchAll(/^```[^\n]*\n([\s\S]*?)^```[ \t]*$/gm)]
     .map(match => match[1].trim()).filter(block => block && block.length <= 400).slice(0, 3);
@@ -53,6 +84,7 @@ function setupAnswer(project) {
   if (!answer) return null;
   return {
     answer,
+    modelEvidence: modelContext([section]),
     sources: [source(section.url, `${project.repo} · ${section.heading}`)],
     activeProject: project.repo,
     hasEvidence: true,
@@ -72,10 +104,10 @@ export function createSearch(index) {
   const docs = projects.flatMap(project => {
     const card = { repo: project.repo, heading: project.repo, text: project.summary, stack: project.stack.join(' '), url: project.url };
     return [card, ...project.chunks.map(chunk => ({ ...chunk, repo: project.repo, stack: '' }))];
-  }).map((doc, id) => ({ ...doc, text: prose(doc.text), id }));
+  }).map((doc, id) => ({ ...doc, text: isCode(doc) ? doc.text : prose(doc.text), id }));
   const search = new MiniSearch({
     fields: ['repo', 'heading', 'text', 'stack'],
-    storeFields: ['repo', 'heading', 'text', 'url'],
+    storeFields: ['repo', 'heading', 'text', 'url', 'kind', 'path'],
     processTerm: term => stop.has(term.toLowerCase()) ? null : term.toLowerCase(),
   });
   search.addAll(docs);
@@ -84,7 +116,7 @@ export function createSearch(index) {
     const query = question.trim();
     const fixed = findProject(scope);
     if (scope && !fixed) {
-      return { answer: 'This repository is outside the configured project index.', sources: [], activeProject: null, hasEvidence: false };
+      return { answer: 'This repository is outside the configured project index.', sources: [], activeProject: null, hasEvidence: false, modelEvidence: undefined };
     }
     const setup = /\b(install|setup|set up|getting started|run|start|launch)\b/i.test(query);
     const summary = /\b(summary|summari[sz]e|overview|tell me about)\b/i.test(query);
@@ -101,6 +133,7 @@ export function createSearch(index) {
         sources: matches.map(project => source(project.url, project.repo)),
         activeProject: null,
         hasEvidence: false,
+        modelEvidence: undefined,
       };
     }
     const last = namedProjects(previousQuestion ?? '');
@@ -109,7 +142,7 @@ export function createSearch(index) {
     const project = fixed || explicit || (contextual ? findProject(activeProject) || (last.length === 1 ? last[0] : null) : null);
 
     if (fixed && names.length && !names.some(candidate => candidate.repo === fixed.repo)) {
-      return { answer: `This chat is scoped to ${fixed.repo}. Open the portfolio chat to ask about another project.`, sources: [source(fixed.url, fixed.repo)], activeProject: fixed.repo, hasEvidence: false };
+      return { answer: `This chat is scoped to ${fixed.repo}. Open the portfolio chat to ask about another project.`, sources: [source(fixed.url, fixed.repo)], activeProject: fixed.repo, hasEvidence: false, modelEvidence: undefined };
     }
     if (project && setup) {
       const answer = setupAnswer(project);
@@ -121,30 +154,36 @@ export function createSearch(index) {
       if (summary || overviewPhrases.includes(normalize(query))) return projectOverview(project);
     }
     if (!project && summary && /^(?:(?:give me|show me) (?:a )?)?(?:summary|overview|summari[sz]e)(?: please)?$/i.test(normalize(query))) {
-      return { answer: 'Which project would you like me to summarize?', sources: [], activeProject: null, hasEvidence: false };
+      return { answer: 'Which project would you like me to summarize?', sources: [], activeProject: null, hasEvidence: false, modelEvidence: undefined };
     }
 
     const seen = new Set();
     const selected = search.search(query, {
       boost: { heading: 3, stack: 3, repo: 2 },
+      fields: project ? ['heading', 'text', 'stack'] : undefined,
       prefix: term => term.length >= 4,
       filter: result => Boolean(result.text) && (!project || result.repo === project.repo),
     }).filter(item => {
-      if (seen.has(item.url)) return false;
-      seen.add(item.url);
+      const key = item.path ? `${item.repo}:${item.path}` : item.url;
+      if (seen.has(key)) return false;
+      seen.add(key);
       return true;
-    }).slice(0, project ? 2 : 3);
+    }).slice(0, 3);
     if (!selected.length) {
       return {
         answer: 'I couldn’t find a supported answer in the indexed public documentation.',
         sources: project ? [source(project.url, project.repo)] : [],
         activeProject: project?.repo ?? null,
         hasEvidence: false,
+        modelEvidence: undefined,
       };
     }
     const resultProject = selected.every(item => item.repo === selected[0].repo) ? findProject(selected[0].repo) : null;
     return {
-      answer: selected.map(item => excerpt(item.text, 360)).join('\n\n'),
+      answer: selected.map(item => isCode(item)
+        ? `${item.path}\n${item.text.split('\n').slice(0, 12).join('\n').slice(0, 500)}`
+        : excerpt(item.text, 360)).join('\n\n'),
+      modelEvidence: modelContext(selected),
       sources: selected.map(item => source(item.url, `${item.repo} · ${item.heading}`)),
       activeProject: project?.repo ?? (resultProject && !resultProject.profile ? resultProject.repo : null),
       hasEvidence: true,

@@ -6,6 +6,7 @@ sources:
   include_repos: ['*']
   exclude_repos: [folio-bot]
   include_forks: false
+  index_source: true
 bot:
   name: FolioBot
   suggested_questions:

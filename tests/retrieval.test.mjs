@@ -55,3 +55,23 @@ test('keeps a repository README scoped when someone asks about a different repo'
   assert.ok(result.sources.every(source => source.url.includes('/invoice-api')));
   assert.equal(result.hasEvidence, false);
 });
+
+test('builds an overview from code and answers implementation questions with line citations', () => {
+  const url = `${owner}/code-only`;
+  const revision = 'a'.repeat(40);
+  const path = 'src/routes.ts';
+  const fileURL = `${url}/blob/${revision}/${path}`;
+  const code = 'router.post("/invoices", validateInvoice, createInvoice);';
+  const search = createSearch({ projects: [{
+    repo: 'code-only', url, summary: '', stack: ['TypeScript'],
+    coverage: { files: [{ url: fileURL, path, kind: 'source' }], eligible_files: 5, tree_complete: true, top_directories: ['src'] },
+    chunks: [{ heading: path, path, kind: 'source', text: code, url: fileURL + '#L5-L5' }],
+  }] });
+  const overview = search('What is code-only?');
+  assert.equal(overview.hasEvidence, true);
+  assert.equal(overview.coverage.indexedFiles, 1);
+  assert.match(overview.modelEvidence, /validateInvoice/);
+  const detail = search('How does the invoices route work?', undefined, '', overview.activeProject);
+  assert.match(detail.answer, /createInvoice/);
+  assert.equal(detail.sources[0].url, fileURL + '#L5-L5');
+});
