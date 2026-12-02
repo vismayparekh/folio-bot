@@ -33,24 +33,40 @@ you control, then view the rendered README on the same machine.
 Click the link and send a question. The conversation should open on GitHub.
 For a single project, append `?project=YOUR-REPO` to the chat URL.
 
-## Deploy the retrieval demo
+## Add FolioBot to your own GitHub repo
 
-1. Push this project to a public GitHub repository and run **Refresh public
-   project index** from Actions. It publishes only the generated `index.json`
-   to a separate `data` branch.
-2. Import the repository into Vercel Hobby for personal, non-commercial use.
-   Select `apps/web` as the project root and allow access to files outside that
-   root so Vercel can resolve the npm workspace. Set `INDEX_URL` to
-   `https://raw.githubusercontent.com/OWNER/REPO/data/index.json`.
-3. Check `/api/health` and ask a question on `/chat`.
-4. Change the README link to the deployed HTTPS chat URL. Extension users
-   can allow that server in **FolioBot extension → Details → Extension
-   options**. The extension sends only chat text and project scope to the
-   approved server.
-5. Test the link in a browser with the extension and a browser without it.
+1. Fork FolioBot into your GitHub account or organization. In the fork, edit
+   `folio.config.yaml`. Set `owner.github` to the account whose **public repos**
+   you want to index, and list the repository names in `sources.include_repos`
+   or use `['*']` for all eligible public repos. Set your display name and
+   suggested questions.
+2. Open **Actions** in your fork. If GitHub asks you to enable workflows for
+   the fork, enable them. Select **Refresh public project index → Run workflow**.
+   When it succeeds, check that the fork's `data` branch contains `index.json`.
+3. Import **your fork** into Vercel. Use the **Next.js** preset and `apps/web`
+   as the root directory. Enable access to files outside that directory for
+   the npm workspace. Set `INDEX_URL` to
+   `https://raw.githubusercontent.com/YOUR-ACCOUNT/YOUR-FOLIOBOT-FORK/data/index.json`
+   and deploy. Use the fork that hosts the generated index in this URL,
+   even if the projects being indexed are under a different owner.
+4. Open `https://YOUR-BOT.vercel.app/api/health` and confirm it returns
+   `{"status":"ok"}`. Try a question about your own repo at `/chat`.
+5. Add this link to your GitHub profile README or a repo README you control.
+   Replace the host and repo name. Omit `?project=YOUR-REPO` for a
+   portfolio-wide chat.
 
-FolioBot uses full-text retrieval over indexed public material.
-It requires no Hugging Face API key, Redis database, or paid infrastructure.
+   ```md
+   [Ask about this project](https://YOUR-BOT.vercel.app/chat?project=YOUR-REPO "README Chat Widget")
+   ```
+
+6. Visitors using FolioBot for GitHub approve your server once in **Extension
+   options** and open chat from the README link. Run one test with the same
+   installed extension and another without it to check that the link also
+   opens your web chat directly.
+
+A single extension installation works with multiple approved FolioBot servers.
+Retrieval mode searches indexed public material without an inference key or
+Redis database.
 
 ## Optional Hugging Face answers
 

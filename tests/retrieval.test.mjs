@@ -175,3 +175,30 @@ test('prefers enforcement, submission models, and documented dependencies over g
   assert.match(stack.answer, /LangChain, Gemini, and Qdrant/);
   assert.match(stack.sources[1].url, /README\.md$/);
 });
+
+test('overviews prefer a root README over a nested document with a generic README heading', () => {
+  const url = `${owner}/signing`;
+  const result = createSearch({ projects: [{
+    repo: 'signing', url, summary: 'Send data safely', stack: [], chunks: [
+      { path: 'docs/index.rst', heading: 'README', text: '.. rst-class:: hidden\n\nDetailed setup and configuration instructions.', url: url + '/blob/main/docs/index.rst' },
+      { path: 'README.md', heading: 'Signing', text: 'Cryptographically sign your data to detect tampering.', url: url + '/blob/main/README.md' },
+    ],
+  }] })(url);
+  assert.match(result.answer, /Cryptographically sign/);
+  assert.match(result.modelEvidence, /detect tampering/);
+  assert.ok(result.sources.some(item => item.url.endsWith('/README.md')));
+  assert.ok(!result.sources.some(item => item.url.endsWith('/docs/index.rst')));
+});
+
+test('reStructuredText introductions are readable when they are the only docs', () => {
+  const url = `${owner}/signing`;
+  const result = createSearch({ projects: [{
+    repo: 'signing', url, summary: '', stack: [], chunks: [{
+      path: 'README.rst', heading: 'README',
+      text: '.. rst-class:: hide-header\n\nSigning\n=======\n\n.. image:: logo.svg\n    :align: center\n\nSign data to detect unwanted changes.',
+      url: url + '/blob/main/README.rst',
+    }],
+  }] })(url);
+  assert.equal(result.answer, 'Sign data to detect unwanted changes.');
+  assert.doesNotMatch(result.modelEvidence, /rst-class|image::|:align:|=======/);
+});

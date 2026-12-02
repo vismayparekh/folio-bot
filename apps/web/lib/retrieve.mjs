@@ -101,6 +101,15 @@ function prose(text) {
     .replace(/([^\n])\n(?=[^\n•])/g, '$1 ').trim();
 }
 
+function documentProse(item) {
+  if (!item) return '';
+  const text = /\.rst$/i.test(item.path ?? '')
+    ? item.text.replace(/^\.\.\s+[^\n]*(?:\n[ \t]+\S[^\n]*)*/gm, '')
+      .replace(/^\S[^\n]*\n[=~^-]{3,}[ \t]*$/gm, '')
+    : item.text;
+  return prose(text);
+}
+
 function excerpt(text, limit) {
   if (text.length <= limit) return text;
   const head = text.slice(0, limit);
@@ -150,12 +159,15 @@ function representativeCode(project) {
 }
 
 function projectOverview(project) {
-  const introduction = project.chunks.find(chunk =>
-    [normalize(project.repo), 'readme', 'overview', 'introduction', 'about'].includes(normalize(chunk.heading)) &&
-    prose(chunk.text).length >= 25);
-  const summary = excerpt(prose(project.summary) || prose(introduction?.text ?? ''), 300);
+  const headings = [normalize(project.repo), 'readme', 'overview', 'introduction', 'about'];
+  const introductions = project.chunks.filter(chunk => !isCode(chunk) &&
+    headings.includes(normalize(chunk.heading)) && documentProse(chunk).length >= 25);
+  const introduction = introductions.find(chunk => /^readme(?:\.[^/]+)?$/i.test(chunk.path ?? '')) ??
+    introductions[0];
+  const intro = documentProse(introduction);
+  const summary = excerpt(prose(project.summary) || intro, 300);
   const description = summary && !/[.!?…]$/.test(summary) ? summary + '.' : summary;
-  const detail = excerpt(prose(introduction?.text ?? ''), 180);
+  const detail = excerpt(intro, 180);
   const addDetail = detail && description && !normalize(description).includes(normalize(detail)) &&
     !normalize(detail).includes(normalize(description));
   const fromRoutes = description ? null : describeQuizRoutes(project);
@@ -172,7 +184,7 @@ function projectOverview(project) {
     modelEvidence: modelContext([
       ...(description || fromRoutes ? [{ heading: 'Project overview', text: description || fromRoutes.summary }] : []),
       ...(directories.length ? [{ heading: 'Repository structure', text: directories.join(', ') }] : []),
-      ...(introduction ? [introduction] : []),
+      ...(introduction ? [{ ...introduction, text: intro }] : []),
       ...chosen,
     ]),
     coverage,
@@ -247,7 +259,7 @@ export function createSearch(index) {
     return [card, ...project.chunks.map(chunk => ({ ...chunk, repo: project.repo, stack: '' }))];
   }).map((doc, id) => ({
     ...doc,
-    text: isCode(doc) ? doc.text : prose(doc.text),
+    text: isCode(doc) ? doc.text : documentProse(doc),
     symbols: isCode(doc) ? [...new Set(
       (doc.text.match(/\b[A-Za-z][A-Za-z_]+\b/g) ?? [])
         .filter(word => /_|[a-z][A-Z]/.test(word))
