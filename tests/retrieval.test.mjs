@@ -160,6 +160,10 @@ test('prefers enforcement, submission models, and documented dependencies over g
   assert.match(deadline.modelEvidence, /if quiz\.Deadline/);
   assert.match(deadline.answer, /at or before the deadline/);
   assert.equal(deadline.hasEvidence, false);
+  const followUp = search('Can students submit after the deadline?', undefined, '', 'audit-demo');
+  assert.match(followUp.answer, /at or before the deadline/);
+  assert.equal(followUp.hasEvidence, false);
+  assert.match(followUp.sources[0].url, /quiz\/views\.py$/);
   const submission = search('how forms are savd and who can submit?', 'audit-demo');
   assert.match(submission.sources[0].label, /Submission handler/);
   assert.match(submission.modelEvidence, /class FormSubmission/);

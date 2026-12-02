@@ -72,7 +72,7 @@ function focusExcerpt(item, question) {
 
 function behaviorFallback(question, evidence) {
   const text = evidence.map(item => item.text).join('\n');
-  if (/\bquiz(?:zes)?\b/i.test(question) && /\bdeadline\b/i.test(question) &&
+  if (/\b(?:quiz(?:zes)?|submit(?:ting)?|submissions?)\b/i.test(question) && /\bdeadline\b/i.test(question) &&
       evidence.some(item => handlerPath.test(item.path ?? '') &&
         /^\s*if\s+\w+\.Deadline\s*>=\s*(?:timezone|datetime)\.now\s*\(/im.test(item.text))) {
     return 'The quiz submission handler only processes a submission when the current time is at or before the deadline. After the deadline, that check prevents the submission from being processed.';
