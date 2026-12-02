@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "FolioBot for GitHub",
-  "version": "0.3.0",
-  "description": "Opens cited project answers over GitHub READMEs that opt in.",
+  "version": "0.4.0",
+  "description": "Ask about public GitHub projects in a chat panel with links to the original sources.",
   "content_scripts": [
     {
       "matches": [
@@ -23,5 +23,11 @@
   "optional_host_permissions": [
     "https://*/*"
   ],
-  "options_page": "options.html"
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
 }
