@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FolioBot for GitHub",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Ask about public GitHub projects in a chat panel with links to the original sources.",
   "content_scripts": [
     {
@@ -18,7 +18,8 @@
     "service_worker": "worker.js"
   },
   "host_permissions": [
-    "http://localhost/*"
+    "http://localhost/*",
+    "https://folio-bot.vercel.app/*"
   ],
   "optional_host_permissions": [
     "https://*/*"
