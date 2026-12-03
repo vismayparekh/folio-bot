@@ -1,3 +1,4 @@
+import { reviewedOverviews } from './overviews.mjs';
 import MiniSearch from 'minisearch';
 
 const stop = new Set('a an about are can could do does for give how i in is it its me my of on please project projects repo repos repositories show tell that the this to use uses using what which who with work'.split(' '));
@@ -149,19 +150,23 @@ function representativeCode(project) {
   const usefulness = path => /(?:^|\/)(?:routes?|urls?|views?|controllers?)(?:[._/-]|$)/i.test(path) ? 4
     : /(?:^|\/)(?:models?|schemas?|services?)(?:[._/-]|$)/i.test(path) ? 3
       : /(?:^|\/)(?:app|server|main|index)[.]/i.test(path) ? 2 : 1;
-  const ordered = (project.coverage?.files ?? []).filter(isCode).sort((a, b) =>
+  const files = project.coverage?.files ?? [...new Map(project.chunks.filter(isCode).map(chunk => [chunk.path, chunk])).values()];
+  const ordered = files.filter(isCode).sort((a, b) =>
     usefulness(b.path) - usefulness(a.path));
   return [
     ...ordered.filter(file => file.kind === 'source').slice(0, 2),
     ordered.find(file => file.kind === 'manifest'),
     ordered.find(file => file.kind === 'test'),
-  ].filter(Boolean).flatMap(file => project.chunks.find(part => part.path === file.path) ?? []);
+  ].filter(Boolean).flatMap(file => {
+    const parts = project.chunks.filter(part => part.path === file.path);
+    return parts.find(part => /(?:\b(?:def|class|function)\s+\w+|\b(?:path|re_path)\s*\(|\.(?:get|post|route)\s*\()/m.test(part.text)) ?? parts[0] ?? [];
+  });
 }
 
 function projectOverview(project) {
   const repoTitle = normalize(project.repo);
-  const headings = [repoTitle, 'readme', 'overview', 'introduction', 'about'];
-  const isRootReadme = chunk => /^readme(?:\.[^/]+)?$/i.test(chunk.path ?? '') ||
+  const headings = [repoTitle, 'readme', 'overview', 'project overview', 'introduction', 'about', 'goal'];
+  const isRootReadme = chunk => /^readme(?: \(\d+\))?(?:\.[^/]+)?$/i.test(chunk.path ?? '') ||
     (!chunk.path && /\/readme(?:\.[^/#]+)?(?:#|$)/i.test(chunk.url));
   const documents = project.chunks.filter(chunk => !isCode(chunk) && documentProse(chunk).length >= 25);
   const rootReadme = documents.filter(isRootReadme);
@@ -169,17 +174,25 @@ function projectOverview(project) {
     const title = normalize(chunk.heading);
     return title === repoTitle || title.startsWith(repoTitle + ' ');
   }) ?? rootReadme.find(chunk => headings.includes(normalize(chunk.heading))) ??
-    documents.find(chunk => headings.includes(normalize(chunk.heading)));
+    documents.find(chunk => headings.includes(normalize(chunk.heading))) ??
+    rootReadme.find(chunk => /\b(?:this (?:project|repository|repo)|allows users|designed to)\b/i.test(documentProse(chunk)));
   const intro = documentProse(introduction);
-  const summary = excerpt(prose(project.summary) || intro, 300);
+  const reviewed = reviewedOverviews[project.url];
+  const reviewedSource = reviewed && reviewed.revision === project.coverage?.revision
+    ? (introduction?.path?.endsWith(reviewed.path) ? introduction : project.chunks.find(chunk => chunk.path?.endsWith(reviewed.path)))
+    : undefined;
+  const summary = excerpt((reviewedSource ? reviewed.summary : '') || prose(project.summary) || intro, 380);
   const description = summary && !/[.!?…]$/.test(summary) ? summary + '.' : summary;
-  const detail = excerpt(intro, 180);
+  const detail = reviewedSource ? '' : excerpt(intro, 180);
   const addDetail = detail && description && !normalize(description).includes(normalize(detail)) &&
     !normalize(detail).includes(normalize(description));
   const fromRoutes = description ? null : describeQuizRoutes(project);
   const sample = representativeCode(project);
   const chosen = [...(fromRoutes?.chunks ?? []), ...sample.filter(item =>
     !fromRoutes?.chunks.some(chunk => chunk.path === item.path))].slice(0, 3);
+  const fallback = sample.length
+    ? `I found implementation evidence for ${project.repo}, but couldn’t verify its purpose from the available excerpts. Try asking about a specific feature or file.`
+    : `The public repository title is “${project.repo.replace(/[-_]+/g, ' ')}”. Its public contents don’t establish what was implemented.`;
   const directories = project.coverage?.top_directories ?? [];
   const coverage = project.coverage ? {
     indexedFiles: project.coverage.files.length,
@@ -191,14 +204,16 @@ function projectOverview(project) {
       ...(description || fromRoutes ? [{ heading: 'Project overview', text: description || fromRoutes.summary }] : []),
       ...(directories.length ? [{ heading: 'Repository structure', text: directories.join(', ') }] : []),
       ...(introduction ? [{ ...introduction, text: intro }] : []),
-      ...chosen,
+      ...(reviewedSource && reviewedSource !== introduction ? [reviewedSource] : []),
+      ...chosen.filter(item => item.url !== reviewedSource?.url),
     ]),
     coverage,
-    answer: [description || fromRoutes?.summary || `I found public files for ${project.repo}, but the available project description does not explain what it does.`, addDetail ? detail : ''].filter(Boolean).join(' '),
+    answer: [description || fromRoutes?.summary || fallback, addDetail ? detail : ''].filter(Boolean).join(' '),
     sources: [
       source(project.url, project.repo),
       ...(introduction && introduction.url !== project.url ? [fileSource(project.repo, introduction)] : []),
-      ...chosen.map(item => fileSource(project.repo, item)),
+      ...(reviewedSource && reviewedSource !== introduction ? [fileSource(project.repo, reviewedSource)] : []),
+      ...chosen.filter(item => item.url !== reviewedSource?.url).map(item => fileSource(project.repo, item)),
     ],
     activeProject: project.repo,
     hasEvidence: Boolean(description || chosen.length),
@@ -231,7 +246,7 @@ function technologyAnswer(project) {
 }
 
 function setupAnswer(project) {
-  const section = project.chunks.find(chunk => !isCode(chunk) && setupHeading.test(chunk.heading));
+  const section = project.chunks.find(chunk => !isCode(chunk) && setupHeading.test(normalize(chunk.heading)));
   if (!section) return null;
   const commands = [...section.text.matchAll(/^```[^\n]*\n([\s\S]*?)^```[ \t]*$/gm)]
     .map(match => match[1].trim()).filter(block => block && block.length <= 400).slice(0, 3);

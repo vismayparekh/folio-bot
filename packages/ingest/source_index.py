@@ -29,8 +29,8 @@ LINE_LIMIT = 38
 CHUNK_LIMIT = 1200
 MAX_FILE_BYTES = 65000
 MAX_NOTEBOOK_BYTES = 250_000
-MAX_FILES = 22
-MAX_CHUNKS = 38
+MAX_FILES = 80
+MAX_CHUNKS = 115
 MAX_BEHAVIOR_CHUNKS = 8
 HANDLER_PATH = re.compile(r"(?:^|/)(?:views?|controllers?|handlers?|serializers?|policies|permissions?|models?|settings|config)(?:[./_-]|$)", re.I)
 BEHAVIOR = re.compile(r"deadline|expir|permission|authoriz|authenticat|submission|def perform_create|def create|def post|\.save\(", re.I)
@@ -112,10 +112,13 @@ def collect(gh, owner, repo, redact, markdown_chunks):
         group.sort(key=rank)
 
     selected = []
-    limits = {"documentation": 3, "manifest": 4, "test": 3}
-    for kind, limit in limits.items():
-        selected.extend((kind, entry) for entry in groups[kind][:limit])
-    selected.extend(("source", entry) for entry in groups["source"][:MAX_FILES - len(selected)])
+    for offset in range(max(map(len, groups.values()))):
+        for kind, entries in groups.items():
+            if offset < len(entries):
+                selected.append((kind, entries[offset]))
+        if len(selected) >= MAX_FILES:
+            break
+    selected = selected[:MAX_FILES]
     file_index = []
     buckets = []
     behavior = []

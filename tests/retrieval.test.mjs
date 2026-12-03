@@ -220,3 +220,14 @@ test('a scoped project overview recognizes an expanded README title after setup 
   assert.ok(answer.sources.some(item => item.url.endsWith('#ai-support-desk')));
   assert.ok(!answer.sources.some(item => item.url.endsWith('#prerequisites')));
 });
+
+test('recognizes decorated project overview headings and provides evidence for code-only projects', () => {
+  const url = `${owner}/sample`;
+  const doc = { path: 'README.md', heading: '🚀 Project Overview', text: 'Ask questions about a PDF using passages retrieved from the document.', url: url + '/blob/main/README.md#project-overview' };
+  const code = { path: 'main.py', kind: 'source', heading: 'main.py', text: 'def retrieve_pdf_passages(question):\n    return database.search(question)', url: url + '/blob/main/main.py#L1-L2' };
+  const getAnswer = chunks => createSearch({ projects: [{ repo: 'sample', url, summary: '', stack: [], chunks }] })('What does this project do?', 'sample');
+  assert.match(getAnswer([doc, code]).answer, /questions about a PDF/);
+  assert.match(getAnswer([code]).modelEvidence, /retrieve_pdf_passages/);
+  assert.equal(getAnswer([code]).hasEvidence, true);
+  assert.equal(getAnswer([]).hasEvidence, false);
+});
