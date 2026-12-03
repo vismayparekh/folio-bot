@@ -202,3 +202,21 @@ test('reStructuredText introductions are readable when they are the only docs', 
   assert.equal(result.answer, 'Sign data to detect unwanted changes.');
   assert.doesNotMatch(result.modelEvidence, /rst-class|image::|:align:|=======/);
 });
+
+test('a scoped project overview recognizes an expanded README title after setup sections', () => {
+  const url = `${owner}/ai-support-desk`;
+  const readme = (heading, text, anchor) =>
+    ({ path: 'README.md', heading, text, url: url + '/blob/main/README.md#' + anchor });
+  const answer = createSearch({ projects: [{
+    repo: 'ai-support-desk', url, summary: '', stack: ['Python'], chunks: [
+      readme('Prerequisites', 'Install Python, Node.js, and Docker Desktop before beginning.', 'prerequisites'),
+      readme('AI Support Desk + Smart Analytics (Zendesk-style)',
+        'Users create support tickets. AI categorizes tickets and drafts replies. Admins can view ticket analytics.', 'ai-support-desk'),
+    ],
+  }] })('What does this project do?', 'ai-support-desk');
+
+  assert.match(answer.answer, /categorizes tickets and drafts replies/);
+  assert.match(answer.modelEvidence, /ticket analytics/);
+  assert.ok(answer.sources.some(item => item.url.endsWith('#ai-support-desk')));
+  assert.ok(!answer.sources.some(item => item.url.endsWith('#prerequisites')));
+});

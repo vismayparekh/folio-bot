@@ -159,11 +159,17 @@ function representativeCode(project) {
 }
 
 function projectOverview(project) {
-  const headings = [normalize(project.repo), 'readme', 'overview', 'introduction', 'about'];
-  const introductions = project.chunks.filter(chunk => !isCode(chunk) &&
-    headings.includes(normalize(chunk.heading)) && documentProse(chunk).length >= 25);
-  const introduction = introductions.find(chunk => /^readme(?:\.[^/]+)?$/i.test(chunk.path ?? '')) ??
-    introductions[0];
+  const repoTitle = normalize(project.repo);
+  const headings = [repoTitle, 'readme', 'overview', 'introduction', 'about'];
+  const isRootReadme = chunk => /^readme(?:\.[^/]+)?$/i.test(chunk.path ?? '') ||
+    (!chunk.path && /\/readme(?:\.[^/#]+)?(?:#|$)/i.test(chunk.url));
+  const documents = project.chunks.filter(chunk => !isCode(chunk) && documentProse(chunk).length >= 25);
+  const rootReadme = documents.filter(isRootReadme);
+  const introduction = rootReadme.find(chunk => {
+    const title = normalize(chunk.heading);
+    return title === repoTitle || title.startsWith(repoTitle + ' ');
+  }) ?? rootReadme.find(chunk => headings.includes(normalize(chunk.heading))) ??
+    documents.find(chunk => headings.includes(normalize(chunk.heading)));
   const intro = documentProse(introduction);
   const summary = excerpt(prose(project.summary) || intro, 300);
   const description = summary && !/[.!?…]$/.test(summary) ? summary + '.' : summary;
@@ -173,7 +179,7 @@ function projectOverview(project) {
   const fromRoutes = description ? null : describeQuizRoutes(project);
   const sample = representativeCode(project);
   const chosen = [...(fromRoutes?.chunks ?? []), ...sample.filter(item =>
-    !fromRoutes?.chunks.some(chunk => chunk.path === item.path))].slice(0, introduction ? 1 : 3);
+    !fromRoutes?.chunks.some(chunk => chunk.path === item.path))].slice(0, 3);
   const directories = project.coverage?.top_directories ?? [];
   const coverage = project.coverage ? {
     indexedFiles: project.coverage.files.length,
