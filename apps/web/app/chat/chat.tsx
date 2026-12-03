@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
+import type { Project } from '../../lib/index';
+
 type Reply = { answer: string; activeProject: string | null; sources: { url: string; label: string }[] };
 type Turn = { question: string; reply?: Reply; error?: string };
 
@@ -9,7 +11,10 @@ function isGitHub(url: string) {
   try { return new URL(url).origin === 'https://github.com'; } catch { return false; }
 }
 
-export default function Chat({ scope }: { scope?: string }) {
+export default function Chat({ scope, projects }: { scope?: string; projects: Project[] | null }) {
+  const [filter, setFilter] = useState('');
+  const matches = projects?.filter(project => [project.repo, project.summary, ...project.stack]
+    .join(' ').toLowerCase().includes(filter.trim().toLowerCase()));
   const [input, setInput] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [pending, setPending] = useState(false);
@@ -75,7 +80,20 @@ export default function Chat({ scope }: { scope?: string }) {
           <span className="context-icon" aria-hidden="true">⌘</span>
           <div><strong>{scope || 'Portfolio'}</strong><span>Public GitHub projects</span></div>
         </div>
-        <p>Open a source link to see the documentation or code behind an answer.</p>
+        {scope ? <p><a href="/chat">Browse all projects</a></p> : <section className="directory" aria-labelledby="project-directory">
+          <h2 id="project-directory">Browse projects {projects && <span>· {projects.length}</span>}</h2>
+          {projects && projects.length > 0 && <input type="search" aria-label="Search projects" placeholder="Search names or technologies…" value={filter}
+            onChange={event => setFilter(event.target.value)} />}
+          {matches?.length ? <ul className="project-list">
+            {matches.map(project => <li key={project.repo}>
+              <a href={`/chat?project=${encodeURIComponent(project.repo)}`}>{project.repo}</a>
+              {project.summary && <p>{project.summary}</p>}
+              {project.stack.length > 0 && <p>{project.stack.join(' · ')}</p>}
+              {isGitHub(project.url) && <a className="repo-link" href={project.url}
+                target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.repo} on GitHub in a new tab`}>GitHub ↗</a>}
+            </li>)}
+          </ul> : <p role="status">{projects === null ? 'Project directory temporarily unavailable.' : projects.length ? 'No projects match your search.' : 'No public projects are indexed yet.'}</p>}
+        </section>}
       </aside>
       <div className="chat-panel">
         <div className="chat-content">

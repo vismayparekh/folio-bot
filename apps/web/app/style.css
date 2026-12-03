@@ -123,3 +123,33 @@ h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 3.45rem); line-height: 1.06; lette
   .context { display: none; }
   .chat-panel { height: calc(100dvh - 5.7rem); min-height: 22rem; }
 }
+
+.context a { color: var(--accent); text-underline-offset: .2em; }
+.directory { margin-top: 1.3rem; }
+.directory input {
+  width: 100%;
+  padding: .55rem .65rem;
+  border: 1px solid #46536f;
+  border-radius: .6rem;
+  background: #101624;
+  color: inherit;
+  font-size: .83rem;
+}
+.project-list {
+  list-style: none;
+  margin: .65rem 0 0;
+  padding: 0 .5rem 0 .15rem;
+  max-height: max(12rem, calc(100dvh - 25rem));
+  overflow: auto;
+}
+.project-list li { padding: .65rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.project-list li > a:first-child { font-size: .85rem; font-weight: 700; }
+.project-list li p { margin: .2rem 0; }
+.repo-link { font-size: .76rem; }
+@media (max-width: 730px) {
+  .workspace { display: flex; flex-direction: column; }
+  .context { display: block; padding: .85rem; }
+  .context > h2, .context-card { display: none; }
+  .directory { margin-top: 0; }
+  .project-list { max-height: 12rem; }
+}

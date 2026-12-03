@@ -5,7 +5,14 @@ import { createSearch } from './retrieve.mjs';
 const MAX_BYTES = 3_000_000;
 const CACHE_MS = 5 * 60 * 1000;
 type Search = ReturnType<typeof createSearch>;
-let cached: { expires: number; search: Promise<Search> } | undefined;
+export type Project = {
+  repo: string;
+  url: string;
+  summary: string;
+  stack: string[];
+};
+
+let cached: { expires: number; data: Promise<{ search: Search; projects: Project[] }> } | undefined;
 
 async function load() {
   const url = process.env.INDEX_URL;
@@ -35,14 +42,25 @@ async function load() {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-export function getSearch() {
-  if (cached && cached.expires > Date.now()) return cached.search;
-  const entry = { expires: Date.now() + CACHE_MS, search: Promise.resolve().then(async () => {
+function getIndex() {
+  if (cached && cached.expires > Date.now()) return cached.data;
+  const entry = { expires: Date.now() + CACHE_MS, data: Promise.resolve().then(async () => {
     const index = await load();
     if (index.version !== 1 || !Array.isArray(index.projects)) throw new Error('Invalid index');
-    return createSearch(index);
+    const projects: Project[] = index.projects
+      .filter((project: Project & { profile: boolean }) => !project.profile)
+      .map(({ repo, url, summary, stack }: Project) => ({ repo, url, summary, stack }));
+    return { search: createSearch(index), projects };
   }) };
   cached = entry;
-  entry.search.catch(() => { if (cached === entry) cached = undefined; });
-  return entry.search;
+  entry.data.catch(() => { if (cached === entry) cached = undefined; });
+  return entry.data;
+}
+
+export async function getSearch() {
+  return (await getIndex()).search;
+}
+
+export async function getProjects() {
+  return (await getIndex()).projects;
 }
