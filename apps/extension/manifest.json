@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FolioBot for GitHub",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Ask about public GitHub projects in a chat panel with links to the original sources.",
   "content_scripts": [
     {

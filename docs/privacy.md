@@ -6,7 +6,7 @@ FolioBot for GitHub shows a chat panel on GitHub pages whose README includes a F
 
 ## What the extension sends
 
-When you send a message, the extension sends your question, the previous question when available, and the selected or active project identifier to the FolioBot server connected to that README. Starting with v0.5.0, access to folio-bot.vercel.app is requested at installation. In v0.4.0, you approve the hosted server in the extension options. Other HTTPS FolioBot servers require your approval in the extension options. The extension does not send the page HTML, GitHub cookies, account credentials, private repository files, or browsing history. Your conversation is kept in memory for the current page.
+When you send a message, the extension sends your question, the previous question when available, and the selected or active project identifier to the FolioBot server connected to that README. Starting with v0.5.0, access to folio-bot.vercel.app is requested at installation. In v0.4.0, you approve the hosted server in the extension options. Other HTTPS FolioBot servers require your approval in the extension options. The extension does not send the page HTML, GitHub cookies, account credentials, private repository files, or browsing history. Your conversation is kept in memory for the current page. Opening Browse projects requests the public project directory from the connected server. The search text used to filter that list stays in your browser.
 
 ## How the hosted demo uses data
 

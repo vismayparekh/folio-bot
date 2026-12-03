@@ -2,7 +2,7 @@
 
 ## Upload and availability
 
-- Upload `folio-bot-edge-0.5.0.zip` as the extension package.
+- Upload `folio-bot-edge-0.6.0.zip` as the extension package.
 - Set visibility to **Public** for the store launch.
 - Use **English (United States)**. Upload `folio-bot-edge-logo-300.png` under Extension logo.
 - Category: Developer Tools. Website: https://folio-bot.vercel.app/chat
@@ -25,8 +25,8 @@ Provide an in-page chat for GitHub READMEs that opt in, with answers linked to p
 **Host access justifications**
 
 - GitHub is used to identify a FolioBot link in rendered README content and display the chat beside it.
-- Access to folio-bot.vercel.app lets the background worker send chat requests to the hosted FolioBot demo after installation.
-- Optional HTTPS host access is required because independent projects can deploy FolioBot at different addresses. A visitor explicitly grants access to an individual origin in the extension options. The background worker sends only chat requests to the approved address.
+- Access to folio-bot.vercel.app lets the background worker load the public project directory and send chat requests to the hosted FolioBot demo after installation.
+- Optional HTTPS host access is required because independent projects can deploy FolioBot at different addresses. A visitor explicitly grants access to an individual origin in the extension options. The background worker loads the public directory and sends chat requests to the approved address.
 - Localhost is supported for maintainers testing a local FolioBot instance.
 
 **Remote code**
@@ -41,7 +41,7 @@ Disclose visitor-entered chat text and project identifiers under the relevant ca
 
 1. Install FolioBot for GitHub.
 2. Visit `https://github.com/vismayparekh` and select **Ask about my projects**.
-3. Send `What is Quiz-Application?` in the panel. Follow up with `Can students submit after the deadline?`
+3. Open **Browse projects**, search for **Quiz-Application**, and select it. Click **Overview** and then ask `Can students submit after the deadline?`.
 4. Verify the panel stays on GitHub and links to the quiz submission handler. The selected demo is public and requires no GitHub account, test credentials, or API keys.
 
 [Microsoft submission guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)
