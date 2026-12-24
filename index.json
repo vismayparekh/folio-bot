@@ -3926,6 +3926,35 @@
       }
     },
     {
+      "repo": "infra-pulse",
+      "url": "https://github.com/vismayparekh/infra-pulse",
+      "summary": "Enterprise-grade Infrastructure Intelligence and Observability Platform for centralized asset inventory, performance monitoring, capacity planning, data lineage, and automated reconciliation, built with Angular, Python, FastAPI, GraphQL, PostgreSQL, Grafana, Prometheus, Docker, and Kubernetes.",
+      "stack": [],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "infra-pulse",
+          "text": "Enterprise-grade Infrastructure Intelligence and Observability Platform for centralized asset inventory, performance monitoring, capacity planning, data lineage, and automated reconciliation, built with Angular, Python, FastAPI, GraphQL, PostgreSQL, Grafana, Prometheus, Docker, and Kubernetes.",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/9331b9311982d80df6263c2b17cb1ee12bc4cadd/README.md#infra-pulse",
+          "path": "README.md",
+          "kind": "documentation"
+        }
+      ],
+      "coverage": {
+        "revision": "9331b9311982d80df6263c2b17cb1ee12bc4cadd",
+        "tree_complete": true,
+        "eligible_files": 1,
+        "files": [
+          {
+            "path": "README.md",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/9331b9311982d80df6263c2b17cb1ee12bc4cadd/README.md",
+            "kind": "documentation"
+          }
+        ],
+        "top_directories": []
+      }
+    },
+    {
       "repo": "Little-Lemon-Project",
       "url": "https://github.com/vismayparekh/Little-Lemon-Project",
       "summary": "",
