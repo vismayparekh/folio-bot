@@ -3929,29 +3929,1135 @@
       "repo": "infra-pulse",
       "url": "https://github.com/vismayparekh/infra-pulse",
       "summary": "Enterprise-grade Infrastructure Intelligence and Observability Platform for centralized asset inventory, performance monitoring, capacity planning, data lineage, and automated reconciliation, built with Angular, Python, FastAPI, GraphQL, PostgreSQL, Grafana, Prometheus, Docker, and Kubernetes.",
-      "stack": [],
+      "stack": [
+        "Python"
+      ],
       "profile": false,
       "chunks": [
         {
-          "heading": "infra-pulse",
-          "text": "Enterprise-grade Infrastructure Intelligence and Observability Platform for centralized asset inventory, performance monitoring, capacity planning, data lineage, and automated reconciliation, built with Angular, Python, FastAPI, GraphQL, PostgreSQL, Grafana, Prometheus, Docker, and Kubernetes.",
-          "url": "https://github.com/vismayparekh/infra-pulse/blob/9331b9311982d80df6263c2b17cb1ee12bc4cadd/README.md#infra-pulse",
+          "heading": "Operations console",
+          "text": "The Angular home page shows fleet health, CPU and memory trends, site health, lifecycle distribution, capacity exceptions, and recent imports. **Inventory** provides search, site/lifecycle/health filters, pagination, and a source lineage inspector. Asset details, Grafana, and Import Runs are linked from the console.\n\nThe health labels use peak CPU in the last 24 hours: healthy below 75%, at risk from 75% to 89%, and critical at 90% or above. Assets without recent samples show **No data**. On the overview, the telemetry selector changes the trend and exception time range.",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md#operations-console",
           "path": "README.md",
           "kind": "documentation"
+        },
+        {
+          "heading": "Demo scenario",
+          "text": "A host appears in a mock inventory API under its serial number, in a CSV under its hostname, and in a relational source under an internal ID. The ingestion worker resolves those records to a canonical asset and keeps the source identifiers and import history. An operator opens the Angular asset page, checks its tenant assignment and warranty, then drills into Grafana to see whether CPU pressure is persistent. A deliberately ambiguous record appears in a data-quality queue for review.",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md#demo-scenario",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "Architecture",
+          "text": "```mermaid\nflowchart LR\n    Sources[\"Mock HTTP API, lifecycle CSV, source database\"] --> Worker[\"Python ingestion worker\"]\n    Worker --> DB[\"PostgreSQL\"]\n    API[\"FastAPI REST and GraphQL\"] --> DB\n    Angular[\"Angular operator console\"] --> API\n    Grafana[\"Grafana OSS\"] --> DB\n```\n\nThe worker handles source integration and writes canonical inventory and telemetry. FastAPI serves the operator console. Grafana uses a read-only PostgreSQL role to query operational views. The GitHub Pages build exports a snapshot from an isolated, freshly seeded database.",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md#architecture",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "Build roadmap",
+          "text": "| Milestone | What to build and practice | Done when |\n| --- | --- | --- |\n| 1. Local foundation | Docker Compose, Linux containers, PostgreSQL, migrations, seed generator, FastAPI health endpoint and REST API, Angular shell | One command starts the stack after setup. The Angular inventory page reads seeded assets from the API. |\n| 2. Ingestion and identity | Python adapters for JSON over HTTP, CSV, and a source database. Validate and normalize inputs, reconcile IDs, record import runs, and quarantine ambiguous records. | Replaying an import creates no duplicate assets. You can trace a canonical asset to each source record and inspect a rejected row. |\n| 3. Operator workflows | Angular routing, forms, and typed API services. Add inventory search, filtering, pagination, asset detail, lifecycle, tenant assignment, and ingest history. Add one GraphQL query for tenant, assets, and health. Practice local viewer and operator permissions for a protected action. | You can investigate a host through the UI and demonstrate both APIs and a role boundary locally. |\n| 4. Capacity and health | Store timestamped samples. Provision Grafana dashboards for utilization trends, capacity by site, and warranty exceptions. Add dashboard variables, a transformation, and an asset drilldown. | Starting Compose loads the dashboards automatically, and a filtered view leads to the asset's history. |\n| 5. Reliability | Add API and ingestion integration tests, Angular build checks, GitHub Actions on Linux, structured logs, and a runbook. Compare a representative PostgreSQL query with and without an index using `EXPLAIN ANALYZE`. | CI passes, and the runbook shows how to diagnose a failed import and rerun it. |\n| 6. Portfolio release | Publish the Angular snapshot demo, an architecture diagram,",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md#build-roadmap",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "Build roadmap",
+          "text": "dashboard screenshots, a short walkthrough, and a tagged GitHub release. | A visitor can understand the scenario, try the public demo, and reproduce the full workflow locally from the README. |\n\nAfter the core release, use Prometheus to practice API metrics, kind to deploy the containers on a local Kubernetes cluster, and Ansible to practice provisioning a local Linux VM. Try Podman against the container setup. React and Hadoop are optional exercises from the JD and can be explored separately once the main workflow is complete.",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md#build-roadmap",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "InfraPulse",
+          "text": "InfraPulse is a portfolio project for infrastructure inventory, capacity planning, and operational health. It models a Centralized Performance Repository with fictional infrastructure data. The operations console brings together fictional fleet inventory, utilization, source lineage, and import review through PostgreSQL, FastAPI, Angular, and Grafana.",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md#infrapulse",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "Makefile",
+          "path": "Makefile",
+          "kind": "manifest",
+          "text": ".PHONY: demo\ndemo:\n\tsh scripts/demo.sh",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/Makefile#L1-L3"
+        },
+        {
+          "heading": "api/main.py",
+          "path": "api/main.py",
+          "kind": "source",
+          "text": "import logging\nimport os\nfrom datetime import date, datetime\nfrom typing import Annotated, Literal\n\nimport psycopg\nfrom fastapi import FastAPI, HTTPException, Query\nfrom psycopg.rows import dict_row\nfrom pydantic import BaseModel\n\nfrom asset_queries import read_asset_sources\nfrom data_quality import router as data_quality_router\nfrom graphql_assets import GRAPHQL_PATH, graphql_router\nfrom incidents import router as incidents_router\nfrom operations import router as operations_router\nfrom performance import router as performance_router\nfrom planning import router as planning_router\nfrom reviews import Review, router as reviews_router\nfrom telemetry import METRICS_PATH, RequestMetricsMiddleware, metrics_response\n\nlogger = logging.getLogger(__name__)\napp = FastAPI(title=\"InfraPulse API\", version=\"0.1.0\")\napp.add_middleware(RequestMetricsMiddleware, fixed_routes=(GRAPHQL_PATH,))\napp.add_api_route(METRICS_PATH, metrics_response, methods=[\"GET\"], include_in_schema=False)\napp.include_router(graphql_router, prefix=GRAPHQL_PATH)\napp.include_router(reviews_router)\napp.include_router(operations_router)\napp.include_router(planning_router)\napp.include_router(data_quality_router)",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/main.py#L1-L29"
+        },
+        {
+          "heading": "api/Dockerfile",
+          "path": "api/Dockerfile",
+          "kind": "manifest",
+          "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY main.py import_warranties.py reconcile_sources.py source_links.py seed_metrics.py import_history.py asset_queries.py graphql_assets.py reviews.py operations.py planning.py data_quality.py performance.py seed_performance.py incidents.py incident_detection.py telemetry.py bootstrap_demo.py ./\nUSER 65534\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/Dockerfile#L1-L7"
+        },
+        {
+          "heading": "web/src/index.html",
+          "path": "web/src/index.html",
+          "kind": "source",
+          "text": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>InfraPulse | Asset inventory</title>\n  <base href=\"/\">\n</head>\n<body style=\"margin: 0\">\n  <app-root></app-root>\n</body>\n</html>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/index.html#L1-L12"
+        },
+        {
+          "heading": "api/requirements.txt",
+          "path": "api/requirements.txt",
+          "kind": "manifest",
+          "text": "fastapi>=0.115,<1\npsycopg[binary]>=3.2,<4\nuvicorn>=0.34,<1\nstrawberry-graphql[fastapi]>=0.339,<1\nprometheus-client>=0.22,<1",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/requirements.txt#L1-L5"
+        },
+        {
+          "heading": "web/src/main.ts",
+          "path": "web/src/main.ts",
+          "kind": "source",
+          "text": "import { provideHttpClient, withInterceptors } from '@angular/common/http';\nimport { Component } from '@angular/core';\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { RouterLink, RouterLinkActive, RouterOutlet, provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';\nimport { AssetDetail } from './asset-detail';\nimport { DataQuality } from './data-quality';\nimport { ImportRuns } from './import-runs';\nimport { Incidents } from './incidents';\nimport { Inventory } from './inventory';\nimport { Overview } from './overview';\nimport { Planning } from './planning';\nimport { Performance } from './performance';\nimport { demoApi } from './demo-api';\nimport { demoMode } from './demo-mode';\nimport { capacityUrl } from './asset-links';\n\n@Component({\n  selector: 'app-root',\n  imports: [RouterLink, RouterLinkActive, RouterOutlet],\n  template: `\n    <header>\n      <a class=\"brand\" routerLink=\"/\"><span class=\"mark\" aria-hidden=\"true\">≋</span><strong>InfraPulse</strong></a>\n      <span class=\"environment\">{{ demoMode ? 'Read-only snapshot · synthetic data' : 'Local demo · synthetic data' }}</span>\n    </header>\n    <div class=\"workspace\">",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/main.ts#L1-L25"
+        },
+        {
+          "heading": "web/Dockerfile",
+          "path": "web/Dockerfile",
+          "kind": "manifest",
+          "text": "FROM node:24-alpine AS build\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY angular.json tsconfig.json ./\nCOPY src ./src\nRUN npm run build\n\nFROM nginxinc/nginx-unprivileged:alpine\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY --from=build /app/dist/infrapulse/browser/ /usr/share/nginx/html/",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/Dockerfile#L1-L11"
+        },
+        {
+          "heading": "api/asset_queries.py",
+          "path": "api/asset_queries.py",
+          "kind": "source",
+          "text": "\"\"\"Database queries shared by the REST and GraphQL interfaces.\"\"\"\n\n\ndef read_asset_sources(connection, asset_id: str) -> list[dict]:\n    return connection.execute(\n        \"\"\"\n        SELECT source, source_id FROM asset_sources\n        WHERE asset_id = %s ORDER BY source, source_id\n        \"\"\",\n        (asset_id,),\n    ).fetchall()",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/asset_queries.py#L1-L11"
+        },
+        {
+          "heading": "web/package.json",
+          "path": "web/package.json",
+          "kind": "manifest",
+          "text": "{\n  \"name\": \"infrapulse-web\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"start\": \"ng serve\",\n    \"build\": \"ng build\"\n  },\n  \"engines\": {\n    \"node\": \"^22.12.0 || ^24.0.0\"\n  },\n  \"dependencies\": {\n    \"@angular/common\": \"~21.2.0\",\n    \"@angular/compiler\": \"~21.2.0\",\n    \"@angular/core\": \"~21.2.0\",\n    \"@angular/platform-browser\": \"~21.2.0\",\n    \"@angular/router\": \"21.2.28\",\n    \"rxjs\": \"~7.8.0\",\n    \"tslib\": \"^2.8.0\"\n  },\n  \"devDependencies\": {\n    \"@angular/build\": \"~21.2.0\",\n    \"@angular/cli\": \"~21.2.0\",\n    \"@angular/compiler-cli\": \"~21.2.0\",\n    \"typescript\": \"~5.9.0\"\n  }\n}",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/package.json#L1-L27"
+        },
+        {
+          "heading": "api/bootstrap_demo.py",
+          "path": "api/bootstrap_demo.py",
+          "kind": "source",
+          "text": "\"\"\"Seed the fictional walkthroughs once and refresh their rolling telemetry.\"\"\"\n\nimport os\nfrom datetime import datetime, timezone\n\nimport psycopg\n\nfrom import_warranties import import_warranties\nfrom reconcile_sources import reconcile\nfrom seed_metrics import seed_metrics\nfrom seed_performance import seed_performance\n\n\ndef main() -> None:\n    database_url = os.environ[\"DATABASE_URL\"]\n    now = datetime.now(timezone.utc)\n\n    with psycopg.connect(database_url, autocommit=True, connect_timeout=3) as lock:\n        lock.execute(\"SELECT pg_advisory_lock(8542102)\")\n        if not lock.execute(\n            \"\"\"\n            SELECT 1 FROM asset_field_evidence\n            WHERE asset_id = 'IP-002' AND source = 'warranty_csv'\n            AND field = 'warranty_until' AND observed_value = '2028-08-09'\n            \"\"\"\n        ).fetchone():\n            with open(\"/demo/warranties.csv\", encoding=\"utf-8\") as source:\n                result = import_warranties(source, database_url, now)\n                print(f\"Recorded warranty demo in import run #{result['run_id']}.\")\n\n        if not lock.execute(\n            \"\"\"\n            SELECT 1 FROM asset_field_evidence",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/bootstrap_demo.py#L1-L33"
+        },
+        {
+          "heading": "api/data_quality.py",
+          "path": "api/data_quality.py",
+          "kind": "source",
+          "text": "\"\"\"Read the rejection queue across import runs and review states.\"\"\"\n\nimport logging\nfrom typing import Annotated, Literal\n\nimport psycopg\nfrom fastapi import APIRouter, HTTPException, Query\n\nfrom reviews import connection\n\nlogger = logging.getLogger(__name__)\nrouter = APIRouter(prefix=\"/api/v1/data-quality\", tags=[\"Data quality\"])\n\n\n@router.get(\"\")\ndef list_issues(\n    category: Literal[\"conflict\", \"ambiguous\", \"unmatched\", \"invalid\"] | None = None,\n    state: Literal[\"open\", \"reviewed\"] | None = None,\n    offset: Annotated[int, Query(ge=0)] = 0,\n    limit: Annotated[int, Query(ge=1, le=100)] = 25,\n) -> dict:\n    try:\n        with connection() as db:\n            rows = db.execute(\n                \"\"\"\n                WITH issues AS (\n                    SELECT r.run_id, r.finished_at, issue.ordinality - 1 AS rejection_index,\n                           coalesce(issue.value->>'source', 'warranty_csv') AS source,\n                           CASE\n                               WHEN issue.value ? 'field' OR issue.value->>'reason' LIKE '%%different asset%%' THEN 'conflict'",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/data_quality.py#L1-L30"
+        },
+        {
+          "heading": "api/graphql_assets.py",
+          "path": "api/graphql_assets.py",
+          "kind": "source",
+          "text": "\"\"\"Read-only GraphQL access to asset inventory and lineage.\"\"\"\n\nimport logging\nimport os\nfrom datetime import date, datetime\n\nimport psycopg\nimport strawberry\nfrom graphql import GraphQLError\nfrom psycopg.rows import dict_row\nfrom starlette.concurrency import run_in_threadpool\nfrom strawberry.fastapi import GraphQLRouter\n\nfrom asset_queries import read_asset_sources\n\nlogger = logging.getLogger(__name__)\nGRAPHQL_PATH = \"/api/graphql\"\n\n\n@strawberry.type\nclass AssetSource:\n    source: str\n    source_id: str\n\n\ndef load_sources(asset_id: str) -> list[AssetSource]:\n    try:\n        with psycopg.connect(\n            os.environ[\"DATABASE_URL\"], row_factory=dict_row, connect_timeout=3\n        ) as connection:\n            return [AssetSource(**row) for row in read_asset_sources(connection, asset_id)]\n    except psycopg.Error as exc:\n        logger.error(\"GraphQL lineage query failed (%s)\", type(exc).__name__)\n        raise GraphQLError(\"Asset sources are temporarily unavailable\") from exc\n\n\n@strawberry.type\nclass FieldEvidence:",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/graphql_assets.py#L1-L38"
+        },
+        {
+          "heading": "api/import_history.py",
+          "path": "api/import_history.py",
+          "kind": "source",
+          "text": "\"\"\"Persist an import outcome in the same transaction as its accepted records.\"\"\"\n\nimport logging\nfrom datetime import datetime\n\nimport psycopg\nfrom psycopg.types.json import Jsonb\n\nlogger = logging.getLogger(__name__)\n\n\ndef save_run(\n    connection: psycopg.Connection,\n    job: str,\n    started_at: datetime,\n    accepted: int,\n    rejections: list,\n    error: str | None = None,\n) -> int:\n    status = \"failed\" if error else \"completed_with_rejections\" if rejections else \"completed\"\n    run = connection.execute(\n        \"\"\"\n        INSERT INTO import_runs (job, started_at, status, accepted_count, rejections, error)\n        VALUES (%s, %s, %s, %s, %s, %s)\n        RETURNING run_id\n        \"\"\",\n        (job, started_at, status, accepted, Jsonb(rejections), error),\n    ).fetchone()\n    return run[0]\n\n\ndef save_failed_run(database_url: str, job: str, started_at: datetime, error: str) -> None:\n    try:\n        with psycopg.connect(database_url, connect_timeout=3) as connection:\n            save_run(connection, job, started_at, 0, [], error)\n    except psycopg.Error:\n        logger.warning(\"Failed run could not be recorded in PostgreSQL\")",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/import_history.py#L1-L38"
+        },
+        {
+          "heading": "api/import_warranties.py",
+          "path": "api/import_warranties.py",
+          "kind": "source",
+          "text": "\"\"\"Apply warranty dates to existing assets from a CSV on standard input.\"\"\"\n\nimport csv\nimport json\nimport os\nimport sys\nfrom collections import Counter\nfrom datetime import date, datetime, timezone\nfrom typing import TextIO\n\nimport psycopg\n\nfrom import_history import save_evidence, save_failed_run, save_run\nfrom source_links import link_source\n\n\ndef import_warranties(source: TextIO, database_url: str, started_at: datetime | None = None) -> dict:\n    started_at = started_at or datetime.now(timezone.utc)\n    reader = csv.DictReader(source, strict=True)\n    if reader.fieldnames != [\"hostname\", \"warranty_until\"]:\n        raise ValueError(\"Expected CSV headers: hostname,warranty_until\")\n\n    rows = [(reader.line_num, row) for row in reader]\n    host_counts = Counter((row[\"hostname\"] or \"\").strip().lower() for _, row in rows)\n    evidence = []\n    summary = {\"updated\": 0, \"unchanged\": 0, \"rejected\": []}\n\n    with psycopg.connect(database_url, connect_timeout=3) as connection:\n        for line, row in rows:\n            hostname = (row[\"hostname\"] or \"\").strip().lower()\n            if None in row or not hostname or row[\"warranty_until\"] is None:",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/import_warranties.py#L1-L31"
+        },
+        {
+          "heading": "api/incident_detection.py",
+          "path": "api/incident_detection.py",
+          "kind": "source",
+          "text": "\"\"\"Group contiguous storage and network breaches into durable incident episodes.\"\"\"\n\nimport psycopg\n\n\ndef sync_incidents(connection: psycopg.Connection) -> None:\n    connection.execute(\n        \"\"\"\n        WITH network_breaches AS (\n            SELECT DISTINCT ON (asset_id, application, sampled_at)\n                   asset_id, application, sampled_at, write_latency_ms, p95_latency_ms,\n                   interface_name, drop_percent, timeout_percent\n            FROM network_performance_metrics\n            WHERE drop_percent >= 3 AND timeout_percent >= 2\n            ORDER BY asset_id, application, sampled_at, drop_percent DESC, interface_name\n        ), breaches AS (\n            SELECT asset_id, application, sampled_at, write_latency_ms, p95_latency_ms,\n                   'storage' AS kind, NULL::text AS interface_name,\n                   NULL::numeric AS drop_percent, NULL::numeric AS timeout_percent\n            FROM performance_metrics\n            WHERE write_latency_ms >= 30 AND p95_latency_ms >= 300\n            UNION ALL\n            SELECT asset_id, application, sampled_at, write_latency_ms, p95_latency_ms,",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/incident_detection.py#L1-L23"
+        },
+        {
+          "heading": "api/incidents.py",
+          "path": "api/incidents.py",
+          "kind": "source",
+          "text": "\"\"\"Read incidents and record operator actions in a transactional timeline.\"\"\"\n\nimport logging\nfrom datetime import datetime\nfrom typing import Annotated, Literal\n\nimport psycopg\nfrom fastapi import APIRouter, Depends, HTTPException, Query\nfrom pydantic import BaseModel, StringConstraints\n\nfrom reviews import AccountInfo, connection, require_action, require_operator\n\nlogger = logging.getLogger(__name__)\nrouter = APIRouter(prefix=\"/api/v1/incidents\", tags=[\"Incidents\"])\n\nStatus = Literal[\"open\", \"acknowledged\", \"resolved\"]\n\n\nclass Incident(BaseModel):\n    incident_id: int\n    asset_id: str\n    hostname: str\n    application: str\n    kind: Literal[\"storage\", \"network\"]\n    interface_name: str | None\n    peak_drop_percent: float | None\n    peak_timeout_percent: float | None\n    first_breach_at: datetime\n    latest_breach_at: datetime\n    breach_samples: int\n    peak_write_ms: float\n    peak_p95_ms: float\n    status: Status\n\n\nclass Event(BaseModel):\n    event_id: int\n    action: Literal[\"opened\", \"acknowledged\", \"note\", \"resolved\"]",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/incidents.py#L1-L38"
+        },
+        {
+          "heading": "api/operations.py",
+          "path": "api/operations.py",
+          "kind": "source",
+          "text": "\"\"\"Aggregates for the operations workspace.\"\"\"\n\nimport logging\nimport os\nfrom typing import Literal\n\nimport psycopg\nfrom fastapi import APIRouter, HTTPException\nfrom psycopg.rows import dict_row\n\nlogger = logging.getLogger(__name__)\nrouter = APIRouter(prefix=\"/api/v1\", tags=[\"Operations\"])\n\n\n@router.get(\"/overview\")\ndef overview(hours: Literal[\"12\", \"24\", \"48\"] = \"24\") -> dict:\n    try:\n        with psycopg.connect(\n            os.environ[\"DATABASE_URL\"], row_factory=dict_row, connect_timeout=3\n        ) as connection:\n            fleet = connection.execute(\n                \"\"\"\n                SELECT site, lifecycle, health, count(*) AS assets\n                FROM asset_operations GROUP BY site, lifecycle, health ORDER BY site\n                \"\"\"\n            ).fetchall()\n            trend = connection.execute(\n                \"\"\"\n                SELECT sampled_at, round(avg(cpu_percent), 1)::float AS cpu,\n                       round(avg(memory_percent), 1)::float AS memory\n                FROM asset_metrics\n                WHERE sampled_at >= now() - %s * interval '1 hour'\n                GROUP BY sampled_at ORDER BY sampled_at\n                \"\"\",\n                (int(hours),),",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/operations.py#L1-L35"
+        },
+        {
+          "heading": "api/performance.py",
+          "path": "api/performance.py",
+          "kind": "source",
+          "text": "\"\"\"Read host performance and detect correlated synthetic slowdowns.\"\"\"\n\nimport logging\nfrom typing import Literal\n\nimport psycopg\nfrom fastapi import APIRouter, HTTPException\n\nfrom reviews import connection\n\nlogger = logging.getLogger(__name__)\nrouter = APIRouter(prefix=\"/api/v1/performance\", tags=[\"Performance\"])\n\n\n@router.get(\"/alerts\")\ndef list_performance_alerts() -> list[dict]:\n    try:\n        with connection() as db:\n            return db.execute(\n                \"\"\"\n                WITH breaches AS (\n                    SELECT *, lag(sampled_at) OVER (\n                        PARTITION BY asset_id, application ORDER BY sampled_at\n                    ) AS previous_sample\n                    FROM performance_metrics\n                    WHERE sampled_at >= now() - interval '48 hours'\n                      AND write_latency_ms >= 30 AND p95_latency_ms >= 300\n                )\n                SELECT DISTINCT ON (b.asset_id, b.application)\n                    b.asset_id, b.hostname, b.application, b.sampled_at, b.previous_sample,\n                    b.write_latency_ms, b.p95_latency_ms, b.cpu_percent, b.error_percent, i.incident_id\n                FROM breaches b",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/performance.py#L1-L32"
+        },
+        {
+          "heading": "api/planning.py",
+          "path": "api/planning.py",
+          "kind": "source",
+          "text": "\"\"\"Fleet planning signals and operator decisions.\"\"\"\n\nimport logging\nfrom datetime import date, datetime\nfrom typing import Annotated, Literal\n\nimport psycopg\nfrom fastapi import APIRouter, Depends, HTTPException\nfrom pydantic import BaseModel, StringConstraints\n\nfrom reviews import AccountInfo, connection, require_action, require_operator\n\nrouter = APIRouter(prefix=\"/api/v1/planning\", tags=[\"Planning\"])\nlogger = logging.getLogger(__name__)\nAction = Literal[\"investigate\", \"schedule_maintenance\", \"accept_risk\"]\n\n\nclass DecisionInput(BaseModel):\n    action: Action\n    note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]\n\n\nclass Decision(DecisionInput):\n    decision_id: int\n    decided_by: str\n    decided_at: datetime\n\n\nclass PlanningAsset(BaseModel):\n    asset_id: str\n    hostname: str\n    site: str\n    tenant: str\n    lifecycle: str\n    warranty_until: date\n    warranty_days: int\n    peak_cpu: int | None\n    high_cpu_samples: int",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/planning.py#L1-L38"
+        },
+        {
+          "heading": "api/reconcile_sources.py",
+          "path": "api/reconcile_sources.py",
+          "kind": "source",
+          "text": "\"\"\"Reconcile the local inventory HTTP feed and an SQLite assignment source.\"\"\"\n\nimport argparse\nimport json\nimport os\nimport sqlite3\nimport sys\nfrom collections import Counter\nfrom contextlib import closing\nfrom datetime import datetime, timezone\nfrom pathlib import Path\nfrom urllib.request import urlopen\n\nimport psycopg\n\nfrom import_history import save_evidence, save_failed_run, save_run\nfrom source_links import link_source\n\n\ndef reconcile(started_at: datetime, demo_conflict: bool = False) -> dict:\n    with urlopen(\"http://inventory-source:8080/inventory.json\", timeout=5) as response:\n        inventory = json.load(response)\n\n    with closing(sqlite3.connect(\":memory:\")) as source:\n        source.executescript(Path(\"/demo/assignment_source.sql\").read_text())\n        if demo_conflict:\n            source.execute(\n                \"INSERT INTO assignments VALUES (?, ?, ?)\",\n                (\"ASG-CONFLICT-102\", \"SN-CHI-002\", \"Payments\"),\n            )\n        assignments = source.execute(\n            \"SELECT assignment_id, serial_number, tenant FROM assignments ORDER BY assignment_id\"\n        ).fetchall()\n\n    counts = Counter(row[\"serial_number\"] for row in inventory)",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/reconcile_sources.py#L1-L35"
+        },
+        {
+          "heading": "api/reviews.py",
+          "path": "api/reviews.py",
+          "kind": "source",
+          "text": "\"\"\"Local demo sessions and operator-only rejection reviews.\"\"\"\n\nimport hashlib\nimport os\nimport secrets\nfrom datetime import datetime\nfrom typing import Annotated, Literal\n\nimport psycopg\nfrom fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Response\nfrom psycopg.rows import dict_row\nfrom pydantic import BaseModel, StringConstraints\n\nrouter = APIRouter(prefix=\"/api/v1\", tags=[\"Local demo access\"])\nCOOKIE_NAME = \"infrapulse_session\"\nSESSION_SECONDS = 8 * 60 * 60\nAccount = Literal[\"viewer\", \"operator\"]\nSession = Annotated[str | None, Cookie(alias=COOKIE_NAME)]\n\n\ndef connection():\n    return psycopg.connect(os.environ[\"DATABASE_URL\"], row_factory=dict_row, connect_timeout=3)\n\n\ndef token_hash(token: [redacted]\n    return hashlib.sha256(token.encode()).hexdigest()\n\n\ndef require_action(x_infrapulse_action: Annotated[str | None, Header()] = None) -> None:\n    if x_infrapulse_action != \"1\":\n        raise HTTPException(403, \"Missing action header\")\n\n\nclass SignIn(BaseModel):\n    username: Account\n    password: [redacted]",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/reviews.py#L1-L38"
+        },
+        {
+          "heading": "api/seed_metrics.py",
+          "path": "api/seed_metrics.py",
+          "kind": "source",
+          "text": "\"\"\"Insert reproducible fictional hourly capacity readings.\"\"\"\n\nimport os\nfrom datetime import datetime, timedelta, timezone\n\nimport psycopg\n\n\ndef seed_metrics(database_url: str, now: datetime) -> tuple[int, int]:\n    latest = now.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)\n    samples = []\n    with psycopg.connect(database_url, connect_timeout=3) as connection:\n        assets = connection.execute(\"SELECT asset_id FROM assets ORDER BY asset_id\").fetchall()\n        for (asset_id,) in assets:\n            variation = sum(ord(char) for char in asset_id)\n            for hours_ago in range(47, -1, -1):\n                sampled_at = latest - timedelta(hours=hours_ago)\n                hour = int(sampled_at.timestamp()) // 3600\n                cpu = 30 + (hour + variation) % 21\n                memory = 48 + (hour + variation) % 18\n                if asset_id not in {\"IP-001\", \"IP-002\", \"IP-003\"}:\n                    ordinal = int(asset_id.removeprefix(\"IP-\")) if asset_id.removeprefix(\"IP-\").isdigit() else variation\n                    cpu = 31 + (hour + variation) % 16 + (ordinal % 6) * 4\n                    memory = 42 + (hour + variation) % 21 + (ordinal % 5) * 6",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/seed_metrics.py#L1-L24"
+        },
+        {
+          "heading": "api/seed_performance.py",
+          "path": "api/seed_performance.py",
+          "kind": "source",
+          "text": "\"\"\"Produce fictional disk readings and hourly Payments request summaries.\"\"\"\n\nimport os\nfrom datetime import datetime, timedelta, timezone\nfrom statistics import quantiles\n\nimport psycopg\n\nfrom incident_detection import sync_incidents\nfrom seed_metrics import seed_metrics\n\nPAYMENTS_ASSET = \"IP-001\"\nCHECKOUT_ASSET = \"IP-003\"\n\n\ndef seed_performance(database_url: str, now: datetime) -> tuple[int, int, int]:\n    latest = now.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)\n    disk_samples = []\n    app_samples = []\n    network_samples = []\n    with psycopg.connect(database_url, connect_timeout=3) as connection:\n        assets = connection.execute(\"SELECT asset_id FROM assets ORDER BY asset_id\").fetchall()\n        for (asset_id,) in assets:\n            variation = sum(ord(char) for char in asset_id)\n            for index in range(48):\n                sampled_at = latest - timedelta(hours=47 - index)\n                hour = int(sampled_at.timestamp()) // 3600\n                payments_host = asset_id == PAYMENTS_ASSET\n                storage_pressure = payments_host and 9 <= hour % 24 < 15\n                app_impact = payments_host and 10 <= hour % 24 < 15",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/seed_performance.py#L1-L30"
+        },
+        {
+          "heading": "api/source_links.py",
+          "path": "api/source_links.py",
+          "kind": "source",
+          "text": "import psycopg\n\n\ndef link_source(\n    connection: psycopg.Connection, source: str, source_id: str, asset_id: str\n) -> bool:\n    \"\"\"Record a source identity without reassigning an existing link.\"\"\"\n    result = connection.execute(\n        \"\"\"\n        INSERT INTO asset_sources (source, source_id, asset_id)\n        VALUES (%s, %s, %s)\n        ON CONFLICT (source, source_id) DO UPDATE\n        SET asset_id = EXCLUDED.asset_id\n        WHERE asset_sources.asset_id = EXCLUDED.asset_id\n        \"\"\",\n        (source, source_id, asset_id),\n    )\n    return result.rowcount == 1",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/source_links.py#L1-L18"
+        },
+        {
+          "heading": "api/telemetry.py",
+          "path": "api/telemetry.py",
+          "kind": "source",
+          "text": "\"\"\"Low-cardinality metrics for the single-worker local FastAPI service.\"\"\"\n\nfrom time import perf_counter\n\nfrom fastapi import Response\nfrom prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest\n\nMETRICS_PATH = \"/metrics\"\nHTTP_METHODS = {\"GET\", \"POST\", \"PUT\", \"PATCH\", \"DELETE\", \"HEAD\", \"OPTIONS\", \"TRACE\", \"CONNECT\"}\n\nREQUESTS = Counter(\n    \"infrapulse_http_requests_total\",\n    \"HTTP responses produced by the InfraPulse API.\",\n    (\"method\", \"route\", \"status\"),\n)\nDURATION = Histogram(\n    \"infrapulse_http_request_duration_seconds\",\n    \"Elapsed time to handle an InfraPulse HTTP request.\",\n    (\"method\", \"route\"),\n    buckets=(0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10),\n)\n\n\nclass RequestMetricsMiddleware:\n    def __init__(self, app, fixed_routes: tuple[str, ...] = ()):\n        self.app = app\n        self.fixed_routes = fixed_routes\n\n    async def __call__(self, scope, receive, send):\n        if scope[\"type\"] != \"http\" or scope.get(\"path\") == METRICS_PATH:\n            await self.app(scope, receive, send)\n            return\n\n        started = perf_counter()\n        status = None\n\n        async def track_response(message):",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/telemetry.py#L1-L37"
+        },
+        {
+          "heading": "data/assignment_source.sql",
+          "path": "data/assignment_source.sql",
+          "kind": "source",
+          "text": "CREATE TABLE assignments (\n    assignment_id text PRIMARY KEY,\n    serial_number text NOT NULL,\n    tenant text NOT NULL\n);\n\nINSERT INTO assignments VALUES ('ASG-102', 'SN-CHI-002', 'Analytics');",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/data/assignment_source.sql#L1-L7"
+        },
+        {
+          "heading": "data/demo_fleet.sql",
+          "path": "data/demo_fleet.sql",
+          "kind": "source",
+          "text": "INSERT INTO assets (asset_id, hostname, site, tenant, lifecycle, warranty_until)\nSELECT\n    'IP-' || lpad((n + 3)::text, 3, '0'),\n    lower(left(site, 3)) || '-' || workload || '-' || lpad(n::text, 2, '0'),\n    site,\n    tenant,\n    CASE WHEN n % 13 = 0 THEN 'retiring' WHEN n % 7 = 0 THEN 'maintenance' ELSE 'active' END,\n    DATE '2027-01-01' + n * 17\nFROM generate_series(1, 72) AS fleet(n)\nCROSS JOIN LATERAL (\n    SELECT\n        (ARRAY['Chicago', 'Dallas', 'Seattle', 'Ashburn'])[1 + n % 4] AS site,\n        (ARRAY['Payments', 'Analytics', 'Platform', 'Commerce', 'Risk'])[1 + n % 5] AS tenant,\n        (ARRAY['compute', 'storage', 'gateway', 'worker', 'database'])[1 + (n / 4) % 5] AS workload\n) AS profile\nON CONFLICT (asset_id) DO NOTHING;",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/data/demo_fleet.sql#L1-L16"
+        },
+        {
+          "heading": "db/migrate.sh",
+          "path": "db/migrate.sh",
+          "kind": "source",
+          "text": "#!/bin/sh\nset -eu\n\n# A single psql session holds the lock across all migration transactions.\nsql=$(mktemp)\ntrap 'rm -f \"$sql\"' EXIT\ncat > \"$sql\" <<'SQL'\nSELECT pg_advisory_lock(8542101);\nCREATE TABLE IF NOT EXISTS schema_migrations (\n    name text PRIMARY KEY,\n    applied_at timestamptz NOT NULL DEFAULT clock_timestamp()\n);\nSQL\n\nfor file in /workspace/db/schema.sql /workspace/db/migrations/*.sql /workspace/db/seed.sql /workspace/data/demo_fleet.sql; do\n    name=${file##*/}\n    case \"$name\" in\n        *[!a-zA-Z0-9_.-]*) echo \"Invalid migration filename: $name\" >&2; exit 1 ;;\n    esac\n    cat >> \"$sql\" <<SQL\nSELECT NOT EXISTS (SELECT 1 FROM schema_migrations WHERE name = '$name') AS pending \\gset\n\\if :pending\n\\echo Applying $name\nBEGIN;\n\\i $file\nINSERT INTO schema_migrations (name) VALUES ('$name');\nCOMMIT;\n\\endif\nSQL\ndone\n\npsql -X -v ON_ERROR_STOP=1 -f \"$sql\"",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/db/migrate.sh#L1-L32"
+        },
+        {
+          "heading": "db/schema.sql",
+          "path": "db/schema.sql",
+          "kind": "source",
+          "text": "CREATE TABLE IF NOT EXISTS assets (\n    asset_id text PRIMARY KEY,\n    hostname text UNIQUE NOT NULL,\n    site text NOT NULL,\n    tenant text NOT NULL,\n    lifecycle text NOT NULL CHECK (lifecycle IN ('active', 'maintenance', 'retiring')),\n    warranty_until date NOT NULL\n);",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/db/schema.sql#L1-L8"
+        },
+        {
+          "heading": "db/seed.sql",
+          "path": "db/seed.sql",
+          "kind": "source",
+          "text": "INSERT INTO assets (asset_id, hostname, site, tenant, lifecycle, warranty_until)\nVALUES\n    ('IP-001', 'chi-compute-01', 'Chicago', 'Payments', 'active', '2028-04-15'),\n    ('IP-002', 'chi-compute-02', 'Chicago', 'Analytics', 'maintenance', '2027-08-09'),\n    ('IP-003', 'dal-storage-01', 'Dallas', 'Payments', 'retiring', '2027-03-31')\nON CONFLICT (asset_id) DO NOTHING;",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/db/seed.sql#L1-L6"
+        },
+        {
+          "heading": "scripts/demo.sh",
+          "path": "scripts/demo.sh",
+          "kind": "source",
+          "text": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")/..\"\n\n# Older Docker Desktop settings may refer to a helper that Colima does not use.\nif [ -z \"${DOCKER_CONFIG:-}\" ] && [ -z \"${DOCKER_HOST:-}\" ] &&\n   command -v docker-compose >/dev/null 2>&1 &&\n   [ \"$(docker context show 2>/dev/null || true)\" = colima ] &&\n   [ -S \"$HOME/.colima/default/docker.sock\" ] &&\n   ! command -v docker-credential-desktop >/dev/null 2>&1 &&\n   grep -Eq '\"credsStore\"[[:space:]]*:[[:space:]]*\"desktop\"' \"$HOME/.docker/config.json\" 2>/dev/null; then\n    demo_docker_config=$(mktemp -d)\n    trap 'rmdir \"$demo_docker_config\" 2>/dev/null || true' EXIT\n    export DOCKER_CONFIG=\"$demo_docker_config\"\n    export DOCKER_HOST=\"unix://$HOME/.colima/default/docker.sock\"\n    set -- docker-compose\nelif docker compose version >/dev/null 2>&1; then\n    set -- docker compose\nelif command -v docker-compose >/dev/null 2>&1; then\n    set -- docker-compose\nelse\n    printf '%s\\n' 'Install Docker Compose and start your Docker runtime before running make demo.' >&2\n    exit 1\nfi\n\n\"$@\" up --build -d --wait\n\"$@\" exec -T api python bootstrap_demo.py\n\nprintf '\\n%s\\n' \\\n    \"InfraPulse:  http://127.0.0.1:${INFRAPULSE_WEB_PORT:-4201}/\" \\",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/demo.sh#L1-L30"
+        },
+        {
+          "heading": "scripts/demo_api_traffic.py",
+          "path": "scripts/demo_api_traffic.py",
+          "kind": "source",
+          "text": "\"\"\"Generate a small mix of successful and rejected requests on the local demo API.\"\"\"\n\nimport argparse\nimport json\nfrom time import monotonic, sleep\nfrom urllib.error import HTTPError\nfrom urllib.request import Request, urlopen\n\nBASE_URL = \"http://127.0.0.1:8000\"\nREQUESTS = (\n    (\"/api/v1/assets?limit=10\", None, 200),\n    (\"/api/graphql\", {\"query\": '{ asset(id: \"IP-002\") { hostname tenant } }'}, 200),\n    (\"/api/v1/incidents\", None, 200),\n    (\"/api/v1/assets?limit=0\", None, 422),\n)\n\n\ndef main() -> None:\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"--seconds\", type=int, default=30, choices=range(5, 121), metavar=\"5–120\")\n    args = parser.parse_args()\n    end = monotonic() + args.seconds\n    count = 0\n    while monotonic() < end:\n        path, payload, expected = REQUESTS[count % len(REQUESTS)]\n        data = json.dumps(payload).encode() if payload is not None else None\n        request = Request(BASE_URL + path, data, {\"Content-Type\": \"application/json\"})\n        try:\n            response = urlopen(request, timeout=3)\n        except HTTPError as error:\n            response = error\n        with response:",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/demo_api_traffic.py#L1-L32"
+        },
+        {
+          "heading": "scripts/export_pages_demo.py",
+          "path": "scripts/export_pages_demo.py",
+          "kind": "source",
+          "text": "\"\"\"Export the public snapshot from a freshly seeded InfraPulse API.\"\"\"\n\nimport argparse\nimport json\nfrom datetime import datetime, timezone\nfrom pathlib import Path\nfrom urllib.parse import urlencode\nfrom urllib.request import Request, urlopen\n\nASSET_QUERY = \"\"\"query($id: ID!) {\n  asset(id: $id) {\n    assetId hostname site tenant lifecycle warrantyUntil\n    sources { source sourceId }\n    fieldEvidence { runId field source sourceId observedValue canonicalValue outcome importedAt }\n  }\n}\"\"\"\n\n\ndef main() -> None:\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"output\", type=Path)\n    parser.add_argument(\"--port\", type=int, default=8000)\n    args = parser.parse_args()\n\n    def api(path, payload=None, **params):\n        url = f\"http://127.0.0.1:{args.port}/api/{path}\"\n        if params:\n            url += \"?\" + urlencode(params)\n        body = json.dumps(payload).encode() if payload is not None else None\n        with urlopen(Request(url, body, {\"Content-Type\": \"application/json\"}), timeout=10) as response:\n            return json.load(response)\n\n    assets = api(\"v1/assets\", limit=100)\n    runs = api(\"v1/import-runs\")",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/export_pages_demo.py#L1-L34"
+        },
+        {
+          "heading": "web/src/asset-detail.html",
+          "path": "web/src/asset-detail.html",
+          "kind": "source",
+          "text": "<main>\n  <p><a class=\"host-link\" routerLink=\"/inventory\">Back to inventory</a></p>\n  @if (asset$ | async; as asset) {\n    @if (asset === 'loading') {\n      <p role=\"status\">Loading asset details…</p>\n    } @else if (asset === 'error') {\n      <h1>Asset details</h1>\n      <p role=\"alert\">Asset details are temporarily unavailable.</p>\n    } @else if (asset === 'missing') {\n      <h1>Asset not found</h1>\n      <p>Choose an asset from the inventory.</p>\n    } @else {\n      <div class=\"page-heading\">\n        <h1>{{ asset.hostname }}</h1>\n        <div><a [routerLink]=\"['/performance', asset.assetId]\">Host performance</a>\n          @if (!demoMode) { · <a [href]=\"hostCapacityUrl(asset)\">Grafana capacity ↗</a> }</div>\n      </div>\n      <dl class=\"asset-properties\">\n        <div><dt>Asset ID</dt><dd>{{ asset.assetId }}</dd></div>\n        <div><dt>Site</dt><dd>{{ asset.site }}</dd></div>\n        <div><dt>Tenant</dt><dd>{{ asset.tenant }}</dd></div>\n        <div><dt>Lifecycle</dt><dd class=\"lifecycle\"><span [class]=\"asset.lifecycle\">{{ asset.lifecycle }}</span></dd></div>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-detail.html#L1-L22"
+        },
+        {
+          "heading": "web/src/asset-detail.ts",
+          "path": "web/src/asset-detail.ts",
+          "kind": "source",
+          "text": "import { AsyncPipe, DatePipe } from '@angular/common';\nimport { HttpClient } from '@angular/common/http';\nimport { Component, inject } from '@angular/core';\nimport { ActivatedRoute, RouterLink } from '@angular/router';\nimport { catchError, map, of, startWith, switchMap } from 'rxjs';\nimport { hostCapacityUrl, sourceLabels } from './asset-links';\nimport { demoMode } from './demo-mode';\n\ninterface AssetDetailData {\n  assetId: string;\n  hostname: string;\n  site: string;\n  tenant: string;\n  lifecycle: string;\n  warrantyUntil: string;\n  fieldEvidence: {\n    runId: number;\n    field: 'hostname' | 'tenant' | 'warranty_until';\n    source: keyof typeof sourceLabels;\n    sourceId: string;\n    observedValue: string;\n    canonicalValue: string;\n    outcome: 'updated' | 'confirmed' | 'conflict';\n    importedAt: string;\n  }[];\n  sources: { source: keyof typeof sourceLabels; sourceId: string }[];\n}\n\ninterface AssetQueryResult {\n  data?: { asset: AssetDetailData | null };\n  errors?: { message: string }[];\n}\n\nconst query = `\n  query AssetDetails($id: ID!) {\n    asset(id: $id) {\n      assetId\n      hostname",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-detail.ts#L1-L38"
+        },
+        {
+          "heading": "web/src/asset-links.ts",
+          "path": "web/src/asset-links.ts",
+          "kind": "source",
+          "text": "export const sourceLabels = {\n  inventory_api: 'Inventory API',\n  warranty_csv: 'Warranty CSV',\n  assignment_db: 'Assignment database',\n};\n\nexport const capacityUrl = 'http://127.0.0.1:3000/d/infrapulse-capacity/infrapulse-capacity';\n\nexport function hostCapacityUrl(asset: { site: string; hostname: string }): string {\n  const filters = new URLSearchParams({ 'var-site': asset.site, 'var-host': asset.hostname });\n  return `${capacityUrl}?${filters}`;\n}\n\nexport function incidentGrafanaUrl(hostname: string, firstBreach: string, lastBreach: string, networkInterface?: string): string {\n  const hour = 60 * 60 * 1000;\n  const filters = new URLSearchParams({\n    'var-host': hostname,\n    from: String(Date.parse(firstBreach) - 2 * hour),\n    to: String(Date.parse(lastBreach) + 2 * hour),\n  });\n  if (networkInterface) {\n    filters.set('var-interface', networkInterface);\n    return `http://127.0.0.1:3000/d/infrapulse-network/infrapulse-network?${filters}`;\n  }\n  return `http://127.0.0.1:3000/d/infrapulse-performance/infrapulse-performance?${filters}`;\n}",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-links.ts#L1-L26"
+        },
+        {
+          "heading": "web/src/data-quality.html",
+          "path": "web/src/data-quality.html",
+          "kind": "source",
+          "text": "<main>\n  <div class=\"page-heading\">\n    <div><h1>Data Quality</h1><p>Investigate and review rejected source records.</p></div>\n    <button type=\"button\" (click)=\"queue.reload()\" [disabled]=\"queue.isLoading()\">Refresh</button>\n  </div>\n  <p>\n    <label>Issue type\n      <select #type [value]=\"category()\" (change)=\"category.set(type.value); page.set(0)\">\n        <option value=\"\">All issues</option><option value=\"conflict\">Conflicts</option>\n        <option value=\"ambiguous\">Ambiguous identities</option><option value=\"unmatched\">Unmatched records</option>\n        <option value=\"invalid\">Invalid records</option>\n      </select>\n    </label>\n    <label>Review status\n      <select #status [value]=\"state()\" (change)=\"state.set(status.value); page.set(0)\">\n        <option value=\"\">All statuses</option><option value=\"open\">Open</option><option value=\"reviewed\">Reviewed</option>\n      </select>\n    </label>\n  </p>\n  @if (queue.error()) {\n    <p role=\"alert\">Data quality issues are temporarily unavailable.</p>\n  } @else if (queue.value(); as result) {\n    @if (result.issues.length) {\n      <div class=\"table-frame\" role=\"region\" aria-label=\"Data quality issues\" tabindex=\"0\">",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/data-quality.html#L1-L24"
+        },
+        {
+          "heading": "web/src/data-quality.ts",
+          "path": "web/src/data-quality.ts",
+          "kind": "source",
+          "text": "import { DatePipe } from '@angular/common';\nimport { HttpClient } from '@angular/common/http';\nimport { Component, inject, signal } from '@angular/core';\nimport { rxResource } from '@angular/core/rxjs-interop';\nimport { RouterLink } from '@angular/router';\nimport { sourceLabels } from './asset-links';\n\nconst categoryLabels = {\n  conflict: 'Conflict',\n  ambiguous: 'Ambiguous identity',\n  unmatched: 'Unmatched record',\n  invalid: 'Invalid record',\n};\n\ninterface Issue {\n  run_id: number;\n  finished_at: string;\n  rejection_index: number;\n  source: keyof typeof sourceLabels;\n  category: keyof typeof categoryLabels;\n  state: 'open' | 'reviewed';\n  detail: {\n    source_id?: string;\n    hostname?: string;\n    line?: number;\n    asset_id?: string;\n    observed_value?: string;\n    canonical_value?: string;\n    reason: string;\n  };\n}\n\n@Component({\n  selector: 'app-data-quality',\n  imports: [DatePipe, RouterLink],\n  templateUrl: './data-quality.html',\n  styleUrl: './inventory.css',\n})",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/data-quality.ts#L1-L38"
+        },
+        {
+          "heading": "web/src/demo-api.ts",
+          "path": "web/src/demo-api.ts",
+          "kind": "source",
+          "text": "import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';\nimport { from, map, throwError } from 'rxjs';\n\ntype Row = Record<string, unknown>;\ninterface Samples { samples: (Row & { sampled_at: string })[]; incident?: Row | null }\ninterface Snapshot {\n  generatedAt: string;\n  assets: (Row & { asset_id: string })[];\n  assetDetails: Record<string, { data: { asset: { sources: { source: string; sourceId: string }[] } } }>;\n  performance: Record<string, Samples>;\n  network: Record<string, Record<string, Samples>>;\n  alerts: Row[];\n  overview: Record<string, Row>;\n  planning: Record<string, Row[]>;\n  runs: Row[];\n  runDetails: Record<string, Row>;\n  incidents: (Row & { status: string })[];\n  incidentDetails: Record<string, Row>;\n  issues: (Row & { category: string; state: string })[];\n}\n\nlet snapshotPromise: ReturnType<typeof loadSnapshot> | undefined;\n\nfunction loadSnapshot() {\n  return fetch(new URL('demo-snapshot.json', document.baseURI)).then(async (response) => {\n    if (!response.ok) throw new Error('The demo snapshot could not be loaded.');\n    return await response.json() as Snapshot;\n  });\n}",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/demo-api.ts#L1-L30"
+        },
+        {
+          "heading": "web/src/demo-mode.pages.ts",
+          "path": "web/src/demo-mode.pages.ts",
+          "kind": "source",
+          "text": "export const demoMode = true;",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/demo-mode.pages.ts#L1-L1"
+        },
+        {
+          "heading": "web/src/demo-mode.ts",
+          "path": "web/src/demo-mode.ts",
+          "kind": "source",
+          "text": "export const demoMode = false;",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/demo-mode.ts#L1-L1"
+        },
+        {
+          "heading": "web/src/import-runs.html",
+          "path": "web/src/import-runs.html",
+          "kind": "source",
+          "text": "<main>\n  <div class=\"page-heading\">\n    <h1>Import Runs</h1>\n    <button type=\"button\" (click)=\"refresh()\">Refresh runs</button>\n  </div>\n  @if (!demoMode) {\n  <section class=\"demo-session\" aria-label=\"Demo sign-in\">\n    @if (account(); as user) {\n      <span>Signed in as <strong>{{ user.username }}</strong> ({{ user.role }})</span>\n      <button type=\"button\" [disabled]=\"sessionBusy()\" (click)=\"signOut()\">Sign out</button>\n    } @else {\n      <form (submit)=\"$event.preventDefault(); signIn(username.value, password)\">\n        <label>Demo account\n          <select #username><option value=\"viewer\">Viewer</option><option value=\"operator\">Operator</option></select>\n        </label>\n        <label>Password <input #password type=\"password\" autocomplete=\"current-password\" required maxlength=\"128\"></label>\n        <button type=\"submit\" [disabled]=\"sessionBusy()\">Sign in</button>\n      </form>\n    }\n    @if (sessionMessage()) { <p role=\"alert\">{{ sessionMessage() }}</p> }\n  </section>\n  }\n  @if (linkedRun()) {\n    <p><a routerLink=\"/import-runs\">All import runs</a> · <a routerLink=\"/data-quality\">Data Quality</a></p>\n  } @else {\n  @if (runs$ | async; as runs) {\n    @if (runs === 'error') {",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/import-runs.html#L1-L27"
+        },
+        {
+          "heading": "web/src/import-runs.ts",
+          "path": "web/src/import-runs.ts",
+          "kind": "source",
+          "text": "import { AsyncPipe, DatePipe } from '@angular/common';\nimport { HttpClient, HttpErrorResponse } from '@angular/common/http';\nimport { Component, inject, signal } from '@angular/core';\nimport { ActivatedRoute, RouterLink } from '@angular/router';\nimport { Observable, catchError, of } from 'rxjs';\nimport { demoMode } from './demo-mode';\n\ninterface Run {\n  run_id: number;\n  job: 'reconciliation' | 'warranty_csv';\n  started_at: string;\n  finished_at: string;\n  status: 'completed' | 'completed_with_rejections' | 'failed';\n  accepted_count: number;\n  rejected_count: number;\n}\n\ninterface Account {\n  username: 'viewer' | 'operator';\n  role: 'viewer' | 'operator';\n}\n\nconst actionHeaders = { 'X-InfraPulse-Action': '1' };\n\ninterface RunDetail extends Run {\n  rejections: {\n    source: string | null;\n    source_id: string | null;\n    hostname: string | null;\n    line: number | null;\n    reason: string;\n    observed_value: string | null;\n    canonical_value: string | null;\n    review: { note: string; reviewed_by: string; reviewed_at: string } | null;\n  }[];\n  error: string | null;\n}",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/import-runs.ts#L1-L38"
+        },
+        {
+          "heading": "web/src/incidents.html",
+          "path": "web/src/incidents.html",
+          "kind": "source",
+          "text": "<main class=\"incidents\">\n  @if (id()) {\n    <p><a routerLink=\"/incidents\">← All incidents</a></p>\n    @if (detail.error()) {\n      <p role=\"alert\">This incident could not be loaded.</p>\n    } @else if (detail.value(); as incident) {\n      <div class=\"page-heading\">\n        <div><h1>{{ incident.application }} slowdown</h1><p>{{ incident.hostname }} · Incident #{{ incident.incident_id }}</p></div>\n        <span class=\"incident-status\" [attr.data-status]=\"incident.status\">{{ statusLabels[incident.status] }}</span>\n      </div>\n      <dl class=\"asset-properties\">\n        <div><dt>First breach</dt><dd>{{ incident.first_breach_at | date:'medium' }}</dd></div>\n        <div><dt>Latest breach</dt><dd>{{ incident.latest_breach_at | date:'medium' }}</dd></div>\n        <div><dt>Consecutive samples</dt><dd>{{ incident.breach_samples }}</dd></div>\n        <div><dt>Peak disk write</dt><dd>{{ incident.peak_write_ms | number:'1.0-2' }} ms</dd></div>\n        @if (incident.kind === 'network') {\n          <div><dt>Interface</dt><dd>{{ incident.interface_name }}</dd></div>\n          <div><dt>Peak packet drops</dt><dd>{{ incident.peak_drop_percent | number:'1.0-2' }}%</dd></div>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/incidents.html#L1-L18"
+        },
+        {
+          "heading": "web/src/incidents.ts",
+          "path": "web/src/incidents.ts",
+          "kind": "source",
+          "text": "import { DatePipe, DecimalPipe } from '@angular/common';\nimport { HttpClient, HttpErrorResponse } from '@angular/common/http';\nimport { Component, inject, input, signal } from '@angular/core';\nimport { rxResource } from '@angular/core/rxjs-interop';\nimport { RouterLink } from '@angular/router';\nimport { incidentGrafanaUrl } from './asset-links';\nimport { demoMode } from './demo-mode';\n\ntype Status = 'open' | 'acknowledged' | 'resolved';\ninterface Incident {\n  incident_id: number;\n  asset_id: string;\n  hostname: string;\n  application: string;\n  kind: 'storage' | 'network';\n  interface_name: string | null;\n  peak_drop_percent: number | null;\n  peak_timeout_percent: number | null;\n  first_breach_at: string;\n  latest_breach_at: string;\n  breach_samples: number;\n  peak_write_ms: number;\n  peak_p95_ms: number;\n  status: Status;\n}\ninterface IncidentDetail extends Incident {\n  timeline: {\n    event_id: number;\n    action: 'opened' | 'acknowledged' | 'note' | 'resolved';\n    actor: string;\n    note: string;\n    recorded_at: string;\n  }[];\n}\n\n@Component({\n  selector: 'app-incidents',\n  imports: [DatePipe, DecimalPipe, RouterLink],",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/incidents.ts#L1-L38"
+        },
+        {
+          "heading": "web/src/inventory.html",
+          "path": "web/src/inventory.html",
+          "kind": "source",
+          "text": "<main class=\"inventory-workspace\">\n  <div class=\"page-heading workspace-heading\">\n    <div><p class=\"eyebrow\">ASSET MANAGEMENT</p><h1>Infrastructure inventory</h1></div>\n    <button type=\"button\" [disabled]=\"state() === 'loading'\" (click)=\"loadAssets()\">Refresh</button>\n  </div>\n  @switch (state()) {\n    @case ('loading') { <p role=\"status\">Loading inventory…</p> }\n    @case ('error') {\n      <p role=\"alert\">Inventory is temporarily unavailable.</p>\n      <button type=\"button\" (click)=\"loadAssets()\">Retry</button>\n    }\n    @case ('ready') {\n      <div class=\"inventory-grid\" [class.inspecting]=\"selectedAsset\">\n        <section class=\"inventory-panel\" aria-label=\"Hardware inventory\">\n          <div class=\"filters\">\n            <label>Search <input #search type=\"search\" placeholder=\"Host, asset ID, or tenant\" [value]=\"this.search()\" (input)=\"this.search.set(search.value); page.set(1)\"></label>\n            <label>Site <select #siteFilter [value]=\"site()\" (change)=\"site.set(siteFilter.value); page.set(1)\">\n              <option value=\"\">All sites</option>\n              @for (value of sites(); track value) { <option [value]=\"value\">{{ value }}</option> }\n            </select></label>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/inventory.html#L1-L20"
+        },
+        {
+          "heading": "web/src/inventory.ts",
+          "path": "web/src/inventory.ts",
+          "kind": "source",
+          "text": "import { AsyncPipe } from '@angular/common';\nimport { HttpClient } from '@angular/common/http';\nimport { Component, computed, inject, signal } from '@angular/core';\nimport { EMPTY, Observable, catchError, expand, map, of, reduce } from 'rxjs';\nimport { demoMode } from './demo-mode';\n\nimport { RouterLink } from '@angular/router';\nimport { capacityUrl, hostCapacityUrl, sourceLabels } from './asset-links';\n\ninterface SourceRecord {\n  source: keyof typeof sourceLabels;\n  source_id: string;\n}\n\ninterface Asset {\n  asset_id: string;\n  hostname: string;\n  site: string;\n  tenant: string;\n  lifecycle: 'active' | 'maintenance' | 'retiring';\n  warranty_until: string;\n  health: \"healthy\" | \"watch\" | \"critical\" | \"no_data\";\n}\n\n@Component({\n  selector: 'app-inventory',\n  imports: [AsyncPipe, RouterLink],\n  templateUrl: './inventory.html',\n  styleUrls: ['./inventory.css', './inventory-workspace.css'],\n})\nexport class Inventory {\n  readonly demoMode = demoMode;\n  private readonly http = inject(HttpClient);\n  readonly assets = signal<Asset[]>([]);\n  readonly state = signal<'loading' | 'ready' | 'error'>('loading');\n\n  readonly sourceLabels = sourceLabels;",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/inventory.ts#L1-L37"
+        },
+        {
+          "heading": "web/src/overview.html",
+          "path": "web/src/overview.html",
+          "kind": "source",
+          "text": "<main class=\"overview\">\n  <div class=\"page-heading overview-heading\">\n    <div><p class=\"eyebrow\">INFRASTRUCTURE OPERATIONS</p><h1>Fleet overview</h1></div>\n    <div class=\"overview-actions\">\n      <label>Telemetry window\n        <select #window [value]=\"hours()\" (change)=\"hours.set(window.value)\">\n          <option value=\"12\">Last 12 hours</option><option value=\"24\">Last 24 hours</option><option value=\"48\">Last 48 hours</option>\n        </select>\n      </label>\n      <button type=\"button\" (click)=\"overview.reload()\">Refresh</button>\n    </div>\n  </div>\n  @if (overview.error()) {\n    <p role=\"alert\">The overview could not be loaded. Try refreshing.</p>\n  } @else if (overview.value(); as data) {\n    @let totals = summary();\n    <div class=\"kpis\">\n      <a routerLink=\"/inventory\" class=\"panel kpi blue\"><span>Fleet assets</span><strong>{{ totals.total | number }}</strong><small>{{ totals.sites.length }} sites</small></a>\n      <div class=\"panel kpi green\"><span>Healthy assets</span><strong>{{ totals.healthy | number }}</strong><small>Peak CPU below 75% · last 24h</small></div>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/overview.html#L1-L19"
+        },
+        {
+          "heading": "web/src/overview.ts",
+          "path": "web/src/overview.ts",
+          "kind": "source",
+          "text": "import { DatePipe, DecimalPipe } from '@angular/common';\nimport { HttpClient } from '@angular/common/http';\nimport { Component, computed, inject, signal } from '@angular/core';\nimport { RouterLink } from '@angular/router';\nimport { rxResource } from '@angular/core/rxjs-interop';\nimport { demoMode } from './demo-mode';\n\ntype Health = 'healthy' | 'watch' | 'critical' | 'no_data';\ninterface FleetRow { site: string; lifecycle: string; health: Health; assets: number }\ninterface OverviewData {\n  fleet: FleetRow[];\n  trend: { sampled_at: string; cpu: number; memory: number }[];\n  signals: { asset_id: string; hostname: string; site: string; peak_cpu: number; observed_at: string }[];\n  runs: { run_id: number; job: string; status: string; rejected_count: number; finished_at: string }[];\n}\n\n@Component({\n  selector: 'app-overview',\n  imports: [DatePipe, DecimalPipe, RouterLink],\n  templateUrl: './overview.html',\n  styleUrls: ['./inventory.css', './overview.css'],\n})\nexport class Overview {\n  readonly demoMode = demoMode;\n  private readonly http = inject(HttpClient);\n  readonly hours = signal('24');\n  readonly metric = signal<'cpu' | 'memory'>('cpu');\n  readonly overview = rxResource({",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/overview.ts#L1-L28"
+        },
+        {
+          "heading": "web/src/performance.html",
+          "path": "web/src/performance.html",
+          "kind": "source",
+          "text": "<main class=\"performance-page\">\n  <div class=\"page-heading overview-heading\">\n    <div><h1>Infrastructure &amp; application performance</h1><p class=\"performance-note\">Synthetic hourly telemetry</p></div>\n    <div class=\"overview-actions\">\n      <label>Window <select #window [value]=\"hours()\" (change)=\"hours.set(window.value)\">\n        <option value=\"24\">Last 24 hours</option><option value=\"48\">Last 48 hours</option>\n      </select></label>\n      <button type=\"button\" (click)=\"refresh()\">Refresh</button>\n    </div>\n  </div>\n\n  <section class=\"panel alert-panel\" aria-labelledby=\"performance-alerts\">\n    <div class=\"panel-heading\"><div><h2 id=\"performance-alerts\">Correlated slowdown alerts</h2>\n      <p>Two consecutive hourly samples with disk writes ≥30 ms and application p95 ≥300 ms.</p></div><span class=\"tag\">Last 48 hours</span>\n    </div>\n    @if (alerts.error()) {\n      <p role=\"alert\">Performance alerts are temporarily unavailable.</p>\n    } @else if (alerts.value(); as incidents) {\n      @for (incident of incidents; track incident.asset_id + incident.application) {\n        <div class=\"incident-row\">",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/performance.html#L1-L20"
+        },
+        {
+          "heading": "web/src/performance.ts",
+          "path": "web/src/performance.ts",
+          "kind": "source",
+          "text": "import { DatePipe, DecimalPipe } from '@angular/common';\nimport { HttpClient } from '@angular/common/http';\nimport { Component, computed, inject, input, signal } from '@angular/core';\nimport { rxResource } from '@angular/core/rxjs-interop';\nimport { RouterLink } from '@angular/router';\nimport { incidentGrafanaUrl } from './asset-links';\nimport { demoMode } from './demo-mode';\n\ninterface Sample {\n  sampled_at: string;\n  cpu_percent: number | null;\n  used_percent: number;\n  write_latency_ms: number;\n  iops: number;\n  throughput_mib_s: number;\n  application: string | null;\n  p95_latency_ms: number | null;\n  requests_per_second: number | null;\n  error_percent: number | null;\n  timeout_percent: number | null;\n  rx_mbps: number;\n  tx_mbps: number;\n  utilization_percent: number;\n  packets_dropped: number;\n  drop_percent: number;\n}\n\ninterface HostPerformance {\n  host: { asset_id: string; hostname: string; site: string };\n  samples: (Pick<Sample, 'sampled_at'> & Partial<Sample>)[];\n}\n\ninterface HostNetwork {\n  interfaces: string[];\n  samples: HostPerformance['samples'];\n  incident: {\n    incident_id: number;\n    application: string;",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/performance.ts#L1-L38"
+        },
+        {
+          "heading": "web/src/planning.html",
+          "path": "web/src/planning.html",
+          "kind": "source",
+          "text": "<main class=\"planning\">\n  <div class=\"page-heading planning-heading\">\n    <div><h1>Capacity &amp; lifecycle planning</h1><p>Prioritize assets by utilization, warranty, and lifecycle.</p></div>\n    <button type=\"button\" (click)=\"refresh()\" [disabled]=\"planning.isLoading() || saving()\">Refresh</button>\n  </div>\n\n  @if (asset(); as id) { <p>Asset: {{ id }} · <a routerLink=\"/planning\">Show all assets</a></p> }\n  <div class=\"planning-controls\">\n    <nav aria-label=\"Planning view\">\n      <button type=\"button\" [attr.aria-pressed]=\"view() === 'queue'\" (click)=\"view.set('queue')\">Priority queue</button>\n      <button type=\"button\" [attr.aria-pressed]=\"view() === 'capacity'\" (click)=\"view.set('capacity')\">Capacity ranking</button>\n      <button type=\"button\" [attr.aria-pressed]=\"view() === 'lifecycle'\" (click)=\"view.set('lifecycle')\">Warranty &amp; retirement</button>\n    </nav>\n    <div class=\"planning-filters\">\n      <label>Site <select #siteSelect [value]=\"site()\" (change)=\"site.set(siteSelect.value)\">\n        <option value=\"\">All sites</option>\n        @for (value of sites(); track value) { <option [value]=\"value\">{{ value }}</option> }\n      </select></label>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/planning.html#L1-L18"
+        },
+        {
+          "heading": "web/src/planning.ts",
+          "path": "web/src/planning.ts",
+          "kind": "source",
+          "text": "import { DatePipe } from '@angular/common';\nimport { HttpClient, HttpErrorResponse } from '@angular/common/http';\nimport { Component, computed, inject, input, signal } from '@angular/core';\nimport { rxResource } from '@angular/core/rxjs-interop';\nimport { RouterLink } from '@angular/router';\nimport { hostCapacityUrl } from './asset-links';\nimport { demoMode } from './demo-mode';\n\nconst actions = {\n  investigate: 'Investigate',\n  schedule_maintenance: 'Schedule maintenance',\n  accept_risk: 'Accept risk',\n};\ntype Action = keyof typeof actions;\ntype View = 'queue' | 'capacity' | 'lifecycle';\n\ninterface Decision {\n  action: Action;\n  note: string;\n  decided_by: string;\n  decided_at: string;\n}\n\ninterface PlanningAsset {\n  asset_id: string;\n  hostname: string;\n  site: string;\n  tenant: string;\n  lifecycle: string;\n  warranty_until: string;\n  warranty_days: number;\n  peak_cpu: number | null;\n  high_cpu_samples: number;\n  memory_headroom: number | null;\n  sample_count: number;\n  decision: Decision | null;\n}",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/planning.ts#L1-L38"
+        },
+        {
+          "heading": "Public portfolio demo",
+          "text": "[Open the read-only InfraPulse demo](https://vismayparekh.github.io/infra-pulse/). Explore the 75-asset fleet, field provenance, Planning, Data Quality, and the Payments and Checkout incidents from a generated fictional snapshot. The local stack below provides live Grafana and Prometheus, operator sign-in, and saved actions.\n\nGitHub Actions runs the full suite against a fresh database before publishing from `main`. After deployment, the workflow checks the public URL for the tested commit, all 75 assets, and both incident types.",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md#public-portfolio-demo",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "api/main.py",
+          "path": "api/main.py",
+          "kind": "source",
+          "text": "app.include_router(performance_router)\napp.include_router(incidents_router)\n\n\nclass Asset(BaseModel):\n    asset_id: str\n    hostname: str\n    site: str\n    tenant: str\n    lifecycle: Literal[\"active\", \"maintenance\", \"retiring\"]\n    warranty_until: date\n    health: Literal[\"healthy\", \"watch\", \"critical\", \"no_data\"]\n    last_seen: datetime | None\n\n\n@app.get(\"/health\")\ndef health() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\n@app.get(\"/api/v1/assets\", response_model=list[Asset])\ndef list_assets(\n    limit: Annotated[int, Query(ge=1, le=100)] = 50,\n    offset: Annotated[int, Query(ge=0)] = 0,\n) -> list[dict]:\n    try:\n        with psycopg.connect(\n            os.environ[\"DATABASE_URL\"], row_factory=dict_row, connect_timeout=3\n        ) as connection:\n            return connection.execute(\n                \"\"\"\n                SELECT asset_id, hostname, site, tenant, lifecycle, warranty_until, health, last_seen\n                FROM asset_operations\n                ORDER BY asset_id\n                LIMIT %s OFFSET %s\n                \"\"\",\n                (limit, offset),\n            ).fetchall()",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/main.py#L30-L67"
+        },
+        {
+          "heading": "web/src/main.ts",
+          "path": "web/src/main.ts",
+          "kind": "source",
+          "text": "<aside>\n        <nav aria-label=\"Main navigation\">\n          <a routerLink=\"/\" routerLinkActive=\"active\" [routerLinkActiveOptions]=\"{exact: true}\" ariaCurrentWhenActive=\"page\"><span aria-hidden=\"true\">◈</span>Overview</a>\n          <a routerLink=\"/inventory\" routerLinkActive=\"active\" ariaCurrentWhenActive=\"page\"><span aria-hidden=\"true\">▤</span>Inventory</a>\n          <a routerLink=\"/performance/IP-001\" routerLinkActive=\"active\" ariaCurrentWhenActive=\"page\"><span aria-hidden=\"true\">∿</span>Performance</a>\n          <a routerLink=\"/incidents\" routerLinkActive=\"active\" ariaCurrentWhenActive=\"page\"><span aria-hidden=\"true\">!</span>Incidents</a>\n          <a routerLink=\"/planning\" routerLinkActive=\"active\" ariaCurrentWhenActive=\"page\"><span aria-hidden=\"true\">◇</span>Planning</a>\n          @if (!demoMode) {\n          <a href=\"http://127.0.0.1:3000/d/infrapulse-live-api/infrapulse-live-api\"><span aria-hidden=\"true\">↗</span>Live API metrics</a>\n          <a [href]=\"capacityUrl\"><span aria-hidden=\"true\">▥</span>Capacity ↗</a>\n          }\n          <a routerLink=\"/data-quality\" routerLinkActive=\"active\" ariaCurrentWhenActive=\"page\"><span aria-hidden=\"true\">◆</span>Data Quality</a>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/main.ts#L26-L37"
+        },
+        {
+          "heading": "api/bootstrap_demo.py",
+          "path": "api/bootstrap_demo.py",
+          "kind": "source",
+          "text": "WHERE asset_id = 'IP-002' AND source_id = 'ASG-CONFLICT-102' AND outcome = 'conflict'\n            \"\"\"\n        ).fetchone():\n            result = reconcile(now, demo_conflict=True)\n            print(f\"Recorded source reconciliation demo in import run #{result['run_id']}.\")\n\n        _, capacity = seed_metrics(database_url, now)\n        disk, app, network = seed_performance(database_url, now)\n        print(f\"Inserted {capacity} capacity, {disk} disk, {app} application, and {network} interface samples.\")\n\n\nif __name__ == \"__main__\":\n    main()",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/bootstrap_demo.py#L34-L46"
+        },
+        {
+          "heading": "api/data_quality.py",
+          "path": "api/data_quality.py",
+          "kind": "source",
+          "text": "WHEN issue.value->>'reason' LIKE '%%multiple%%' OR issue.value->>'reason' LIKE '%%more than once%%' THEN 'ambiguous'\n                               WHEN issue.value->>'reason' LIKE '%%not found%%' OR issue.value->>'reason' LIKE '%%did not resolve%%' THEN 'unmatched'\n                               ELSE 'invalid'\n                           END AS category,\n                           CASE WHEN review.run_id IS NULL THEN 'open' ELSE 'reviewed' END AS state,\n                           issue.value AS detail\n                    FROM import_runs r\n                    CROSS JOIN LATERAL jsonb_array_elements(r.rejections) WITH ORDINALITY AS issue(value, ordinality)\n                    LEFT JOIN rejection_reviews review\n                      ON review.run_id = r.run_id AND review.rejection_index = issue.ordinality - 1\n                )\n                SELECT * FROM issues\n                WHERE (%(category)s::text IS NULL OR category = %(category)s)\n                  AND (%(state)s::text IS NULL OR state = %(state)s)\n                ORDER BY run_id DESC, rejection_index\n                LIMIT %(limit)s OFFSET %(offset)s\n                \"\"\",",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/data_quality.py#L31-L47"
+        },
+        {
+          "heading": "api/graphql_assets.py",
+          "path": "api/graphql_assets.py",
+          "kind": "source",
+          "text": "run_id: int\n    field: str\n    source: str\n    source_id: str\n    observed_value: str\n    canonical_value: str\n    outcome: str\n    imported_at: datetime\n\n\ndef load_evidence(asset_id: str) -> list[FieldEvidence]:\n    try:\n        with psycopg.connect(\n            os.environ[\"DATABASE_URL\"], row_factory=dict_row, connect_timeout=3\n        ) as connection:\n            rows = connection.execute(\n                \"\"\"\n                SELECT DISTINCT ON (e.field, e.source, e.source_id, e.outcome)\n                       e.run_id, e.field, e.source, e.source_id, e.observed_value,\n                       e.canonical_value, e.outcome, r.finished_at AS imported_at\n                FROM asset_field_evidence e JOIN import_runs r USING (run_id)\n                WHERE e.asset_id = %s\n                ORDER BY e.field, e.source, e.source_id, e.outcome, e.run_id DESC\n                \"\"\",\n                (asset_id,),\n            ).fetchall()\n            return [FieldEvidence(**row) for row in rows]\n    except psycopg.Error as exc:\n        logger.error(\"GraphQL field evidence query failed (%s)\", type(exc).__name__)\n        raise GraphQLError(\"Field evidence is temporarily unavailable\") from exc",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/graphql_assets.py#L39-L70"
+        },
+        {
+          "heading": "api/import_history.py",
+          "path": "api/import_history.py",
+          "kind": "source",
+          "text": "def save_evidence(connection: psycopg.Connection, run_id: int, evidence: list[tuple]) -> None:\n    with connection.cursor() as cursor:\n        cursor.executemany(\n            \"\"\"\n            INSERT INTO asset_field_evidence (\n                run_id, asset_id, field, source, source_id, observed_value, canonical_value, outcome\n            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)\n            \"\"\",\n            [(run_id, *record) for record in evidence],\n        )",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/import_history.py#L39-L49"
+        },
+        {
+          "heading": "api/import_warranties.py",
+          "path": "api/import_warranties.py",
+          "kind": "source",
+          "text": "reason = \"Expected a hostname and a warranty date\"\n            elif host_counts[hostname] > 1:\n                reason = \"Hostname occurs more than once in the CSV\"\n            else:\n                raw_date = row[\"warranty_until\"].strip()\n                try:\n                    warranty = date.fromisoformat(raw_date)\n                    if warranty.isoformat() != raw_date:\n                        raise ValueError\n                except ValueError:\n                    reason = \"Expected a valid date in YYYY-MM-DD format\"\n                else:\n                    asset = connection.execute(\n                        \"SELECT warranty_until, asset_id FROM assets WHERE hostname = %s FOR UPDATE\",\n                        (hostname,),\n                    ).fetchone()\n                    if asset is not None and not link_source(\n                        connection, \"warranty_csv\", hostname, asset[1]\n                    ):\n                        summary[\"rejected\"].append({\n                            \"line\": line,\n                            \"hostname\": hostname,\n                            \"reason\": \"Source ID already links to a different asset\",\n                        })",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/import_warranties.py#L32-L55"
+        },
+        {
+          "heading": "api/incident_detection.py",
+          "path": "api/incident_detection.py",
+          "kind": "source",
+          "text": "'network', interface_name, drop_percent, timeout_percent\n            FROM network_breaches\n        ), grouped AS (\n            SELECT *, sampled_at - row_number() OVER (\n                PARTITION BY asset_id, application, kind ORDER BY sampled_at\n            ) * interval '1 hour' AS episode\n            FROM breaches\n        ), upserted AS (\n            INSERT INTO performance_incidents (\n                asset_id, application, kind, first_breach_at, latest_breach_at,\n                breach_samples, peak_write_ms, peak_p95_ms, interface_name,\n                peak_drop_percent, peak_timeout_percent\n            )\n            SELECT asset_id, application, kind, min(sampled_at), max(sampled_at),\n                   count(*), coalesce(max(write_latency_ms), 0), max(p95_latency_ms),\n                   (array_agg(interface_name ORDER BY drop_percent DESC NULLS LAST, sampled_at))[1],\n                   max(drop_percent), max(timeout_percent)\n            FROM grouped\n            GROUP BY asset_id, application, kind, episode HAVING count(*) >= 2\n            ORDER BY asset_id, application, kind, min(sampled_at)",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/incident_detection.py#L24-L43"
+        },
+        {
+          "heading": "api/incidents.py",
+          "path": "api/incidents.py",
+          "kind": "source",
+          "text": "actor: str\n    note: str\n    recorded_at: datetime\n\n\nclass IncidentDetail(Incident):\n    timeline: list[Event]\n\n\nclass ActionInput(BaseModel):\n    action: Literal[\"acknowledge\", \"note\", \"resolve\"]\n    note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]\n\n\n@router.get(\"\", response_model=list[Incident])\ndef list_incidents(\n    status: Status | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 50,\n) -> list[dict]:\n    try:\n        with connection() as db:\n            return db.execute(\n                \"\"\"\n                SELECT i.*, a.hostname FROM performance_incidents i JOIN assets a USING (asset_id)\n                WHERE (%(status)s::text IS NULL OR i.status = %(status)s)\n                ORDER BY latest_breach_at DESC, incident_id DESC LIMIT %(limit)s\n                \"\"\",\n                {\"status\": status, \"limit\": limit},\n            ).fetchall()\n    except psycopg.Error as exc:\n        logger.error(\"Incident list failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Incident history is temporarily unavailable\") from exc\n\n\n@router.get(\"/{incident_id}\", response_model=IncidentDetail)",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/incidents.py#L39-L72"
+        },
+        {
+          "heading": "api/operations.py",
+          "path": "api/operations.py",
+          "kind": "source",
+          "text": ").fetchall()\n            signals = connection.execute(\n                \"\"\"\n                SELECT a.asset_id, a.hostname, a.site, max(m.cpu_percent) AS peak_cpu,\n                       max(m.sampled_at) FILTER (WHERE m.cpu_percent >= 75) AS observed_at\n                FROM assets a JOIN asset_metrics m USING (asset_id)\n                WHERE m.sampled_at >= now() - %s * interval '1 hour'\n                GROUP BY a.asset_id HAVING max(m.cpu_percent) >= 75\n                ORDER BY peak_cpu DESC, observed_at DESC, a.asset_id LIMIT 6\n                \"\"\",\n                (int(hours),),\n            ).fetchall()\n            runs = connection.execute(\n                \"\"\"\n                SELECT run_id, job, status, rejected_count, finished_at\n                FROM import_runs ORDER BY run_id DESC LIMIT 4\n                \"\"\"\n            ).fetchall()\n            return {\"fleet\": fleet, \"trend\": trend, \"signals\": signals, \"runs\": runs}\n    except psycopg.Error as exc:\n        logger.error(\"Operations overview failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Operations overview is temporarily unavailable\") from exc",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/operations.py#L36-L57"
+        },
+        {
+          "heading": "api/performance.py",
+          "path": "api/performance.py",
+          "kind": "source",
+          "text": "LEFT JOIN performance_incidents i\n                  ON i.asset_id = b.asset_id AND i.application = b.application AND i.kind = 'storage'\n                  AND b.sampled_at BETWEEN i.first_breach_at AND i.latest_breach_at\n                WHERE b.sampled_at - b.previous_sample = interval '1 hour'\n                ORDER BY b.asset_id, b.application, b.sampled_at DESC\n                \"\"\"\n            ).fetchall()\n    except psycopg.Error as exc:\n        logger.error(\"Performance alert query failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Performance alerts are temporarily unavailable\") from exc\n\n\n@router.get(\"/{asset_id}\")\ndef get_host_performance(asset_id: str, hours: Literal[\"24\", \"48\"] = \"48\") -> dict:\n    try:\n        with connection() as db:\n            host = db.execute(\n                \"SELECT asset_id, hostname, site FROM assets WHERE asset_id = %s\", (asset_id,)\n            ).fetchone()\n            if host is None:\n                raise HTTPException(404, \"Asset not found\")\n            samples = db.execute(\n                \"\"\"\n                SELECT m.sampled_at, cpu_percent, used_percent, write_latency_ms, iops, throughput_mib_s,",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/performance.py#L33-L56"
+        },
+        {
+          "heading": "api/planning.py",
+          "path": "api/planning.py",
+          "kind": "source",
+          "text": "memory_headroom: int | None\n    sample_count: int\n    decision: Decision | None\n\n\n@router.get(\"\", response_model=list[PlanningAsset])\ndef list_planning_assets(hours: Literal[\"24\", \"48\"] = \"48\") -> list[dict]:\n    try:\n        with connection() as db:\n            return db.execute(\n                \"\"\"\n                WITH capacity AS (\n                    SELECT asset_id, max(cpu_percent) AS peak_cpu,\n                           count(*) FILTER (WHERE cpu_percent >= 85) AS high_cpu_samples,\n                           100 - max(memory_percent) AS memory_headroom,\n                           count(*) AS sample_count\n                    FROM asset_metrics\n                    WHERE sampled_at >= now() - %s * interval '1 hour'\n                    GROUP BY asset_id\n                )\n                SELECT a.asset_id, a.hostname, a.site, a.tenant, a.lifecycle, a.warranty_until,\n                       a.warranty_until - CURRENT_DATE AS warranty_days,\n                       c.peak_cpu, coalesce(c.high_cpu_samples, 0) AS high_cpu_samples,\n                       c.memory_headroom, coalesce(c.sample_count, 0) AS sample_count,\n                       to_jsonb(d) AS decision",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/planning.py#L39-L63"
+        },
+        {
+          "heading": "api/reconcile_sources.py",
+          "path": "api/reconcile_sources.py",
+          "kind": "source",
+          "text": "current_serials = {}\n    evidence = []\n    report = {\"matched\": [], \"rejected\": []}\n\n    def record(connection, source, source_id, asset_id, reason, hostname=None):\n        entry = {\"source\": source, \"source_id\": source_id}\n        if asset_id and link_source(connection, source, source_id, asset_id):\n            report[\"matched\"].append({**entry, \"asset_id\": asset_id})\n            return True\n        report[\"rejected\"].append({\n            **entry, \"hostname\": hostname, \"reason\": \"Source ID already links to a different asset\" if asset_id else reason\n        })\n        return False\n\n    with psycopg.connect(os.environ[\"DATABASE_URL\"], connect_timeout=3) as connection:\n        for row in sorted(inventory, key=lambda item: item[\"serial_number\"]):\n            serial = row[\"serial_number\"]\n            asset = None\n            reason = \"Serial number matches multiple feed records\"\n            if counts[serial] == 1:\n                asset = connection.execute(\n                    \"SELECT asset_id, hostname FROM assets WHERE hostname = %s\",\n                    (row[\"hostname\"].strip().lower(),),\n                ).fetchone()",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/reconcile_sources.py#L36-L59"
+        },
+        {
+          "heading": "api/reviews.py",
+          "path": "api/reviews.py",
+          "kind": "source",
+          "text": "class AccountInfo(BaseModel):\n    username: Account\n    role: Account\n\n\nclass ReviewInput(BaseModel):\n    note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]\n\n\nclass Review(BaseModel):\n    note: str\n    reviewed_by: str\n    reviewed_at: datetime\n\n\ndef resolve_account(session: Session = None) -> AccountInfo:\n    if session:\n        with connection() as db:\n            row = db.execute(\n                \"SELECT username FROM demo_sessions WHERE token_hash = %s AND expires_at > now()\",\n                (token_hash(session),),\n            ).fetchone()\n            if row:\n                return AccountInfo(username=row[\"username\"], role=row[\"username\"])\n    raise HTTPException(401, \"Sign in first\")\n\n\ndef require_operator(account: Annotated[AccountInfo, Depends(resolve_account)]) -> AccountInfo:\n    if account.role != \"operator\":\n        raise HTTPException(403, \"Operator access required\")\n    return account\n\n\n@router.post(\"/session\", dependencies=[Depends(require_action)])\ndef sign_in(payload: SignIn, response: Response, session: Session = None) -> AccountInfo:\n    configured = os.getenv(f\"INFRAPULSE_{payload.username.upper()}_PASSWORD\")",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/reviews.py#L39-L74"
+        },
+        {
+          "heading": "api/seed_metrics.py",
+          "path": "api/seed_metrics.py",
+          "kind": "source",
+          "text": "if ordinal % 13 == 0 and (hour + ordinal) % 24 < 6:\n                        cpu = 91 + hour % 8\n                    elif ordinal % 9 == 0 and (hour + ordinal) % 24 < 8:\n                        cpu = 77 + hour % 9\n                if asset_id == \"IP-002\" and 16 <= hour % 48 < 24:\n                    cpu = 88 + hour % 8\n                    memory = 70 + hour % 7\n                samples.append((asset_id, sampled_at, cpu, memory))\n\n        with connection.cursor() as cursor:\n            cursor.executemany(\n                \"\"\"\n                INSERT INTO asset_metrics (asset_id, sampled_at, cpu_percent, memory_percent)\n                VALUES (%s, %s, %s, %s)\n                ON CONFLICT (asset_id, sampled_at) DO NOTHING\n                \"\"\",\n                samples,\n            )\n            return len(samples), max(cursor.rowcount, 0)\n\n\nif __name__ == \"__main__\":\n    total, inserted = seed_metrics(os.environ[\"DATABASE_URL\"], datetime.now(timezone.utc))\n    print(f\"Prepared {total} samples. Inserted {inserted}; already present {total - inserted}.\")",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/seed_metrics.py#L25-L48"
+        },
+        {
+          "heading": "api/seed_performance.py",
+          "path": "api/seed_performance.py",
+          "kind": "source",
+          "text": "write_ms = 43 + hour % 7 if storage_pressure else 3 + (hour + variation) % 6\n                iops = 3100 + 120 * (hour % 6) if storage_pressure else 430 + 45 * ((hour + variation) % 15)\n                disk_samples.append((\n                    asset_id, sampled_at, 48 + variation % 35, write_ms, iops, round(iops / 32, 2)\n                ))\n                checkout_host = asset_id == CHECKOUT_ASSET\n                network_pressure = checkout_host and 17 <= hour % 24 < 22\n                checkout_impact = checkout_host and 18 <= hour % 24 < 22\n                for interface, link in ((\"eth0\", 1000), (\"eth1\", 1000)):\n                    affected = network_pressure and interface == \"eth0\"\n                    packets = 400_000 + (hour % 12) * 20_000\n                    network_samples.append((\n                        asset_id, interface, sampled_at,\n                        850 + hour % 10 if affected else 70 + (hour + variation) % 130,\n                        410 + hour % 30 if affected else 25 + (hour + variation) % 80,\n                        link, packets, packets * 6 // 100 if affected else packets // 1000,\n                    ))\n                if checkout_host:",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/seed_performance.py#L31-L48"
+        },
+        {
+          "heading": "api/telemetry.py",
+          "path": "api/telemetry.py",
+          "kind": "source",
+          "text": "nonlocal status\n            if message[\"type\"] == \"http.response.start\":\n                status = message[\"status\"]\n            await send(message)\n\n        try:\n            await self.app(scope, receive, track_response)\n        except Exception:\n            if status is None:\n                status = 500\n            raise\n        finally:\n            if status is not None:\n                template = getattr(scope.get(\"route\"), \"path\", None)\n                path = scope.get(\"path\")\n                route = path if path in self.fixed_routes else template or \"unmatched\"\n                method = scope[\"method\"] if scope[\"method\"] in HTTP_METHODS else \"OTHER\"\n                REQUESTS.labels(method=method, route=route, status=str(status)).inc()\n                DURATION.labels(method=method, route=route).observe(perf_counter() - started)\n\n\ndef metrics_response() -> Response:\n    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/telemetry.py#L38-L60"
+        },
+        {
+          "heading": "scripts/demo.sh",
+          "path": "scripts/demo.sh",
+          "kind": "source",
+          "text": "\"API docs:    http://127.0.0.1:${INFRAPULSE_API_PORT:-8000}/docs\" \\\n    \"Grafana:     http://127.0.0.1:${INFRAPULSE_GRAFANA_PORT:-3000}/\" \\\n    \"Prometheus:  http://127.0.0.1:${INFRAPULSE_PROMETHEUS_PORT:-9090}/targets\"",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/demo.sh#L31-L33"
+        },
+        {
+          "heading": "scripts/demo_api_traffic.py",
+          "path": "scripts/demo_api_traffic.py",
+          "kind": "source",
+          "text": "if response.status != expected:\n                raise SystemExit(f\"{path} returned HTTP {response.status}; expected {expected}.\")\n            if payload is not None and not json.load(response).get(\"data\", {}).get(\"asset\"):\n                raise SystemExit(\"The demo GraphQL asset query failed.\")\n        count += 1\n        sleep(0.25)\n    print(f\"Sent {count} local requests across inventory, GraphQL, incidents, and validation.\")\n\n\nif __name__ == \"__main__\":\n    main()",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/demo_api_traffic.py#L33-L43"
+        },
+        {
+          "heading": "scripts/export_pages_demo.py",
+          "path": "scripts/export_pages_demo.py",
+          "kind": "source",
+          "text": "if len(assets) != 75 or sorted(row[\"job\"] for row in runs) != [\"reconciliation\", \"warranty_csv\"]:\n        raise SystemExit(\"Export requires a fresh database seeded only by make demo.\")\n    details = {str(row[\"run_id\"]): api(f'v1/import-runs/{row[\"run_id\"]}') for row in runs}\n    incidents = api(\"v1/incidents\")\n    incident_details = {\n        str(row[\"incident_id\"]): api(f'v1/incidents/{row[\"incident_id\"]}') for row in incidents\n    }\n    planning = {hours: api(\"v1/planning\", hours=hours) for hours in (\"24\", \"48\")}\n    if (\n        any(row[\"review\"] for run in details.values() for row in run[\"rejections\"])\n        or any(event[\"actor\"] != \"system\" for row in incident_details.values() for event in row[\"timeline\"])\n        or any(row[\"decision\"] for row in planning[\"48\"])\n    ):\n        raise SystemExit(\"Export refused because the database contains operator activity.\")\n\n    asset_details = {}\n    performance = {}\n    network = {}\n    for asset in assets:\n        asset_id = asset[\"asset_id\"]\n        response = api(\"graphql\", {\"query\": ASSET_QUERY, \"variables\": {\"id\": asset_id}})\n        if response.get(\"errors\") or not response.get(\"data\", {}).get(\"asset\"):",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/export_pages_demo.py#L35-L56"
+        },
+        {
+          "heading": "web/src/asset-detail.html",
+          "path": "web/src/asset-detail.html",
+          "kind": "source",
+          "text": "<div><dt>Warranty expiration</dt><dd><time [attr.datetime]=\"asset.warrantyUntil\">{{ asset.warrantyUntil }}</time></dd></div>\n      </dl>\n      <section id=\"asset-sources\">\n        <h2>Data sources</h2>\n        @if (asset.sources.length) {\n          <dl>\n            @for (record of asset.sources; track record.source + ':' + record.sourceId) {\n              <div><dt>{{ sourceLabels[record.source] }}</dt><dd>{{ record.sourceId }}</dd></div>\n            }\n          </dl>\n        } @else {\n          <p>No source records have been linked to this asset yet.</p>\n        }\n      </section>\n      <section aria-labelledby=\"field-evidence\">\n        <h2 id=\"field-evidence\">Field provenance</h2>\n        @if (asset.fieldEvidence.length) {\n          <div class=\"table-frame\" role=\"region\" aria-label=\"Field evidence\" tabindex=\"0\">\n            <table aria-label=\"Field provenance\">\n              <thead><tr><th scope=\"col\">Field</th><th scope=\"col\">Source record</th><th scope=\"col\">Reported</th><th scope=\"col\">Canonical at import</th><th scope=\"col\">Outcome</th><th scope=\"col\">Import run</th></tr></thead>\n              <tbody>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-detail.html#L23-L43"
+        },
+        {
+          "heading": "web/src/asset-detail.ts",
+          "path": "web/src/asset-detail.ts",
+          "kind": "source",
+          "text": "site\n      tenant\n      lifecycle\n      warrantyUntil\n      sources { source sourceId }\n      fieldEvidence { runId field source sourceId observedValue canonicalValue outcome importedAt }\n    }\n  }\n`;\n\n@Component({\n  selector: 'app-asset-detail',\n  imports: [AsyncPipe, DatePipe, RouterLink],\n  templateUrl: './asset-detail.html',\n  styleUrl: './inventory.css',\n})\nexport class AssetDetail {\n  readonly demoMode = demoMode;\n  private readonly http = inject(HttpClient);\n  private readonly route = inject(ActivatedRoute);\n  readonly hostCapacityUrl = hostCapacityUrl;\n  readonly sourceLabels = sourceLabels;\n  readonly fieldLabels = { hostname: 'Hostname', tenant: 'Tenant', warranty_until: 'Warranty expiration' };\n  readonly outcomeLabels = { updated: 'Updated', confirmed: 'Confirmed', conflict: 'Conflict' };\n  readonly asset$ = this.route.paramMap.pipe(\n    switchMap((params) => this.http.post<AssetQueryResult>('/api/graphql', {\n      query, variables: { id: params.get('id') },\n    }).pipe(\n      map((result) => result.errors?.length || !result.data ? 'error' as const : result.data.asset ?? 'missing' as const),\n      catchError(() => of('error' as const)),",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-detail.ts#L39-L68"
+        },
+        {
+          "heading": "web/src/data-quality.html",
+          "path": "web/src/data-quality.html",
+          "kind": "source",
+          "text": "<table aria-label=\"Data quality issues\">\n          <thead><tr><th scope=\"col\">Issue</th><th scope=\"col\">Source record</th><th scope=\"col\">Evidence</th><th scope=\"col\">Status</th><th scope=\"col\">Import run</th></tr></thead>\n          <tbody>\n            @for (issue of result.issues; track issue.run_id + ':' + issue.rejection_index) {\n              <tr>\n                <th scope=\"row\">{{ categoryLabels[issue.category] }}</th>\n                <td>{{ sourceLabels[issue.source] }}<small>{{ issue.detail.source_id ?? issue.detail.hostname ?? 'CSV line ' + issue.detail.line }}</small></td>\n                <td class=\"wrap-cell\">{{ issue.detail.reason }}\n                  @if (issue.detail.observed_value; as observed) {\n                    <small>Reported: {{ observed }} · Current: {{ issue.detail.canonical_value }}</small>\n                  }\n                  @if (issue.detail.asset_id; as assetId) {\n                    <a [routerLink]=\"['/assets', assetId]\">{{ assetId }}</a>\n                  }\n                </td>\n                <td>{{ issue.state === 'open' ? 'Open' : 'Reviewed' }}</td>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/data-quality.html#L25-L40"
+        },
+        {
+          "heading": "web/src/data-quality.ts",
+          "path": "web/src/data-quality.ts",
+          "kind": "source",
+          "text": "export class DataQuality {\n  private readonly http = inject(HttpClient);\n  readonly sourceLabels = sourceLabels;\n  readonly categoryLabels = categoryLabels;\n  readonly category = signal('');\n  readonly state = signal('');\n  readonly page = signal(0);\n  readonly limit = 25;\n  readonly queue = rxResource({\n    params: () => ({ offset: this.page() * this.limit, category: this.category(), state: this.state() }),\n    stream: ({ params: { offset, category, state } }) => this.http.get<{ issues: Issue[]; has_more: boolean }>(\n      '/api/v1/data-quality',\n      { params: { offset, limit: this.limit, ...(category ? { category } : {}), ...(state ? { state } : {}) } },\n    ),\n  });\n\n  changePage(delta: number) {\n    this.page.update((page) => page + delta);\n  }\n}",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/data-quality.ts#L39-L58"
+        },
+        {
+          "heading": "web/src/demo-api.ts",
+          "path": "web/src/demo-api.ts",
+          "kind": "source",
+          "text": "export const demoApi: HttpInterceptorFn = (request, next) => {\n  if (!request.url.startsWith('/api/')) return next(request);\n  const { method, url, params } = request;\n  const graphql = method === 'POST' && url === '/api/graphql';\n  if (method !== 'GET' && !graphql) {\n    return throwError(() => new HttpErrorResponse({ status: 403, url }));\n  }\n\n  return from(snapshotPromise ??= loadSnapshot()).pipe(map((demo) => {\n    const [, , , endpoint, key, subpath] = url.split('/');\n    const id = decodeURIComponent(key ?? '');\n    const hours = params.get('hours') ?? (endpoint === 'overview' ? '24' : '48');\n    const limit = Number(params.get('limit') ?? (endpoint === 'assets' ? 50 : 25));\n    const offset = Number(params.get('offset') ?? 0);\n    const cutoff = Date.parse(demo.generatedAt) - Number(hours) * 3600000;\n    const windowed = (data: Samples) => ({\n      ...data,\n      samples: data.samples.filter((row) => Date.parse(row.sampled_at) >= cutoff),\n      ...('incident' in data && data.incident && Date.parse(String(data.incident['latest_breach_at'])) < cutoff\n        ? { incident: null } : {}),\n    });\n    let body: unknown;\n    if (graphql) {",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/demo-api.ts#L31-L53"
+        },
+        {
+          "heading": "web/src/import-runs.html",
+          "path": "web/src/import-runs.html",
+          "kind": "source",
+          "text": "<p role=\"alert\">Import history is temporarily unavailable.</p>\n    } @else if (runs.length) {\n      <div class=\"table-frame\" role=\"region\" aria-label=\"Recent imports\" tabindex=\"0\">\n        <table aria-label=\"Recent import runs\">\n          <thead>\n            <tr>\n              <th scope=\"col\">Run</th>\n              <th scope=\"col\">Job</th>\n              <th scope=\"col\">Started</th>\n              <th scope=\"col\">Outcome</th>\n              <th scope=\"col\">Accepted</th>\n              <th scope=\"col\">Rejected</th>\n            </tr>\n          </thead>\n          <tbody>\n            @for (run of runs; track run.run_id) {\n              <tr>\n                <th scope=\"row\"><button class=\"host-link\" type=\"button\" aria-controls=\"run-detail\"\n                  [attr.aria-label]=\"'View import run ' + run.run_id\" (click)=\"showRun(run.run_id)\">#{{ run.run_id }}</button></th>\n                <td>{{ jobLabels[run.job] }}</td>\n                <td>{{ run.started_at | date:'medium' }}</td>\n                <td>{{ statusLabels[run.status] }}</td>\n                <td>{{ run.accepted_count }}</td>\n                <td>{{ run.rejected_count }}</td>\n              </tr>\n            }\n          </tbody>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/import-runs.html#L28-L54"
+        },
+        {
+          "heading": "web/src/import-runs.ts",
+          "path": "web/src/import-runs.ts",
+          "kind": "source",
+          "text": "@Component({\n  selector: 'app-import-runs',\n  imports: [AsyncPipe, DatePipe, RouterLink],\n  templateUrl: './import-runs.html',\n  styleUrls: ['./inventory.css', './import-runs.css'],\n})\nexport class ImportRuns {\n  readonly demoMode = demoMode;\n  private readonly http = inject(HttpClient);\n  private readonly route = inject(ActivatedRoute);\n  readonly linkedRun = signal(false);\n  readonly jobLabels = { reconciliation: 'Source reconciliation', warranty_csv: 'Warranty CSV' };\n  readonly statusLabels = {\n    completed: 'Completed',\n    completed_with_rejections: 'Completed with rejections',\n    failed: 'Failed',\n  };\n  runs$ = this.loadRuns();\n  detail$: Observable<RunDetail | 'error'> | null = null;\n  selectedId: number | null = null;\n\n  readonly account = signal<Account | null>(null);\n  readonly sessionMessage = signal('');\n  readonly sessionBusy = signal(true);\n  readonly reviewMessage = signal('');\n  readonly reviewBusy = signal(false);\n\n  constructor() {\n    this.route.queryParamMap.subscribe((params) => {\n      const raw = params.get('run');\n      const runId = Number(raw);\n      if (raw && Number.isSafeInteger(runId) && runId > 0) {\n        this.linkedRun.set(true);",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/import-runs.ts#L39-L71"
+        },
+        {
+          "heading": "web/src/incidents.html",
+          "path": "web/src/incidents.html",
+          "kind": "source",
+          "text": "<div><dt>Peak timeout rate</dt><dd>{{ incident.peak_timeout_percent | number:'1.0-2' }}%</dd></div>\n        }\n        <div><dt>Peak application p95</dt><dd>{{ incident.peak_p95_ms | number:'1.0-2' }} ms</dd></div>\n      </dl>\n      <nav class=\"incident-evidence\" aria-label=\"Incident evidence\">\n        @if (!demoMode) { <a [href]=\"grafanaUrl(incident.hostname, incident.first_breach_at, incident.latest_breach_at, incident.interface_name ?? undefined)\">Incident window in Grafana ↗</a> }\n        <a [routerLink]=\"['/assets', incident.asset_id]\">Asset provenance</a>\n        <a routerLink=\"/planning\" [queryParams]=\"{ asset: incident.asset_id }\">Planning decisions</a>\n      </nav>\n      <section class=\"timeline-panel\" aria-labelledby=\"timeline-title\">\n        <h2 id=\"timeline-title\">Incident timeline</h2>\n        <ol>\n          @for (event of incident.timeline; track event.event_id) {\n            <li><strong>{{ eventLabels[event.action] }}</strong>\n              <small>{{ event.actor }} · {{ event.recorded_at | date:'medium' }}</small>\n              <p>{{ event.note }}</p></li>\n          }\n        </ol>\n        @if (message()) { <p role=\"status\">{{ message() }}</p> }",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/incidents.html#L19-L37"
+        },
+        {
+          "heading": "web/src/incidents.ts",
+          "path": "web/src/incidents.ts",
+          "kind": "source",
+          "text": "templateUrl: './incidents.html',\n  styleUrls: ['./inventory.css', './incidents.css'],\n})\nexport class Incidents {\n  readonly demoMode = demoMode;\n  private readonly http = inject(HttpClient);\n  readonly id = input<string>();\n  readonly filter = signal('');\n  readonly role = signal<'viewer' | 'operator' | null>(null);\n  readonly saving = signal(false);\n  readonly message = signal('');\n  readonly grafanaUrl = incidentGrafanaUrl;\n  readonly statusLabels = { open: 'Open', acknowledged: 'Acknowledged', resolved: 'Resolved' };\n  readonly eventLabels = { opened: 'Opened', acknowledged: 'Acknowledged', note: 'Investigation note', resolved: 'Resolved' };\n\n  readonly incidents = rxResource({\n    params: () => this.id() ? undefined : this.filter(),\n    stream: ({ params }) => this.http.get<Incident[]>('/api/v1/incidents', {\n      params: params ? { status: params } : {},\n    }),\n  });\n  readonly detail = rxResource({\n    params: () => this.id(),\n    stream: ({ params }) => this.http.get<IncidentDetail>(`/api/v1/incidents/${encodeURIComponent(params)}`),\n  });\n\n  constructor() {\n    this.http.get<{ role: 'viewer' | 'operator' }>('/api/v1/session').subscribe({",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/incidents.ts#L39-L66"
+        },
+        {
+          "heading": "web/src/inventory.html",
+          "path": "web/src/inventory.html",
+          "kind": "source",
+          "text": "<label>Lifecycle <select #lifeFilter [value]=\"lifecycle()\" (change)=\"lifecycle.set(lifeFilter.value); page.set(1)\">\n              <option value=\"\">All stages</option><option value=\"active\">Active</option><option value=\"maintenance\">Maintenance</option><option value=\"retiring\">Retiring</option>\n            </select></label>\n            <label>Health <select #healthFilter [value]=\"health()\" (change)=\"health.set(healthFilter.value); page.set(1)\">\n              <option value=\"\">All states</option><option value=\"healthy\">Healthy</option><option value=\"watch\">At risk</option><option value=\"critical\">Critical</option><option value=\"no_data\">No data</option>\n            </select></label>\n            <button type=\"button\" (click)=\"resetFilters()\">Clear</button>\n          </div>\n          @if (visibleAssets().length) {\n            <div class=\"inventory-table\" role=\"region\" aria-label=\"Infrastructure assets\" tabindex=\"0\">\n              <table aria-label=\"Asset inventory\">",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/inventory.html#L21-L31"
+        },
+        {
+          "heading": "web/src/inventory.ts",
+          "path": "web/src/inventory.ts",
+          "kind": "source",
+          "text": "readonly healthLabels = { healthy: 'Healthy', watch: 'At risk', critical: 'Critical', no_data: 'No data' };\n  readonly search = signal('');\n  readonly site = signal('');\n  readonly lifecycle = signal('');\n  readonly health = signal('');\n  readonly page = signal(1);\n  readonly pageSize = signal(10);\n  readonly previous = (page: number) => page - 1;\n  readonly next = (page: number) => page + 1;\n  readonly sites = computed(() => [...new Set(this.assets().map((asset) => asset.site))].sort());\n  readonly filtered = computed(() => {\n    const query = this.search().trim().toLowerCase();\n    return this.assets().filter((asset) =>\n      (!query || [asset.hostname, asset.asset_id, asset.tenant].some((value) => value.toLowerCase().includes(query))) &&\n      (!this.site() || asset.site === this.site()) &&\n      (!this.lifecycle() || asset.lifecycle === this.lifecycle()) &&\n      (!this.health() || asset.health === this.health()),\n    );\n  });\n  readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));\n  readonly visibleAssets = computed(() =>\n    this.filtered().slice((this.page() - 1) * this.pageSize(), this.page() * this.pageSize()),\n  );",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/inventory.ts#L38-L61"
+        },
+        {
+          "heading": "web/src/overview.html",
+          "path": "web/src/overview.html",
+          "kind": "source",
+          "text": "<div class=\"panel kpi amber\"><span>CPU exceptions</span><strong>{{ totals.watch + totals.critical | number }}</strong><small>{{ totals.critical }} critical · last 24h</small></div>\n      <div class=\"panel kpi violet\"><span>Average CPU</span><strong>{{ totals.cpuAverage === null ? '—' : (totals.cpuAverage | number:'1.0-1') + '%' }}</strong><small>Last {{ hours() }} hours</small></div>\n    </div>\n\n    <div class=\"overview-grid\">\n      <section class=\"panel performance\">\n        <div class=\"panel-heading\"><div><h2>Infrastructure performance</h2><p>Fleet average · hourly samples</p></div>\n          <div class=\"toggle\" aria-label=\"Chart metric\">\n            <button (click)=\"metric.set('cpu')\" [attr.aria-pressed]=\"metric() === 'cpu'\">CPU</button>\n            <button (click)=\"metric.set('memory')\" [attr.aria-pressed]=\"metric() === 'memory'\">Memory</button>\n            <a routerLink=\"/performance/IP-001\" [queryParams]=\"{view: 'disk'}\">Disk</a>\n            <a routerLink=\"/performance/IP-001\" [queryParams]=\"{view: 'application'}\">Application</a>\n            <a routerLink=\"/performance/IP-003\" [queryParams]=\"{view: 'network'}\">Network</a>\n          </div>\n        </div>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/overview.html#L20-L34"
+        },
+        {
+          "heading": "web/src/overview.ts",
+          "path": "web/src/overview.ts",
+          "kind": "source",
+          "text": "params: () => this.hours(),\n    stream: ({ params }) => this.http.get<OverviewData>('/api/v1/overview', { params: { hours: params } }),\n  });\n\n  readonly summary = computed(() => {\n    const data = this.overview.value();\n    const lifecycle: Record<string, number> = { active: 0, maintenance: 0, retiring: 0 };\n    const sites = new Map<string, { site: string; count: number; healthy: number; watch: number; critical: number; no_data: number }>();\n    let total = 0, healthy = 0, critical = 0, watch = 0;\n    for (const row of data?.fleet ?? []) {\n      total += row.assets;\n      lifecycle[row.lifecycle] += row.assets;\n      const site = sites.get(row.site) ?? { site: row.site, count: 0, healthy: 0, watch: 0, critical: 0, no_data: 0 };\n      site.count += row.assets;\n      site[row.health] += row.assets;\n      sites.set(row.site, site);\n      if (row.health === 'healthy') healthy += row.assets;\n      if (row.health === 'critical') critical += row.assets;\n      if (row.health === 'watch') watch += row.assets;\n    }\n    const cpuAverage = data?.trend.length\n      ? data.trend.reduce((sum, point) => sum + point.cpu, 0) / data.trend.length : null;",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/overview.ts#L29-L50"
+        },
+        {
+          "heading": "web/src/performance.html",
+          "path": "web/src/performance.html",
+          "kind": "source",
+          "text": "<div><strong>{{ incident.application }} slowdown</strong><small>{{ incident.hostname }} · {{ incident.sampled_at | date:'medium' }}</small></div>\n          <div><strong>{{ incident.write_latency_ms | number:'1.0-1' }} ms</strong><small>Disk write latency</small></div>\n          <div><strong>{{ incident.p95_latency_ms | number:'1.0-1' }} ms</strong><small>Application p95</small></div>\n          <div><strong>{{ incident.cpu_percent === null ? '—' : incident.cpu_percent + '%' }}</strong><small>Host CPU</small></div>\n          <div class=\"incident-links\">\n            <a [routerLink]=\"['/performance', incident.asset_id]\" [queryParams]=\"{ view: 'application' }\">Inspect host</a>\n            @if (incident.incident_id; as id) {\n              <a [routerLink]=\"['/incidents', id]\">Open incident</a>\n            }\n            @if (!demoMode) { <a [href]=\"grafanaUrl(incident.hostname, incident.sampled_at)\">Incident in Grafana ↗</a> }\n          </div>\n        </div>\n      } @empty { <p class=\"empty\">No correlated slowdowns in the last 48 hours.</p> }\n    }\n  </section>\n\n  @if (performance.error()) {\n    <p role=\"alert\">Host performance could not be loaded.</p>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/performance.html#L21-L38"
+        },
+        {
+          "heading": "web/src/performance.ts",
+          "path": "web/src/performance.ts",
+          "kind": "source",
+          "text": "first_breach_at: string;\n    latest_breach_at: string;\n    interface_name: string;\n    peak_drop_percent: number;\n    peak_timeout_percent: number;\n    peak_write_ms: number;\n  } | null;\n}\n\ninterface PerformanceAlert {\n  incident_id: number | null;\n  asset_id: string;\n  hostname: string;\n  application: string;\n  sampled_at: string;\n  write_latency_ms: number;\n  p95_latency_ms: number;\n  cpu_percent: number | null;\n  error_percent: number;\n}\n\nconst metrics = {\n  disk: [\n    { name: 'Write latency', field: 'write_latency_ms', unit: 'ms' },\n    { name: 'Storage used', field: 'used_percent', unit: '%' },\n    { name: 'Disk IOPS', field: 'iops', unit: 'IOPS' },\n    { name: 'Throughput', field: 'throughput_mib_s', unit: 'MiB/s' },\n  ],\n  application: [\n    { name: 'Request latency p95', field: 'p95_latency_ms', unit: 'ms' },\n    { name: 'Request rate', field: 'requests_per_second', unit: 'req/s' },\n    { name: 'Error rate', field: 'error_percent', unit: '%' },\n    { name: 'Host CPU', field: 'cpu_percent', unit: '%' },\n    { name: 'Timeout rate', field: 'timeout_percent', unit: '%' },\n  ],\n  network: [\n    { name: 'Receive throughput', field: 'rx_mbps', unit: 'Mbit/s' },",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/performance.ts#L39-L75"
+        },
+        {
+          "heading": "web/src/planning.html",
+          "path": "web/src/planning.html",
+          "kind": "source",
+          "text": "<label>Tenant <select #tenantSelect [value]=\"tenant()\" (change)=\"tenant.set(tenantSelect.value)\">\n        <option value=\"\">All tenants</option>\n        @for (value of tenants(); track value) { <option [value]=\"value\">{{ value }}</option> }\n      </select></label>\n      @if (view() !== 'lifecycle') {\n        <label>Telemetry <select #telemetry [value]=\"hours()\" (change)=\"hours.set(telemetry.value)\">\n          <option value=\"24\">Last 24 hours</option><option value=\"48\">Last 48 hours</option>\n        </select></label>\n      }\n      @if (view() !== 'capacity') {\n        <label>Warranty window <select #warranty [value]=\"window()\" (change)=\"window.set(+warranty.value)\">\n          <option value=\"30\">30 days</option><option value=\"60\">60 days</option><option value=\"90\">90 days</option>\n        </select></label>\n      }\n    </div>\n  </div>\n\n  @if (view() === 'queue') {\n    <p class=\"planning-hint\">Higher priority means stronger or multiple signals. Recorded decisions stay visible alongside current telemetry.</p>\n  } @else if (view() === 'capacity') {",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/planning.html#L19-L38"
+        },
+        {
+          "heading": "web/src/planning.ts",
+          "path": "web/src/planning.ts",
+          "kind": "source",
+          "text": "@Component({\n  selector: 'app-planning',\n  imports: [DatePipe, RouterLink],\n  templateUrl: './planning.html',\n  styleUrls: ['./inventory.css', './planning.css'],\n})\nexport class Planning {\n  readonly demoMode = demoMode;\n  private readonly http = inject(HttpClient);\n  readonly asset = input<string>();\n  readonly actions = actions;\n  readonly hostCapacityUrl = hostCapacityUrl;\n  readonly view = signal<View>('queue');\n  readonly hours = signal('48');\n  readonly window = signal(30);\n  readonly site = signal('');\n  readonly tenant = signal('');\n  readonly role = signal<'viewer' | 'operator' | null>(null);\n  readonly selected = signal<string | null>(null);\n  readonly saving = signal(false);\n  readonly message = signal('');\n  private readonly savedDecisions = signal<Record<string, Decision>>({});\n\n  readonly planning = rxResource({\n    params: () => this.hours(),\n    stream: ({ params }) => this.http.get<PlanningAsset[]>('/api/v1/planning', { params: { hours: params } }),\n  });\n  readonly assets = computed(() => this.planning.hasValue() ? this.planning.value() : []);\n  readonly sites = computed(() => [...new Set(this.assets().map((asset) => asset.site))].sort());",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/planning.ts#L39-L67"
+        },
+        {
+          "heading": "Start the demo",
+          "text": "With Docker running and Docker Compose installed, run from the repository root. The first run downloads the service images and builds the Angular console:\n\n```sh\nmake demo\n```\n\nIf your system does not have Make, use `sh scripts/demo.sh`.\n\nOpen [InfraPulse](http://127.0.0.1:4201/), [API docs](http://127.0.0.1:8000/docs), [Grafana](http://127.0.0.1:3000/), or [Prometheus targets](http://127.0.0.1:9090/targets). The command builds and serves Angular in a container, applies pending PostgreSQL migrations, and loads the 75-asset fleet, field evidence, and both incident scenarios. No host Node or Python installation is needed for this path.\n\nOn macOS with Colima, start the runtime with `colima start` first. Port 4201 is the containerized console; the separate Angular development server can still use 4200.\n\nRerunning `make demo` applies only pending migrations and refreshes the telemetry window. It preserves import history, reviews, incident timelines, and planning decisions. Use `docker compose down` (or `docker-compose down`) to stop the stack while keeping its volumes.",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md#start-the-demo",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "api/main.py",
+          "path": "api/main.py",
+          "kind": "source",
+          "text": "except psycopg.Error as exc:\n        logger.error(\"Inventory query failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Inventory is temporarily unavailable\") from exc\n\n\nclass SourceRecord(BaseModel):\n    source: Literal[\"inventory_api\", \"warranty_csv\", \"assignment_db\"]\n    source_id: str\n\n\n@app.get(\"/api/v1/assets/{asset_id}/sources\", response_model=list[SourceRecord])\ndef list_asset_sources(asset_id: str) -> list[dict]:\n    try:\n        with psycopg.connect(\n            os.environ[\"DATABASE_URL\"], row_factory=dict_row, connect_timeout=3\n        ) as connection:\n            if not connection.execute(\n                \"SELECT 1 FROM assets WHERE asset_id = %s\", (asset_id,)\n            ).fetchone():\n                raise HTTPException(404, \"Asset not found\")\n            return read_asset_sources(connection, asset_id)\n    except psycopg.Error as exc:\n        logger.error(\"Asset source query failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Asset sources are temporarily unavailable\") from exc\n\n\nclass ImportRun(BaseModel):\n    run_id: int\n    job: Literal[\"reconciliation\", \"warranty_csv\"]\n    started_at: datetime\n    finished_at: datetime",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/main.py#L68-L98"
+        },
+        {
+          "heading": "web/src/main.ts",
+          "path": "web/src/main.ts",
+          "kind": "source",
+          "text": "<a routerLink=\"/import-runs\" routerLinkActive=\"active\" ariaCurrentWhenActive=\"page\"><span aria-hidden=\"true\">↻</span>Import Runs</a>\n        </nav>\n      </aside>\n      <div class=\"content\"><router-outlet /></div>\n    </div>\n  `,\n  styleUrl: './shell.css',\n})\nclass App {\n  readonly demoMode = demoMode;\n  readonly capacityUrl = capacityUrl;\n}\n\nbootstrapApplication(App, {\n  providers: [\n    provideHttpClient(withInterceptors(demoMode ? [demoApi] : [])),\n    provideRouter([\n      { path: '', component: Overview, title: 'InfraPulse | Fleet overview' },\n      { path: 'inventory', component: Inventory, title: 'InfraPulse | Inventory' },\n      { path: 'performance/:id', component: Performance, title: 'InfraPulse | Performance' },\n      { path: 'incidents', component: Incidents, title: 'InfraPulse | Incidents' },\n      { path: 'incidents/:id', component: Incidents, title: 'InfraPulse | Incident timeline' },\n      { path: 'planning', component: Planning, title: 'InfraPulse | Planning' },\n      { path: 'assets/:id', component: AssetDetail, title: 'InfraPulse | Asset details' },\n      { path: 'data-quality', component: DataQuality, title: 'InfraPulse | Data Quality' },",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/main.ts#L38-L62"
+        },
+        {
+          "heading": "api/data_quality.py",
+          "path": "api/data_quality.py",
+          "kind": "source",
+          "text": "{\"category\": category, \"state\": state, \"limit\": limit + 1, \"offset\": offset},\n            ).fetchall()\n            return {\"issues\": rows[:limit], \"has_more\": len(rows) > limit}\n    except psycopg.Error as exc:\n        logger.error(\"Data quality query failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Data quality issues are temporarily unavailable\") from exc",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/data_quality.py#L48-L53"
+        },
+        {
+          "heading": "api/graphql_assets.py",
+          "path": "api/graphql_assets.py",
+          "kind": "source",
+          "text": "@strawberry.type\nclass Asset:\n    asset_id: strawberry.ID\n    hostname: str\n    site: str\n    tenant: str\n    lifecycle: str\n    warranty_until: date\n\n    @strawberry.field\n    async def field_evidence(self) -> list[FieldEvidence]:\n        return await run_in_threadpool(load_evidence, self.asset_id)\n\n    @strawberry.field\n    async def sources(self) -> list[AssetSource]:\n        return await run_in_threadpool(load_sources, self.asset_id)\n\n\ndef load_asset(asset_id: str) -> Asset | None:\n    try:\n        with psycopg.connect(\n            os.environ[\"DATABASE_URL\"], row_factory=dict_row, connect_timeout=3\n        ) as connection:\n            row = connection.execute(\n                \"\"\"\n                SELECT asset_id, hostname, site, tenant, lifecycle, warranty_until\n                FROM assets WHERE asset_id = %s\n                \"\"\",\n                (asset_id,),\n            ).fetchone()\n            return Asset(**row) if row else None\n    except psycopg.Error as exc:\n        logger.error(\"GraphQL asset query failed (%s)\", type(exc).__name__)\n        raise GraphQLError(\"Asset is temporarily unavailable\") from exc\n\n\n@strawberry.type\nclass Query:",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/graphql_assets.py#L71-L108"
+        },
+        {
+          "heading": "api/import_warranties.py",
+          "path": "api/import_warranties.py",
+          "kind": "source",
+          "text": "continue\n                    if asset is not None:\n                        outcome = \"confirmed\" if asset[0] == warranty else \"updated\"\n                        evidence.append((\n                            asset[1], \"warranty_until\", \"warranty_csv\", hostname,\n                            warranty.isoformat(), warranty.isoformat(), outcome,\n                        ))\n                        if outcome == \"confirmed\":\n                            summary[\"unchanged\"] += 1\n                        else:\n                            connection.execute(\n                                \"UPDATE assets SET warranty_until = %s WHERE hostname = %s\",\n                                (warranty, hostname),\n                            )\n                            summary[\"updated\"] += 1\n                        continue\n                    reason = \"Hostname was not found in inventory\"\n\n            summary[\"rejected\"].append({\"line\": line, \"hostname\": hostname, \"reason\": reason})\n\n        summary[\"run_id\"] = save_run(\n            connection, \"warranty_csv\", started_at,\n            summary[\"updated\"] + summary[\"unchanged\"], summary[\"rejected\"],\n        )",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/import_warranties.py#L56-L79"
+        },
+        {
+          "heading": "api/incident_detection.py",
+          "path": "api/incident_detection.py",
+          "kind": "source",
+          "text": "ON CONFLICT (asset_id, application, kind, first_breach_at) DO UPDATE\n            SET latest_breach_at = EXCLUDED.latest_breach_at,\n                breach_samples = EXCLUDED.breach_samples,\n                peak_write_ms = EXCLUDED.peak_write_ms,\n                peak_p95_ms = EXCLUDED.peak_p95_ms,\n                interface_name = EXCLUDED.interface_name,\n                peak_drop_percent = EXCLUDED.peak_drop_percent,\n                peak_timeout_percent = EXCLUDED.peak_timeout_percent\n            WHERE EXCLUDED.latest_breach_at >= performance_incidents.latest_breach_at\n              AND (performance_incidents.latest_breach_at, performance_incidents.breach_samples,\n                   performance_incidents.peak_write_ms, performance_incidents.peak_p95_ms,\n                   performance_incidents.interface_name, performance_incidents.peak_drop_percent,\n                   performance_incidents.peak_timeout_percent)\n                  IS DISTINCT FROM (EXCLUDED.latest_breach_at, EXCLUDED.breach_samples,\n                                    EXCLUDED.peak_write_ms, EXCLUDED.peak_p95_ms,\n                                    EXCLUDED.interface_name, EXCLUDED.peak_drop_percent,",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/incident_detection.py#L44-L59"
+        },
+        {
+          "heading": "api/incidents.py",
+          "path": "api/incidents.py",
+          "kind": "source",
+          "text": "def get_incident(incident_id: int) -> dict:\n    try:\n        with connection() as db:\n            incident = db.execute(\n                \"\"\"\n                SELECT i.*, a.hostname FROM performance_incidents i JOIN assets a USING (asset_id)\n                WHERE i.incident_id = %s\n                FOR SHARE OF i\n                \"\"\",\n                (incident_id,),\n            ).fetchone()\n            if incident is None:\n                raise HTTPException(404, \"Incident not found\")\n            incident[\"timeline\"] = db.execute(\n                \"\"\"\n                SELECT event_id, action, actor, note, recorded_at FROM incident_events\n                WHERE incident_id = %s ORDER BY event_id\n                \"\"\",\n                (incident_id,),\n            ).fetchall()\n            return incident\n    except psycopg.Error as exc:\n        logger.error(\"Incident detail failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Incident detail is temporarily unavailable\") from exc\n\n\n@router.post(\n    \"/{incident_id}/actions\", response_model=Event, status_code=201,\n    dependencies=[Depends(require_action)],\n)\ndef record_action(",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/incidents.py#L73-L103"
+        },
+        {
+          "heading": "api/performance.py",
+          "path": "api/performance.py",
+          "kind": "source",
+          "text": "m.application, m.p95_latency_ms, requests_per_second, error_percent,\n                       100.0 * app.timeout_count / nullif(app.request_count, 0) AS timeout_percent\n                FROM performance_metrics m\n                LEFT JOIN application_metrics app USING (asset_id, application, sampled_at)\n                WHERE m.asset_id = %(asset)s AND m.sampled_at >= now() - %(hours)s * interval '1 hour'\n                ORDER BY m.sampled_at\n                \"\"\",\n                {\"asset\": asset_id, \"hours\": int(hours)},\n            ).fetchall()\n            return {\"host\": host, \"samples\": samples}\n    except psycopg.Error as exc:\n        logger.error(\"Host performance query failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Host performance is temporarily unavailable\") from exc\n\n\n@router.get(\"/{asset_id}/network\")\ndef get_host_network(\n    asset_id: str, hours: Literal[\"24\", \"48\"] = \"48\", interface: str = \"eth0\",\n) -> dict:\n    try:\n        with connection() as db:\n            interfaces = db.execute(\n                \"\"\"\n                SELECT DISTINCT interface_name FROM network_metrics",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/performance.py#L57-L80"
+        },
+        {
+          "heading": "api/planning.py",
+          "path": "api/planning.py",
+          "kind": "source",
+          "text": "FROM assets a\n                LEFT JOIN capacity c USING (asset_id)\n                LEFT JOIN LATERAL (\n                    SELECT decision_id, action, note, decided_by, decided_at\n                    FROM planning_decisions WHERE asset_id = a.asset_id\n                    ORDER BY decision_id DESC LIMIT 1\n                ) d ON true\n                ORDER BY a.asset_id\n                \"\"\",\n                (int(hours),),\n            ).fetchall()\n    except psycopg.Error as exc:\n        logger.error(\"Planning query failed (%s)\", type(exc).__name__)\n        raise HTTPException(503, \"Planning data is temporarily unavailable\") from exc\n\n\n@router.post(\n    \"/{asset_id}/decisions\", response_model=Decision, status_code=201,\n    dependencies=[Depends(require_action)],\n)\ndef create_decision(\n    asset_id: str, payload: DecisionInput,\n    account: Annotated[AccountInfo, Depends(require_operator)],\n) -> dict:\n    try:\n        with connection() as db:\n            decision = db.execute(\n                \"\"\"\n                INSERT INTO planning_decisions (asset_id, action, note, decided_by)\n                SELECT asset_id, %s, %s, %s FROM assets WHERE asset_id = %s",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/planning.py#L64-L93"
+        },
+        {
+          "heading": "api/reconcile_sources.py",
+          "path": "api/reconcile_sources.py",
+          "kind": "source",
+          "text": "reason = \"Hostname was not found in inventory\"\n            if record(connection, \"inventory_api\", serial, asset[0] if asset else None, reason, row[\"hostname\"]):\n                current_serials[serial] = asset[0]\n                evidence.append((\n                    asset[0], \"hostname\", \"inventory_api\", serial,\n                    row[\"hostname\"], asset[1], \"confirmed\",\n                ))\n\n        for assignment_id, serial, tenant in assignments:\n            asset_id = current_serials.get(serial)\n            reason = \"Serial number did not resolve in the current inventory feed\"\n            if asset_id:\n                asset = connection.execute(\n                    \"SELECT tenant, hostname FROM assets WHERE asset_id = %s\", (asset_id,)\n                ).fetchone()\n                if asset is None:\n                    asset_id = None\n                elif asset[0] != tenant:\n                    evidence.append((\n                        asset_id, \"tenant\", \"assignment_db\", assignment_id, tenant, asset[0], \"conflict\",\n                    ))\n                    report[\"rejected\"].append({\n                        \"source\": \"assignment_db\", \"source_id\": assignment_id,",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/reconcile_sources.py#L60-L82"
+        },
+        {
+          "heading": "api/reviews.py",
+          "path": "api/reviews.py",
+          "kind": "source",
+          "text": "if not configured or not secrets.compare_digest(payload.password.encode(), configured.encode()):\n        raise HTTPException(401, \"Invalid demo credentials\")\n\n    token = [redacted]\n    with connection() as db:\n        db.execute(\"DELETE FROM demo_sessions WHERE expires_at <= now()\")\n        if session:\n            db.execute(\"DELETE FROM demo_sessions WHERE token_hash = %s\", (token_hash(session),))\n        db.execute(\n            \"\"\"\n            INSERT INTO demo_sessions (token_hash, username, expires_at)\n            VALUES (%s, %s, now() + %s * interval '1 second')\n            \"\"\",\n            (token_hash(token), payload.username, SESSION_SECONDS),\n        )\n    response.set_cookie(\n        COOKIE_NAME, token, max_age=SESSION_SECONDS, path=\"/api/v1\", httponly=True, samesite=\"strict\"\n    )\n    return AccountInfo(username=payload.username, role=payload.username)\n\n\n@router.get(\"/session\")\ndef get_session(account: Annotated[AccountInfo, Depends(resolve_account)]) -> AccountInfo:\n    return account\n\n\n@router.delete(\"/session\", status_code=204, dependencies=[Depends(require_action)])\ndef sign_out(response: Response, session: Session = None) -> None:\n    if session:",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/reviews.py#L75-L103"
+        },
+        {
+          "heading": "api/seed_performance.py",
+          "path": "api/seed_performance.py",
+          "kind": "source",
+          "text": "requests_per_hour = 44_000 + (hour % 12) * 1000\n                    timeouts = requests_per_hour * 5 // 100 if checkout_impact else 0\n                    app_samples.append((\n                        asset_id, \"Checkout API\", sampled_at, requests_per_hour,\n                        timeouts + requests_per_hour // 1000,\n                        480 + hour % 40 if checkout_impact else 105 + hour % 25, timeouts,\n                    ))\n                if payments_host:\n                    # Representative request samples for a fictional hourly aggregate.\n                    baseline = 390 if app_impact else 90\n                    spread = 230 if app_impact else 45\n                    requests = [baseline + (i * 37 + hour) % spread for i in range(120)]\n                    p95_ms = round(quantiles(requests, n=100, method=\"inclusive\")[94], 2)\n                    requests_per_hour = 72000 + (hour % 12) * 3600\n                    error_count = requests_per_hour * (4 if app_impact else 1) // (100 if app_impact else 1000)\n                    app_samples.append((\n                        asset_id, \"Payments API\", sampled_at, requests_per_hour, error_count, p95_ms, 0,",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/seed_performance.py#L49-L65"
+        },
+        {
+          "heading": "scripts/export_pages_demo.py",
+          "path": "scripts/export_pages_demo.py",
+          "kind": "source",
+          "text": "raise SystemExit(f\"Could not export GraphQL details for {asset_id}.\")\n        asset_details[asset_id] = response\n        performance[asset_id] = api(f\"v1/performance/{asset_id}\", hours=48)\n        network[asset_id] = {\n            iface: api(f\"v1/performance/{asset_id}/network\", hours=48, interface=iface)\n            for iface in (\"eth0\", \"eth1\")\n        }\n\n    snapshot = {\n        \"generatedAt\": datetime.now(timezone.utc).isoformat(),\n        \"assets\": assets,\n        \"assetDetails\": asset_details,\n        \"performance\": performance,\n        \"network\": network,\n        \"alerts\": api(\"v1/performance/alerts\"),\n        \"overview\": {hours: api(\"v1/overview\", hours=hours) for hours in (\"12\", \"24\", \"48\")},\n        \"planning\": planning,\n        \"runs\": runs,\n        \"runDetails\": details,\n        \"incidents\": incidents,\n        \"incidentDetails\": incident_details,\n        \"issues\": api(\"v1/data-quality\", limit=100)[\"issues\"],\n    }\n    args.output.parent.mkdir(parents=True, exist_ok=True)\n    args.output.write_text(json.dumps(snapshot, separators=(\",\", \":\")), encoding=\"utf-8\")\n\n\nif __name__ == \"__main__\":\n    main()",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/export_pages_demo.py#L57-L85"
+        },
+        {
+          "heading": "web/src/asset-detail.html",
+          "path": "web/src/asset-detail.html",
+          "kind": "source",
+          "text": "@for (record of asset.fieldEvidence; track record.runId + ':' + record.field + ':' + record.source + ':' + record.sourceId + ':' + record.outcome) {\n                  <tr>\n                    <th scope=\"row\">{{ fieldLabels[record.field] }}</th>\n                    <td>{{ sourceLabels[record.source] }}<small>{{ record.sourceId }}</small></td>\n                    <td>{{ record.observedValue }}</td><td>{{ record.canonicalValue }}</td>\n                    <td>{{ outcomeLabels[record.outcome] }}</td>\n                    <td><a routerLink=\"/import-runs\" [queryParams]=\"{ run: record.runId }\">Run #{{ record.runId }}</a>\n                      <small>{{ record.importedAt | date:'short' }}</small></td>\n                  </tr>\n                }\n              </tbody>\n            </table>\n          </div>\n        } @else { <p>No field evidence recorded for this asset yet.</p> }\n      </section>\n    }\n  }\n</main>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-detail.html#L44-L61"
+        },
+        {
+          "heading": "web/src/asset-detail.ts",
+          "path": "web/src/asset-detail.ts",
+          "kind": "source",
+          "text": "startWith('loading' as const),\n    )),\n  );\n}",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-detail.ts#L69-L72"
+        },
+        {
+          "heading": "web/src/data-quality.html",
+          "path": "web/src/data-quality.html",
+          "kind": "source",
+          "text": "<td><a routerLink=\"/import-runs\" [queryParams]=\"{ run: issue.run_id }\">Open run #{{ issue.run_id }}</a>\n                  <small>{{ issue.finished_at | date:'short' }}</small></td>\n              </tr>\n            }\n          </tbody>\n        </table>\n      </div>\n    } @else { <p>No issues match these filters.</p> }\n    <p><button type=\"button\" [disabled]=\"page() === 0\" (click)=\"changePage(-1)\">Previous</button>\n      Page {{ page() + 1 }}\n      <button type=\"button\" [disabled]=\"!result.has_more\" (click)=\"changePage(1)\">Next</button></p>\n  } @else {\n    <p role=\"status\">Loading data quality issues…</p>\n  }\n</main>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/data-quality.html#L41-L55"
+        },
+        {
+          "heading": "web/src/demo-api.ts",
+          "path": "web/src/demo-api.ts",
+          "kind": "source",
+          "text": "const assetId = (request.body as { variables?: { id?: string } } | null)?.variables?.id;\n      body = (assetId ? demo.assetDetails[assetId] : undefined) ?? { data: { asset: null } };\n    } else {\n      switch (endpoint) {\n        case 'session': throw new HttpErrorResponse({ status: 401, url });\n        case 'overview': body = demo.overview[hours]; break;\n        case 'assets':\n          body = subpath === 'sources'\n            ? demo.assetDetails[id]?.data.asset.sources.map(({source, sourceId}) => ({source, source_id: sourceId}))\n            : demo.assets.slice(offset, offset + limit);\n          break;\n        case 'planning': body = demo.planning[hours]; break;\n        case 'performance':\n          if (id === 'alerts') body = demo.alerts;\n          else {\n            const data = subpath === 'network' ? demo.network[id]?.[params.get('interface') ?? 'eth0'] : demo.performance[id];\n            if (data) body = windowed(data);\n          }\n          break;\n        case 'import-runs': body = id ? demo.runDetails[id] : demo.runs; break;\n        case 'incidents':",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/demo-api.ts#L54-L74"
+        },
+        {
+          "heading": "web/src/import-runs.html",
+          "path": "web/src/import-runs.html",
+          "kind": "source",
+          "text": "</table>\n      </div>\n    } @else {\n      <p>No import runs recorded yet.</p>\n    }\n  } @else {\n    <p role=\"status\">Loading import history…</p>\n  }\n\n  }\n\n  <section id=\"run-detail\" aria-live=\"polite\">\n    @if (selectedId !== null) {\n      <h2>Run #{{ selectedId }}</h2>\n      @if (reviewMessage()) { <p role=\"status\">{{ reviewMessage() }}</p> }\n      @if (detail$ | async; as detail) {\n        @if (detail === 'error') {\n          <p>Run details are temporarily unavailable.</p>\n          <button type=\"button\" (click)=\"showRun(selectedId)\">Retry</button>\n        }\n        @if (detail !== 'error') {\n          <p>Finished {{ detail.finished_at | date:'medium' }}</p>\n        }\n        @if (detail !== 'error' && detail.error) {\n          <p>Import failed: {{ detail.error }}</p>\n        } @else if (detail !== 'error' && detail.rejections.length) {\n          <div class=\"table-frame\" role=\"region\" aria-label=\"Rejected records\" tabindex=\"0\">\n            <table aria-label=\"Rejected records\">\n              <thead><tr>\n                <th scope=\"col\">Source record</th><th scope=\"col\">Host</th><th scope=\"col\">Reason</th><th scope=\"col\">Review</th>\n              </tr></thead>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/import-runs.html#L55-L85"
+        },
+        {
+          "heading": "web/src/import-runs.ts",
+          "path": "web/src/import-runs.ts",
+          "kind": "source",
+          "text": "this.showRun(runId);\n      } else if (this.linkedRun()) {\n        this.linkedRun.set(false);\n        this.selectedId = null;\n        this.detail$ = null;\n      }\n    });\n    this.http.get<Account>('/api/v1/session').subscribe({\n      next: (account) => {\n        this.account.set(account);\n        this.sessionBusy.set(false);\n      },\n      error: () => this.sessionBusy.set(false),\n    });\n  }\n\n  signIn(username: string, password: [redacted]\n    this.sessionBusy.set(true);\n    this.sessionMessage.set('');\n    this.http.post<Account>('/api/v1/session', { username, password: [redacted]\n      .subscribe({\n        next: (account) => {\n          password.value = '';\n          this.account.set(account);\n          this.sessionBusy.set(false);\n        },\n        error: (error: HttpErrorResponse) => {\n          this.sessionMessage.set(error.status === 401 ? 'Invalid demo credentials.' : 'Sign-in is temporarily unavailable.');\n          this.sessionBusy.set(false);\n        },\n      });\n  }\n\n  signOut() {\n    this.sessionBusy.set(true);\n    this.sessionMessage.set('');\n    this.http.delete('/api/v1/session', { headers: actionHeaders }).subscribe({\n      next: () => {",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/import-runs.ts#L72-L109"
+        },
+        {
+          "heading": "web/src/incidents.html",
+          "path": "web/src/incidents.html",
+          "kind": "source",
+          "text": "@if (!demoMode && incident.status !== 'resolved') {\n          @if (role() === 'operator') {\n            <form (submit)=\"$event.preventDefault(); save(incident.incident_id, action.value, note)\">\n              <label>Action <select #action>\n                @if (incident.status === 'open') { <option value=\"acknowledge\">Acknowledge</option> }\n                <option value=\"note\">Add investigation note</option>\n                @if (incident.status === 'acknowledged') { <option value=\"resolve\">Resolve</option> }\n              </select></label>\n              <label>Note <textarea #note required maxlength=\"500\" rows=\"3\"></textarea></label>\n              <button type=\"submit\" [disabled]=\"saving()\">Save action</button>\n            </form>\n          } @else {\n            <p><a routerLink=\"/import-runs\">Sign in as an operator in Import Runs</a> to update the incident.</p>\n          }\n        }\n      </section>\n    } @else {\n      <p role=\"status\">Loading incident…</p>\n    }\n  } @else {\n    <div class=\"page-heading\">\n      <div><h1>Performance incidents</h1><p>Storage and network slowdowns</p></div>",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/incidents.html#L38-L59"
+        },
+        {
+          "heading": "web/src/incidents.ts",
+          "path": "web/src/incidents.ts",
+          "kind": "source",
+          "text": "next: ({ role }) => this.role.set(role),\n      error: () => this.role.set(null),\n    });\n  }\n\n  save(incidentId: number, action: string, input: HTMLTextAreaElement) {\n    const note = input.value.trim();\n    if (!note) {\n      this.message.set('Enter a note before saving.');\n      return;\n    }\n    this.saving.set(true);\n    this.message.set('');\n    this.http.post(`/api/v1/incidents/${incidentId}/actions`, { action, note }, {\n      headers: { 'X-InfraPulse-Action': '1' },\n    }).subscribe({\n      next: () => {\n        this.saving.set(false);\n        if (Number(this.id()) !== incidentId) return;\n        input.value = '';\n        this.message.set('Incident action saved.');\n        this.detail.reload();\n      },\n      error: (error: HttpErrorResponse) => {\n        this.saving.set(false);\n        if (error.status === 401 || error.status === 403) this.role.set(null);\n        if (Number(this.id()) !== incidentId) return;\n        if (error.status === 409) {\n          this.message.set('The incident status has changed. Review the current timeline.');\n          this.detail.reload();\n        } else {\n          this.message.set(error.status === 401 || error.status === 403",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/incidents.ts#L67-L98"
+        },
+        {
+          "heading": "web/src/inventory.html",
+          "path": "web/src/inventory.html",
+          "kind": "source",
+          "text": "<thead><tr><th scope=\"col\">Host / Asset</th><th scope=\"col\">Site</th><th scope=\"col\">Tenant</th><th scope=\"col\">Lifecycle</th><th scope=\"col\">Health</th><th scope=\"col\">Warranty expiration</th></tr></thead>\n                <tbody>\n                  @for (asset of visibleAssets(); track asset.asset_id) {\n                    <tr [class.selected]=\"selectedAsset?.asset_id === asset.asset_id\">\n                      <th scope=\"row\"><button class=\"host-link\" type=\"button\" aria-controls=\"asset-inspector\"\n                          [attr.aria-pressed]=\"selectedAsset?.asset_id === asset.asset_id\" (click)=\"showSources(asset)\">{{ asset.hostname }}</button><small>{{ asset.asset_id }}</small></th>\n                      <td>{{ asset.site }}</td><td>{{ asset.tenant }}</td>\n                      <td class=\"lifecycle\"><span [class]=\"asset.lifecycle\">{{ asset.lifecycle }}</span></td>\n                      <td><span class=\"indicator\" [attr.data-health]=\"asset.health\">{{ healthLabels[asset.health] }}</span></td>\n                      <td><time [attr.datetime]=\"asset.warranty_until\">{{ asset.warranty_until }}</time></td>\n                    </tr>\n                  }",
+          "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/inventory.html#L32-L43"
         }
       ],
       "coverage": {
-        "revision": "9331b9311982d80df6263c2b17cb1ee12bc4cadd",
+        "revision": "a665ef51160450b115ba616fc0a9c4ddeb80d62b",
         "tree_complete": true,
-        "eligible_files": 1,
+        "eligible_files": 54,
         "files": [
           {
             "path": "README.md",
-            "url": "https://github.com/vismayparekh/infra-pulse/blob/9331b9311982d80df6263c2b17cb1ee12bc4cadd/README.md",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/README.md",
             "kind": "documentation"
+          },
+          {
+            "path": "Makefile",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/Makefile",
+            "kind": "manifest"
+          },
+          {
+            "path": "api/main.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/main.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/Dockerfile",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/Dockerfile",
+            "kind": "manifest"
+          },
+          {
+            "path": "web/src/index.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/index.html",
+            "kind": "source"
+          },
+          {
+            "path": "api/requirements.txt",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/requirements.txt",
+            "kind": "manifest"
+          },
+          {
+            "path": "web/src/main.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/main.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/Dockerfile",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/Dockerfile",
+            "kind": "manifest"
+          },
+          {
+            "path": "api/asset_queries.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/asset_queries.py",
+            "kind": "source"
+          },
+          {
+            "path": "web/package.json",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/package.json",
+            "kind": "manifest"
+          },
+          {
+            "path": "api/bootstrap_demo.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/bootstrap_demo.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/data_quality.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/data_quality.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/graphql_assets.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/graphql_assets.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/import_history.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/import_history.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/import_warranties.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/import_warranties.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/incident_detection.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/incident_detection.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/incidents.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/incidents.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/operations.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/operations.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/performance.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/performance.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/planning.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/planning.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/reconcile_sources.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/reconcile_sources.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/reviews.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/reviews.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/seed_metrics.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/seed_metrics.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/seed_performance.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/seed_performance.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/source_links.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/source_links.py",
+            "kind": "source"
+          },
+          {
+            "path": "api/telemetry.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/api/telemetry.py",
+            "kind": "source"
+          },
+          {
+            "path": "data/assignment_source.sql",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/data/assignment_source.sql",
+            "kind": "source"
+          },
+          {
+            "path": "data/demo_fleet.sql",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/data/demo_fleet.sql",
+            "kind": "source"
+          },
+          {
+            "path": "db/migrate.sh",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/db/migrate.sh",
+            "kind": "source"
+          },
+          {
+            "path": "db/schema.sql",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/db/schema.sql",
+            "kind": "source"
+          },
+          {
+            "path": "db/seed.sql",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/db/seed.sql",
+            "kind": "source"
+          },
+          {
+            "path": "scripts/demo.sh",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/demo.sh",
+            "kind": "source"
+          },
+          {
+            "path": "scripts/demo_api_traffic.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/demo_api_traffic.py",
+            "kind": "source"
+          },
+          {
+            "path": "scripts/export_pages_demo.py",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/scripts/export_pages_demo.py",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/asset-detail.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-detail.html",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/asset-detail.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-detail.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/asset-links.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/asset-links.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/data-quality.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/data-quality.html",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/data-quality.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/data-quality.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/demo-api.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/demo-api.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/demo-mode.pages.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/demo-mode.pages.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/demo-mode.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/demo-mode.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/import-runs.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/import-runs.html",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/import-runs.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/import-runs.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/incidents.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/incidents.html",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/incidents.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/incidents.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/inventory.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/inventory.html",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/inventory.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/inventory.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/overview.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/overview.html",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/overview.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/overview.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/performance.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/performance.html",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/performance.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/performance.ts",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/planning.html",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/planning.html",
+            "kind": "source"
+          },
+          {
+            "path": "web/src/planning.ts",
+            "url": "https://github.com/vismayparekh/infra-pulse/blob/a665ef51160450b115ba616fc0a9c4ddeb80d62b/web/src/planning.ts",
+            "kind": "source"
           }
         ],
-        "top_directories": []
+        "top_directories": [
+          "web",
+          "api",
+          "db",
+          "scripts",
+          "data"
+        ]
       }
     },
     {
