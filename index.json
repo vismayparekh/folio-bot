@@ -7991,6 +7991,1188 @@
       }
     },
     {
+      "repo": "resolve-ai",
+      "url": "https://github.com/vismayparekh/resolve-ai",
+      "summary": "Enterprise agentic AI platform for autonomous customer operations, featuring multi-agent orchestration, Hugging Face LLMs, RAG, MCP, enterprise data pipelines, human-in-the-loop workflows, AI guardrails, observability and measurable business impact.",
+      "stack": [
+        "Python"
+      ],
+      "profile": false,
+      "chunks": [
+        {
+          "heading": "System design",
+          "text": "through the API. A supervisor decision updates the refund and linked case in one transaction and records the outcome in the audit log. The transaction is simulated.",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md#system-design",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "Repository layout",
+          "text": "```text\nresolve-ai/\n├── frontend/        Next.js App Router, chat UI, workflow explorer, Vercel config\n├── backend/         FastAPI, LangGraph, retrieval, inference, MCP, access control\n│   ├── app/         API, models, repositories, and business services\n│   ├── integrations/  Redis, Supabase, and analytics adapters\n│   └── migrations/    Alembic database migrations\n├── knowledge-base/  Versioned demo policies\n├── data-platform/   Synthetic data, PySpark validation, dbt models, DuckDB\n├── evaluations/     Golden scenarios and grounding checks\n├── observability/   Prometheus, Grafana, and Langfuse setup\n├── infrastructure/   Deployment smoke test and Supabase access policy\n├── tests/            API, database, browser, and load tests\n├── docs/             Architecture, discovery, security, deployment, and impact\n├── .github/workflows/  GitHub Actions\n├── docker-compose.yml\n├── render.yaml\n└── Makefile\n```",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md#repository-layout",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "Run locally",
+          "text": "Use Python 3.11 or later and Node.js 24.\n\n```sh\nmake install\nmake build\nmake serve\n```\n\nOpen the [local console](http://127.0.0.1:8000) or [local API docs](http://127.0.0.1:8000/docs). The first launch creates `data/resolveai.sqlite3` and seeds the demo records. A server bound to loopback with no authentication configured grants the local operator admin access.\n\nFor the approval flow, select **Maya Chen**, link the damaged-laptop case, and send **“My laptop arrived damaged. I want a refund.”** Submit the proposal, then approve it under **Approvals**. The linked case moves to resolved.\n\nFor optional model calls, use [.env.example](.env.example) as a reference and place the token and model ID in a local, Git-ignored `.env`. Use `HF_DAILY_LIMIT=1` for a single live test, `0` to disable remote calls, or `-1` to remove the app’s daily cap. `make serve` loads the file. Provider billing still applies. Hosted secrets belong in Render’s service environment.",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md#run-locally",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "Tests and operations",
+          "text": "| Command or tool | Purpose |\n| --- | --- |\n| `make test` | Run API and data-layer regressions |\n| `make evaluate` | Run seven golden workflow scenarios |\n| `make evaluate-grounding` | Check that fabricated excerpts and citation IDs are rejected |\n| `make data-install`, then `make warehouse` | Run the PySpark and dbt pipeline locally with Java 17+ |\n| `make observability` | Start the local Compose database, app, Prometheus, and Grafana |\n| `.venv/bin/python -m resolveai.mcp_server` | Run MCP over stdio. The deployment guide also covers authenticated Streamable HTTP. |\n| [GitHub Actions](https://github.com/vismayparekh/resolve-ai/actions) | Verify SQLite and PostgreSQL behavior, browser workflows, and the data pipeline |",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md#tests-and-operations",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "Deployment status",
+          "text": "| Status | Details |\n| --- | --- |\n| **Live** | Vercel frontend, Render API, public AI chat, interactive workflows, and synthetic records |\n| **Verified locally** | PostgreSQL and pgvector, Redis caching and operator sessions, MCP, the PySpark and dbt pipeline, and Prometheus with Grafana |\n| **Optional hosted setup** | Supabase PostgreSQL, Auth and Storage, hosted Redis, and a live Langfuse project. Each uses separate service credentials. |\n\nVercel imports this repository with `frontend` as the root directory. [vercel.json](frontend/vercel.json) publishes the static frontend and forwards API requests to Render. [render.yaml](render.yaml) provisions the Docker backend. The public app has no app-side daily inference cap. Model requests use the configured provider account’s credits.\n\nFor deploy settings, database migrations, private operator sign-in, and external credentials, see the [deployment guide](docs/deployment/README.md).",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md#deployment-status",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "ResolveAI",
+          "text": "ResolveAI is a Salesforce-free support operations console. It combines an AI support workspace, a customer and order directory, searchable policies, and human approval for simulated refunds.\n\n| Link | What you can do |\n| --- | --- |\n| [Live app on Vercel](https://resolve-ai-lac-ten.vercel.app/) | Use the public console and try an AI support request |\n| [Render backend status](https://resolve-ai-bypl.onrender.com/api/health) | Check the deployed API |\n| [Interactive API reference](https://resolve-ai-bypl.onrender.com/docs) | Inspect request and response schemas |\n| [Source on GitHub](https://github.com/vismayparekh/resolve-ai) · [CI runs](https://github.com/vismayparekh/resolve-ai/actions) | Browse the code and check build and test results |",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md#resolveai",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "docker-compose.yml",
+          "path": "docker-compose.yml",
+          "kind": "manifest",
+          "text": "services:\n  db:\n    image: pgvector/pgvector:pg16\n    environment:\n      POSTGRES_USER: resolveai\n      POSTGRES_PASSWORD: [redacted]\n      POSTGRES_DB: resolveai\n    volumes:\n      - postgres-data:/var/lib/postgresql/data\n    healthcheck:\n      test: [CMD, pg_isready, -U, resolveai, -d, resolveai]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n  app:\n    build:\n      context: .\n      args:\n        INSTALL_SEMANTIC: ${RESOLVEAI_SEMANTIC_EMBEDDINGS:-0}\n    ports:\n      - \"127.0.0.1:${RESOLVEAI_PORT:-8000}:8000\"\n    environment:\n      DATABASE_URL: postgresql+psycopg://resolveai:local-demo-only@db:5432/resolveai\n      RESOLVEAI_JWT_SECRET: ${RESOLVEAI_JWT_SECRET:[redacted]\n      RESOLVEAI_SEED_DEMO: ${RESOLVEAI_SEED_DEMO:-1}\n      RESOLVEAI_TENANT_DATABASES: ${RESOLVEAI_TENANT_DATABASES:-}\n      RESOLVEAI_REDIS_URL: ${RESOLVEAI_REDIS_URL:-}\n      RESOLVEAI_SESSION_NAMESPACE: ${RESOLVEAI_SESSION_NAMESPACE:-}\n      RESOLVEAI_SEMANTIC_EMBEDDINGS: ${RESOLVEAI_SEMANTIC_EMBEDDINGS:-0}\n      SUPABASE_URL: ${SUPABASE_URL:-}\n      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}\n      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/docker-compose.yml#L1-L32"
+        },
+        {
+          "heading": "backend/mcp_server/server.py",
+          "path": "backend/mcp_server/server.py",
+          "kind": "source",
+          "text": "\"\"\"Local MCP tools. The application API owns transactional writes and RBAC.\"\"\"\n\nimport os\n\nimport httpx\nfrom mcp.server.fastmcp import FastMCP\nfrom sqlalchemy import select\n\nfrom backend.app.models.tables import cases, customers, documents\nfrom backend.app.repositories.database import get, initialize, rows, transaction\nfrom backend.rag.retrieval import search\nfrom backend.app.services.operations import eligibility, owned_order\n\nmcp = FastMCP(\"ResolveAI\")\n\n\n@mcp.tool()\ndef get_customer(customer_id: int) -> dict | None:\n    \"\"\"Read a customer profile by ID.\"\"\"\n    with transaction() as connection:\n        return get(connection, customers, customer_id)\n\n\n@mcp.tool()\ndef get_order(customer_id: int, order_id: int) -> dict:\n    \"\"\"Read an order scoped to a customer.\"\"\"\n    with transaction() as connection:\n        return owned_order(connection, customer_id, order_id)\n\n\n@mcp.tool()\ndef track_shipment(customer_id: int, order_id: int) -> dict:\n    \"\"\"Read simulated tracking status.\"\"\"\n    order = get_order(customer_id, order_id)\n    return {\"status\": order[\"status\"], \"tracking\": order[\"tracking\"]}\n\n\n@mcp.tool()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/mcp_server/server.py#L1-L38"
+        },
+        {
+          "heading": "tests/conftest.py",
+          "path": "tests/conftest.py",
+          "kind": "test",
+          "text": "import os\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport pytest\n\ntemporary = TemporaryDirectory(prefix=\"resolveai-tests-\")\n# Set the URL before importing the application and never use the developer's database.\nos.environ[\"DATABASE_URL\"] = os.getenv(\"RESOLVEAI_TEST_POSTGRES_URL\", \"sqlite:///\" + str(Path(temporary.name) / \"test.sqlite\"))\nos.environ.pop(\"RESOLVEAI_JWT_SECRET\", None)\nos.environ.pop(\"RESOLVEAI_PUBLIC_DEMO\", None)\n\n\n@pytest.fixture\ndef client():\n    from fastapi.testclient import TestClient\n    from backend.app.api.main import app\n    from backend.app.models.tables import metadata\n    from backend.app.repositories.database import engine\n\n    metadata.drop_all(engine)\n    with engine.begin() as connection:\n        connection.exec_driver_sql(\"DROP TABLE IF EXISTS alembic_version\")\n    with TestClient(app, base_url=\"http://127.0.0.1\", client=(\"127.0.0.1\", 50000)) as client:\n        yield client",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/conftest.py#L1-L25"
+        },
+        {
+          "heading": "Dockerfile",
+          "path": "Dockerfile",
+          "kind": "manifest",
+          "text": "FROM node:24-slim AS frontend\nWORKDIR /app/frontend\nCOPY frontend/package.json frontend/package-lock.json ./\nRUN npm ci\nCOPY frontend/ ./\nENV NEXT_TELEMETRY_DISABLED=1\nRUN npm run build\n\nFROM python:3.11-slim\nENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8000\nWORKDIR /app\nCOPY requirements.txt ./\nCOPY backend/rag/requirements-semantic.txt ./requirements-semantic.txt\nARG INSTALL_SEMANTIC=0\nRUN pip install --no-cache-dir -r requirements.txt \\\n    && if [ \"$INSTALL_SEMANTIC\" = \"1\" ]; then pip install --no-cache-dir -r requirements-semantic.txt; fi \\\n    && useradd --create-home app && chown app:app /app\nCOPY backend/ ./backend/\nCOPY resolveai/ ./resolveai/\nCOPY evaluations/ ./evaluations/\nCOPY knowledge-base/ ./knowledge-base/\nCOPY --from=frontend /app/frontend/out ./frontend/out\nUSER app\nEXPOSE 8000\nCMD [\"sh\", \"-c\", \"exec uvicorn resolveai.api:app --host 0.0.0.0 --port \\\"$PORT\\\"\"]",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/Dockerfile#L1-L25"
+        },
+        {
+          "heading": "backend/app/api/main.py",
+          "path": "backend/app/api/main.py",
+          "kind": "source",
+          "text": "import hashlib\nimport io\nimport json\nimport os\nimport re\nfrom secrets import compare_digest\nfrom contextlib import asynccontextmanager\nfrom pathlib import Path\nfrom typing import Annotated\n\nimport httpx\nimport jwt\nfrom starlette.concurrency import run_in_threadpool\n\nfrom fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile\nfrom fastapi.responses import FileResponse, JSONResponse, StreamingResponse\nfrom fastapi.staticfiles import StaticFiles\nfrom pypdf import PdfReader\nfrom sqlalchemy import func, select\nfrom sqlalchemy.exc import OperationalError\n\nfrom backend.integrations import analytics\nfrom backend.app.core import telemetry, tenancy\nfrom backend.integrations import operator_sessions, supabase\nfrom backend.llm.inference import daily_remote_limit\nfrom backend.app.services import operations\nfrom backend.app.schemas.support import Cancel, Case, CaseStatus, Chat, Decision, RefundRequest, SignIn, WorkspaceName\nfrom backend.app.models.tables import audit, cases, customers, documents, imports, orders, refunds, runs, settings\nfrom backend.app.repositories.database import active_engine, get, initialize, log, rows, transaction, upsert",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/api/main.py#L1-L29"
+        },
+        {
+          "heading": "tests/test_infrastructure.py",
+          "path": "tests/test_infrastructure.py",
+          "kind": "test",
+          "text": "from secrets import token_urlsafe\n\nfrom sqlalchemy import create_engine, inspect, select\n\nfrom backend.app.core.migrations import migrate\nfrom backend.app.models.tables import customers, metadata\n\n\ndef test_baseline_migration_preserves_existing_data(tmp_path):\n    engine = create_engine(f\"sqlite:///{tmp_path / 'legacy.sqlite'}\")\n    try:\n        metadata.create_all(engine)\n        with engine.begin() as conn:\n            conn.execute(customers.insert().values(name=\"Existing Customer\", email=\"existing@example.test\", account=\"Example\"))\n        migrate(engine)\n        migrate(engine)\n        with engine.connect() as conn:\n            assert conn.execute(select(customers.c.name)).scalar_one() == \"Existing Customer\"\n            assert conn.exec_driver_sql(\"SELECT version_num FROM alembic_version\").scalar_one() == \"0005_semantic_embeddings\"\n        assert any(index[\"name\"] == \"ix_cases_customer_id_id\" for index in inspect(engine).get_indexes(\"cases\"))\n    finally:\n        engine.dispose()\n\n\ndef test_metrics_token_only_authorizes_metrics(client, monkeypatch):\n    secret = [redacted]\n    monkeypatch.setenv(\"RESOLVEAI_METRICS_TOKEN\", secret)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_infrastructure.py#L1-L27"
+        },
+        {
+          "heading": "Makefile",
+          "path": "Makefile",
+          "kind": "manifest",
+          "text": "PYTHON ?= .venv/bin/python\nNPM ?= npm\nPORT ?= 8000\nENV_FILE = $(if $(wildcard .env),--env-file .env)\n\n.PHONY: install build serve migrate test evaluate data-install warehouse compose observability\n\ninstall:\n\tpython3 -m venv .venv\n\t$(PYTHON) -m pip install -r requirements.txt pytest\n\t$(NPM) ci --prefix frontend\n\nbuild:\n\tNEXT_TELEMETRY_DISABLED=1 $(NPM) run build --prefix frontend\n\nserve:\n\t$(PYTHON) -m uvicorn backend.app.api.main:app $(ENV_FILE) --host 127.0.0.1 --port $(PORT)\n\nmigrate:\n\t$(PYTHON) -m backend.app.core.migrations\n\ntest:\n\t$(PYTHON) -m pytest -q\n\nevaluate:\n\t$(PYTHON) -m evaluations.run\n\ndata-install:\n\tpython3 -m venv .venv-data\n\t.venv-data/bin/python -m pip install -r data-platform/requirements.txt\n\nwarehouse:\n\tsh data-platform/pipelines/run.sh\n\ncompose:\n\tdocker compose up --build\n\nobservability:",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/Makefile#L1-L38"
+        },
+        {
+          "heading": "evaluations/grounding.py",
+          "path": "evaluations/grounding.py",
+          "kind": "source",
+          "text": "\"\"\"Credit-free grounding regression cases. Optional DeepEval reporting.\"\"\"\n\nimport argparse\nimport json\nimport os\nfrom pathlib import Path\n\nfrom backend.guardrails.grounding import verified_quotes\n\nEVIDENCE = [{\"chunk_id\": 1, \"excerpt\": \"Only delivered orders are eligible for a refund.\"}]\n\n\ndef cases():\n    return json.loads(Path(__file__).with_name(\"grounding-cases.json\").read_text(encoding=\"utf-8\"))\n\n\ndef local_results():\n    return [{\"name\": case[\"name\"], \"passed\": bool(verified_quotes(json.dumps(case[\"candidate\"]), EVIDENCE)) == case[\"expected\"]}\n            for case in cases()]\n\n\ndef run_deepeval():\n    os.environ.setdefault(\"DEEPEVAL_TELEMETRY_OPT_OUT\", \"YES\")\n    from deepeval import assert_test\n    from deepeval.metrics import BaseMetric\n    from deepeval.test_case import LLMTestCase\n\n    class GroundingMetric(BaseMetric):\n        threshold = 1.0\n\n        def measure(self, test_case):\n            expected = json.loads(test_case.expected_output)\n            actual = bool(verified_quotes(test_case.actual_output, EVIDENCE))\n            self.score = float(actual == expected)\n            self.success = self.score == 1.0",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/evaluations/grounding.py#L1-L35"
+        },
+        {
+          "heading": "tests/test_workflows.py",
+          "path": "tests/test_workflows.py",
+          "kind": "test",
+          "text": "import json\n\n\ndef ask(client, message, customer=1, order=1, **kwargs):\n    return client.post(\"/api/chat\", json={\"question\": message, \"customer_id\": customer, \"order_id\": order}, **kwargs)\n\n\ndef result(response):\n    assert response.status_code == 200\n    assert response.headers[\"content-type\"].startswith(\"text/event-stream\")\n    frames = response.text.split(\"\\n\\n\")\n    assert any(frame.startswith(\"event: stage\") for frame in frames)\n    frame = next(frame for frame in frames if frame.startswith(\"event: result\"))\n    return json.loads(frame.split(\"data: \", 1)[1])\n\n\ndef test_refund_is_scoped_reviewed_once_and_audited(client):\n    denied = ask(client, \"Refund my order\", customer=2)\n    assert denied.status_code == 404\n    run = result(ask(client, \"My laptop arrived damaged. I want a refund.\"))\n    assert run[\"action\"] == {\"type\": \"refund\", \"order_id\": 1}\n    assert run[\"citations\"][0][\"title\"] == \"Returns & refunds\"\n    assert client.get(\"/api/workspace\").json()[\"refunds\"] == []\n\n    payload = {\"customer_id\": 1, \"order_id\": 1, \"reason\": \"Damaged item\"}\n    first = client.post(\"/api/refunds\", json=payload).json()\n    second = client.post(\"/api/refunds\", json=payload).json()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_workflows.py#L1-L27"
+        },
+        {
+          "heading": "requirements.txt",
+          "path": "requirements.txt",
+          "kind": "manifest",
+          "text": "fastapi>=0.115,<1\nuvicorn>=0.34,<1\npython-dotenv>=1.0,<2\nsqlalchemy>=2.0,<3\nlanggraph>=1,<2\nmcp>=1.13,<2\npypdf>=6,<7\npsycopg[binary]>=3.2,<4\npgvector>=0.4,<1\nduckdb>=1.2,<2\npython-multipart>=0.0.20,<1\nPyJWT>=2.10,<3\nalembic>=1.14,<2\nopentelemetry-sdk>=1.30,<2\nopentelemetry-exporter-otlp-proto-http>=1.30,<2\nhttpx>=0.28,<1\nJinja2>=3.1,<4\nredis>=6,<8",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/requirements.txt#L1-L18"
+        },
+        {
+          "heading": "evaluations/run.py",
+          "path": "evaluations/run.py",
+          "kind": "source",
+          "text": "\"\"\"Run golden workflow checks in a temporary database without using model credits.\"\"\"\n\nimport json\n\nfrom backend.integrations.analytics import evaluate\n\nif __name__ == \"__main__\":\n    results = evaluate()\n    print(json.dumps(results, indent=2))\n    raise SystemExit(0 if all(check[\"passed\"] for check in results) else 1)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/evaluations/run.py#L1-L10"
+        },
+        {
+          "heading": "tests/test_workspaces.py",
+          "path": "tests/test_workspaces.py",
+          "kind": "test",
+          "text": "import json\nimport pytest\n\nfrom fastapi.testclient import TestClient\n\nfrom backend.app.api.main import app\nfrom backend.guardrails.security import issue_token\n\n\ndef test_signed_workspaces_use_separate_databases(tmp_path, monkeypatch):\n    monkeypatch.setenv(\"RESOLVEAI_JWT_SECRET\", \"isolated-test-secret-32-characters\")\n    monkeypatch.setenv(\"RESOLVEAI_TENANT_DATABASES\", json.dumps({\"team\": f\"sqlite:///{tmp_path / 'team.db'}\"}))\n    team = {\"Authorization\": \"Bearer \" + issue_token(\"team-admin\", \"admin\", \"team\")}\n    default = {\"Authorization\": \"Bearer \" + issue_token(\"default-admin\", \"admin\")}\n    unknown = {\"Authorization\": \"Bearer \" + issue_token(\"unknown\", \"admin\", \"wrong\")}\n    with TestClient(app) as client:\n        assert client.get(\"/api/workspace\", headers=team).json()[\"customers\"] == []\n        assert client.post(\"/api/imports\", headers=team, files={\"file\": (\"users.csv\", b\"name,email,account\\nTeam,team@example.test,Other\\n\")}).status_code == 201\n        assert client.get(\"/api/workspace\", headers=team).json()[\"customers\"][0][\"email\"] == \"team@example.test\"",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_workspaces.py#L1-L19"
+        },
+        {
+          "heading": "data-platform/requirements.txt",
+          "path": "data-platform/requirements.txt",
+          "kind": "manifest",
+          "text": "pyspark>=4,<5\ndbt-duckdb>=1.9,<2",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/requirements.txt#L1-L2"
+        },
+        {
+          "heading": "frontend/next.config.mjs",
+          "path": "frontend/next.config.mjs",
+          "kind": "source",
+          "text": "export default {\n  output: 'export',\n  trailingSlash: true,\n};",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/next.config.mjs#L1-L4"
+        },
+        {
+          "heading": "tests/browser/smoke.cjs",
+          "path": "tests/browser/smoke.cjs",
+          "kind": "test",
+          "text": "const {chromium} = require('../../frontend/node_modules/@playwright/test');\nconst assert = require('node:assert/strict');\nconst {spawn} = require('node:child_process');\nconst {mkdtempSync, rmSync} = require('node:fs');\nconst {tmpdir} = require('node:os');\nconst {join} = require('node:path');\nconst {once} = require('node:events');\n\nconst workspace = mkdtempSync(join(tmpdir(), 'resolveai-browser-'));\nconst port = process.env.RESOLVEAI_BROWSER_PORT ?? '8017';\nconst url = 'http://127.0.0.1:' + port;\nconst guestMode = process.env.RESOLVEAI_BROWSER_GUEST === '1';\nconst server = spawn(process.env.RESOLVEAI_PYTHON ?? '.venv/bin/python',\n  ['-m', 'uvicorn', 'backend.app.api.main:app', '--host', '127.0.0.1', '--port', port],\n  {stdio: 'inherit', env: {...process.env, DATABASE_URL:'sqlite:///'+join(workspace,'smoke.db'),\n    RESOLVEAI_JWT_SECRET:[redacted]\n    RESOLVEAI_TENANT_DATABASES:'', SUPABASE_URL:'', RESOLVEAI_SEMANTIC_EMBEDDINGS:'0'}});\n\nasync function run() {\n  let browser;\n  try {\n    let ready = false;\n    for (let i = 0; i < 70; i++) {\n      ready = await fetch(url + '/api/health').then(response => response.ok).catch(() => false);\n      if (ready) break;",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/browser/smoke.cjs#L1-L25"
+        },
+        {
+          "heading": "evaluations/requirements.txt",
+          "path": "evaluations/requirements.txt",
+          "kind": "manifest",
+          "text": "deepeval>=3,<4\nlocust>=2.38,<3\nsentry-sdk<3",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/evaluations/requirements.txt#L1-L3"
+        },
+        {
+          "heading": "frontend/postcss.config.mjs",
+          "path": "frontend/postcss.config.mjs",
+          "kind": "source",
+          "text": "export default {plugins: {'@tailwindcss/postcss': {}}};",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/postcss.config.mjs#L1-L1"
+        },
+        {
+          "heading": "tests/load/locustfile.py",
+          "path": "tests/load/locustfile.py",
+          "kind": "test",
+          "text": "\"\"\"Read-only load checks for a synthetic ResolveAI instance.\"\"\"\n\nfrom locust import HttpUser, between, task\n\n\nclass SupportViewer(HttpUser):\n    wait_time = between(0.12, 0.3)\n\n    @task(3)\n    def workspace(self):\n        with self.client.get(\"/api/workspace\", catch_response=True) as response:\n            if response.ok and not response.json().get(\"customers\"):\n                response.failure(\"No synthetic customers returned\")\n\n    @task(1)\n    def policy(self):\n        with self.client.post(\"/api/chat\", json={\"customer_id\": 1, \"question\": \"How does warranty work?\",\n                                                 \"use_model\": False}, catch_response=True, name=\"/api/chat SSE\") as response:\n            if response.ok and 'event: result' not in response.text:\n                response.failure(\"Workflow result missing from event stream\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/load/locustfile.py#L1-L20"
+        },
+        {
+          "heading": "frontend/package.json",
+          "path": "frontend/package.json",
+          "kind": "manifest",
+          "text": "{\n  \"name\": \"resolveai-web\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"build\": \"next build --webpack\",\n    \"dev\": \"next dev --hostname 127.0.0.1\"\n  },\n  \"dependencies\": {\n    \"@tanstack/react-query\": \"^5.109.0\",\n    \"@xyflow/react\": \"^13.1.0\",\n    \"class-variance-authority\": \"^0.7.1\",\n    \"clsx\": \"^2.1.1\",\n    \"lucide-react\": \"^0.468.0\",\n    \"next\": \"^16.0.0\",\n    \"react\": \"^19.0.0\",\n    \"react-dom\": \"^19.0.0\",\n    \"recharts\": \"^3.11.3\",\n    \"tailwind-merge\": \"^3.7.3\",\n    \"zustand\": \"^5.1.1\"\n  },\n  \"devDependencies\": {\n    \"@playwright/test\": \"^1.66.1\",\n    \"@tailwindcss/postcss\": \"^4.3.5\",\n    \"@types/node\": \"^24.19.5\",\n    \"@types/react\": \"^19.0.0\",\n    \"@types/react-dom\": \"^19.0.0\",\n    \"tailwindcss\": \"^4.3.5\",\n    \"typescript\": \"^5.8.0\"\n  }\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/package.json#L1-L31"
+        },
+        {
+          "heading": "infrastructure/smoke.py",
+          "path": "infrastructure/smoke.py",
+          "kind": "source",
+          "text": "\"\"\"Check a running public ResolveAI deployment using synthetic input.\"\"\"\n\nimport argparse\nimport json\nfrom urllib.request import Request, urlopen\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"base_url\")\n    parser.add_argument(\"--provider\", choices=[\"rules\", \"hugging-face\"], default=\"rules\")\n    args = parser.parse_args()\n    base = args.base_url.rstrip(\"/\")\n    with urlopen(base + \"/api/health\", timeout=90) as response:\n        assert json.load(response)[\"status\"] == \"ok\"\n    with urlopen(base + \"/\", timeout=30) as response:\n        assert \"ResolveAI\" in response.read().decode()\n    request = Request(base + \"/api/chat\", method=\"POST\", headers={\"Content-Type\": \"application/json\"},\n                      data=json.dumps({\"customer_id\": 1, \"question\": \"How does the warranty work?\"}).encode())\n    with urlopen(request, timeout=30) as response:\n        frames = response.read().decode().split(\"\\n\\n\")\n    frame = next(frame for frame in frames if frame.startswith(\"event: result\\n\"))\n    result = json.loads(frame.split(\"data: \", 1)[1])\n    assert result[\"provider\"] == args.provider, f\"Expected {args.provider}, got {result['provider']}\"",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/infrastructure/smoke.py#L1-L24"
+        },
+        {
+          "heading": "resolveai/__init__.py",
+          "path": "resolveai/__init__.py",
+          "kind": "source",
+          "text": "\"\"\"ResolveAI support operations.\"\"\"",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/resolveai/__init__.py#L1-L1"
+        },
+        {
+          "heading": "resolveai/api.py",
+          "path": "resolveai/api.py",
+          "kind": "source",
+          "text": "\"\"\"Compatibility entry point for backend.app.api.main.\"\"\"\n\nfrom backend.app.api.main import app",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/resolveai/api.py#L1-L3"
+        },
+        {
+          "heading": "resolveai/mcp_server.py",
+          "path": "resolveai/mcp_server.py",
+          "kind": "source",
+          "text": "\"\"\"Compatibility entry point for backend.mcp_server.server.\"\"\"\n\nfrom runpy import run_module\n\nif __name__ == \"__main__\":\n    run_module(\"backend.mcp_server.server\", run_name=\"__main__\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/resolveai/mcp_server.py#L1-L6"
+        },
+        {
+          "heading": "backend/agents/support.py",
+          "path": "backend/agents/support.py",
+          "kind": "source",
+          "text": "import re\nfrom typing import TypedDict\n\nfrom langgraph.runtime import Runtime\nfrom sqlalchemy import select\n\nfrom backend.app.models.tables import customers, orders\nfrom backend.app.repositories.database import get, rows, transaction\nfrom backend.llm.inference import explanation\nfrom backend.rag.retrieval import search\nfrom backend.app.services.operations import eligibility\n\n\nclass State(TypedDict, total=False):\n    customer_id: int\n    order_id: int | None\n    question: str\n    use_model: bool\n    public_model: bool\n    context_question: str\n    intent: str\n    conversation_reply: str\n    order: dict | None\n    citations: list[dict]\n    trace: list[dict]\n    answer: str\n    action: dict | None\n    provider: str\n    customer: str\n\n\ndef step(state, name, detail, runtime=None):\n    attempt = runtime.execution_info.node_attempt if runtime and runtime.execution_info else 1\n    return [*state.get(\"trace\", []), {\"node\": name, \"detail\": detail, \"attempt\": attempt}]\n\n\ndef classify(question):\n    question = question.lower()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/agents/support.py#L1-L38"
+        },
+        {
+          "heading": "backend/guardrails/grounding.py",
+          "path": "backend/guardrails/grounding.py",
+          "kind": "source",
+          "text": "\"\"\"Accept model-selected text only when supported by known policy chunks.\"\"\"\n\nimport json\n\n\ndef verified_quotes(content, evidence):\n    try:\n        result = json.loads(content)\n    except (ValueError, TypeError):\n        return None\n    quotes = result.get(\"quotes\") if isinstance(result, dict) else None\n    if not isinstance(quotes, list) or not 1 <= len(quotes) <= 3:\n        return None\n\n    passages = {item[\"chunk_id\"]: item[\"excerpt\"] for item in evidence}\n    accepted = []\n    for quote in quotes:\n        if not isinstance(quote, dict):\n            return None\n        chunk = quote.get(\"chunk_id\")\n        text = quote.get(\"text\")\n        if type(chunk) is not int or not isinstance(text, str) or not 12 <= len(text.strip()) <= 480:\n            return None\n        if text.strip() not in passages.get(chunk, \"\"):\n            return None\n        if text.strip() not in accepted:\n            accepted.append(text.strip())\n    return \" \".join(accepted)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/guardrails/grounding.py#L1-L28"
+        },
+        {
+          "heading": "backend/guardrails/security.py",
+          "path": "backend/guardrails/security.py",
+          "kind": "source",
+          "text": "import os\nfrom datetime import datetime, timedelta, timezone\n\nimport jwt\nfrom backend.integrations import operator_sessions, supabase\nfrom fastapi import HTTPException, Request\n\nROLES = {\"viewer\", \"agent\", \"supervisor\", \"admin\"}\n\n\ndef issue_token(subject, role, tenant=\"default\"):\n    secret = [redacted]\n    if len(secret) < 32 or role not in ROLES:\n        raise ValueError(\"Use a secret of at least 32 characters and a supported role.\")\n    return jwt.encode({\"sub\": subject, \"role\": role, \"tenant\": tenant, \"aud\": \"resolveai\",\n                       \"exp\": datetime.now(timezone.utc) + timedelta(hours=8)}, secret, algorithm=\"HS256\")\n\n\ndef identity(request: Request):\n    secret = [redacted]\n    header = request.headers.get(\"authorization\", \"\")\n    if not secret and not supabase.base_url():\n        if os.getenv(\"RESOLVEAI_PUBLIC_DEMO\") == \"1\":\n            return {\"sub\": \"demo-viewer\", \"role\": \"viewer\", \"public_demo\": True}\n        loopback = {\"127.0.0.1\", \"::1\", \"localhost\"}\n        if request.client and request.client.host in loopback and request.url.hostname in loopback:\n            origin = request.headers.get(\"origin\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/guardrails/security.py#L1-L27"
+        },
+        {
+          "heading": "backend/integrations/analytics.py",
+          "path": "backend/integrations/analytics.py",
+          "kind": "source",
+          "text": "import csv\nimport io\nimport json\nfrom pathlib import Path\nimport re\n\nimport duckdb\nfrom sqlalchemy import create_engine, select\n\nfrom backend.app.models.tables import customers, imports, runs\nfrom backend.app.repositories.database import active_engine, add, initialize, log, now, rows, transaction, upsert\nfrom backend.workflows.support import execute\n\n\ndef import_customers(connection, source, actor):\n    reader = csv.DictReader(io.StringIO(source))\n    if set(reader.fieldnames or []) != {\"name\", \"email\", \"account\"}:\n        raise ValueError(\"CSV columns must be name, email and account.\")\n    records = {}\n    for index, row in enumerate(reader, 2):\n        if index > 1001:\n            raise ValueError(\"Import at most 1,000 customers at a time.\")\n        if None in row or any(value is None for value in row.values()):\n            raise ValueError(f\"Invalid column count on row {index}.\")\n        name, email, account = row[\"name\"].strip(), row[\"email\"].strip().lower(), row[\"account\"].strip()\n        if not (1 <= len(name) <= 120 and 1 <= len(account) <= 120 and len(email) <= 254\n                and re.fullmatch(r\"[^\\s@]+@[^\\s@]+\\.[^\\s@]+\", email)):",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/analytics.py#L1-L27"
+        },
+        {
+          "heading": "backend/integrations/cache.py",
+          "path": "backend/integrations/cache.py",
+          "kind": "source",
+          "text": "\"\"\"Bounded optional Redis cache for deterministic policy retrieval.\"\"\"\n\nimport hashlib\nimport json\nimport os\nfrom functools import lru_cache\n\nfrom redis import Redis, RedisError\n\n\n@lru_cache(maxsize=4)\ndef client(url):\n    return Redis.from_url(url, socket_timeout=0.25, socket_connect_timeout=0.25)\n\n\ndef lookup(connection, query, limit, document_version):\n    url = os.getenv(\"RESOLVEAI_REDIS_URL\")\n    if not url or not connection.engine.url.database or connection.engine.url.database == \":memory:\":\n        return None, None\n    identity = connection.engine.url.render_as_string(hide_password=[redacted]\n    data = json.dumps([identity, document_version, query, limit], separators=(\",\", \":\"))\n    key = \"resolveai:rag:v1:\" + hashlib.sha256(data.encode()).hexdigest()\n    try:\n        result = client(url).get(key)\n        return key, json.loads(result) if result is not None else None\n    except (RedisError, ValueError, TypeError):\n        return None, None\n\n\ndef store(key, results):\n    if key is None:\n        return\n    try:\n        client(os.environ[\"RESOLVEAI_REDIS_URL\"]).setex(key, 60, json.dumps(results))\n    except RedisError:\n        pass",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/cache.py#L1-L36"
+        },
+        {
+          "heading": "backend/integrations/operator_sessions.py",
+          "path": "backend/integrations/operator_sessions.py",
+          "kind": "source",
+          "text": "\"\"\"Optional expiring Redis sessions for authenticated browser operators.\"\"\"\n\nimport hashlib\nimport json\nimport os\nfrom secrets import token_urlsafe\nfrom time import time\n\nfrom redis import RedisError\n\nfrom backend.integrations.cache import client\n\nPREFIX = \"rai_session_\"\n\n\nclass SessionUnavailable(RuntimeError):\n    pass\n\n\ndef enabled():\n    return bool(os.getenv(\"RESOLVEAI_REDIS_URL\"))\n\n\ndef is_session(token):\n    return token.startswith(PREFIX)\n\n\ndef key_for(token):\n    scope = os.getenv(\"RESOLVEAI_SESSION_NAMESPACE\") or json.dumps([\n        os.getenv(\"RESOLVEAI_JWT_SECRET\"), os.getenv(\"SUPABASE_URL\"), os.getenv(\"DATABASE_URL\")\n    ])\n    digest = hashlib.sha256(f\"{scope}\\0{token}\".encode()).hexdigest()\n    return \"resolveai:operator-session:v1:\" + digest\n\n\ndef create(actor):\n    expires = int(actor[\"exp\"])\n    lifetime = expires - int(time())",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/operator_sessions.py#L1-L38"
+        },
+        {
+          "heading": "backend/integrations/supabase.py",
+          "path": "backend/integrations/supabase.py",
+          "kind": "source",
+          "text": "\"\"\"Optional Supabase Auth and private Storage adapters.\"\"\"\n\nimport os\nfrom functools import lru_cache\nfrom urllib.parse import quote\n\nimport httpx\nimport jwt\n\n\ndef base_url():\n    return os.getenv(\"SUPABASE_URL\", \"\").rstrip(\"/\")\n\n\n@lru_cache(maxsize=4)\ndef signing_keys(issuer):\n    return jwt.PyJWKClient(issuer + \"/.well-known/jwks.json\", timeout=5, lifespan=300)\n\n\ndef verify_token(token):\n    issuer = base_url() + \"/auth/v1\"\n    key = signing_keys(issuer).get_signing_key_from_jwt(token)\n    claims = jwt.decode(token, key, algorithms=[\"ES256\", \"RS256\"], issuer=issuer, audience=\"authenticated\",\n                        options={\"require\": [\"sub\", \"exp\", \"iat\"]})\n    metadata = claims.get(\"app_metadata\") or {}\n    return {\"sub\": claims[\"sub\"], \"role\": metadata.get(\"resolveai_role\"),\n            \"tenant\": metadata.get(\"resolveai_workspace\", \"default\"), \"exp\": claims[\"exp\"]}\n\n\ndef sign_in(email, password):\n    key = os.environ[\"SUPABASE_PUBLISHABLE_KEY\"]\n    response = httpx.post(base_url() + \"/auth/v1/token\", params={\"grant_type\": \"password\"},\n                          headers={\"apikey\": key}, json={\"email\": email, \"password\": password}, timeout=8)\n    response.raise_for_status()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/supabase.py#L1-L34"
+        },
+        {
+          "heading": "backend/llm/inference.py",
+          "path": "backend/llm/inference.py",
+          "kind": "source",
+          "text": "import json\nimport os\nfrom datetime import date\nfrom pathlib import Path\nfrom urllib.error import URLError\nfrom urllib.request import Request, urlopen\n\nfrom jinja2 import Environment, FileSystemLoader, StrictUndefined\n\nfrom backend.app.models.tables import usage\nfrom backend.guardrails.grounding import verified_quotes\nfrom backend.app.repositories.database import transaction, upsert\n\n\nPOLICY_PROMPT = Environment(loader=FileSystemLoader(Path(__file__).parent / \"prompts\"),\n                            undefined=StrictUndefined, autoescape=False).get_template(\"policy_extract.j2\")\n\n\ndef daily_remote_limit():\n    public = os.getenv(\"RESOLVEAI_PUBLIC_DEMO\") == \"1\" and os.getenv(\"RESOLVEAI_PUBLIC_LLM\") == \"1\"\n    default = \"-1\" if public else \"10\"\n    configured = int(os.getenv(\"HF_DAILY_LIMIT\") or default)\n    return configured if configured == -1 else max(0, configured)\n\n\ndef reserve_remote_call():\n    limit = daily_remote_limit()\n    if limit == -1:\n        return True\n    if not limit:\n        return False\n    with transaction() as connection:\n        statement = upsert(usage, connection).values(day=date.today().isoformat(), count=1)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/llm/inference.py#L1-L33"
+        },
+        {
+          "heading": "backend/mcp_server/http.py",
+          "path": "backend/mcp_server/http.py",
+          "kind": "source",
+          "text": "\"\"\"Serve MCP on loopback over authenticated Streamable HTTP.\"\"\"\n\nimport os\nfrom contextlib import asynccontextmanager\nfrom secrets import compare_digest\n\nfrom fastapi import FastAPI\nfrom starlette.responses import JSONResponse\n\nfrom backend.app.repositories.database import initialize\nfrom backend.mcp_server.server import mcp\n\nmcp.settings.stateless_http = True\nmcp.settings.json_response = True\ntransport = mcp.streamable_http_app()\n\n\n@asynccontextmanager\nasync def lifespan(_app):\n    if len(os.getenv(\"RESOLVEAI_MCP_HTTP_TOKEN\", \"\")) < 32:\n        raise RuntimeError(\"Configure a private RESOLVEAI_MCP_HTTP_TOKEN of at least 32 characters.\")\n    initialize(seed=os.getenv(\"RESOLVEAI_SEED_DEMO\", \"1\") == \"1\")\n    async with mcp.session_manager.run():\n        yield\n\n\napp = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)\napp.mount(\"/\", transport)\n\n\n@app.middleware(\"http\")\nasync def verify_bearer(request, call_next):\n    expected = os.environ[\"RESOLVEAI_MCP_HTTP_TOKEN\"].encode()\n    supplied = request.headers.get(\"authorization\", \"\")\n    if not supplied.startswith(\"Bearer \") or not compare_digest(expected, supplied[7:].encode()):",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/mcp_server/http.py#L1-L35"
+        },
+        {
+          "heading": "backend/rag/reindex.py",
+          "path": "backend/rag/reindex.py",
+          "kind": "source",
+          "text": "\"\"\"Build local semantic vectors for existing policy chunks.\"\"\"\n\nfrom sqlalchemy import select\n\nfrom backend.app.core.migrations import migrate\nfrom backend.app.models.tables import chunks\nfrom backend.app.repositories.database import engine, rows, transaction\nfrom backend.rag.semantic import encode\n\n\ndef reindex():\n    migrate(engine)\n    count = 0\n    while True:\n        with transaction() as connection:\n            batch = rows(connection, select(chunks.c.id, chunks.c.body)\n                         .where(chunks.c.semantic_embedding.is_(None)).order_by(chunks.c.id).limit(64))\n            if not batch:\n                return count\n            for record, vector in zip(batch, encode([r[\"body\"] for r in batch]), strict=True):\n                connection.execute(chunks.update().where(chunks.c.id == record[\"id\"]).values(semantic_embedding=vector))\n            count += len(batch)\n\n\nif __name__ == \"__main__\":\n    print(f\"Indexed {reindex()} policy chunks.\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/rag/reindex.py#L1-L26"
+        },
+        {
+          "heading": "backend/rag/retrieval.py",
+          "path": "backend/rag/retrieval.py",
+          "kind": "source",
+          "text": "import hashlib\nimport math\nimport os\nimport re\nfrom collections import Counter\n\nfrom sqlalchemy import func, select\n\nfrom backend.app.models.tables import chunks, documents\nfrom backend.app.repositories.database import add, rows\nfrom backend.integrations import cache\nfrom backend.rag import semantic\n\nSTOP = set(\"a about an and are can could does for from how i in is it me more my of on or please tell that the this to was what when where with would you\".split())\n\n\ndef tokens(text):\n    return [word for word in re.findall(r\"[a-z0-9]+\", text.lower()) if word not in STOP]\n\n\ndef embed(text):\n    vector = [0.0] * 256\n    for word, count in Counter(tokens(text)).items():\n        digest = hashlib.blake2b(word.encode(), digest_size=4).digest()\n        index = int.from_bytes(digest[:2], \"big\") % len(vector)\n        vector[index] += math.sqrt(count) * (1 if digest[2] % 2 else -1)\n    norm = math.sqrt(sum(value * value for value in vector))\n    return [value / norm for value in vector] if norm else vector\n\n\ndef index_document(connection, title, body):\n    document = add(connection, documents, title=title, body=body)\n    words = body.split()\n    passages = []",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/rag/retrieval.py#L1-L34"
+        },
+        {
+          "heading": "backend/rag/semantic.py",
+          "path": "backend/rag/semantic.py",
+          "kind": "source",
+          "text": "\"\"\"Opt-in local MiniLM sentence encoding.\"\"\"\n\nimport os\nfrom functools import lru_cache\n\n\ndef enabled():\n    return os.getenv(\"RESOLVEAI_SEMANTIC_EMBEDDINGS\") == \"1\"\n\n\n@lru_cache(maxsize=1)\ndef model():\n    from sentence_transformers import SentenceTransformer\n\n    return SentenceTransformer(os.getenv(\"RESOLVEAI_SENTENCE_MODEL\", \"sentence-transformers/all-MiniLM-L6-v2\"),\n                               device=\"cpu\", trust_remote_code=False)\n\n\ndef encode(texts):\n    vectors = model().encode(texts, normalize_embeddings=True, show_progress_bar=False)\n    if vectors.shape[1] != 384:\n        raise ValueError(\"ResolveAI requires a sentence model with 384 output dimensions.\")\n    return vectors.tolist()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/rag/semantic.py#L1-L23"
+        },
+        {
+          "heading": "backend/workflows/support.py",
+          "path": "backend/workflows/support.py",
+          "kind": "source",
+          "text": "from time import perf_counter, time_ns\n\nfrom langgraph.graph import END, START, StateGraph\nfrom langgraph.types import RetryPolicy\nfrom opentelemetry import trace\nfrom sqlalchemy.exc import OperationalError\n\nfrom backend.agents.support import State, conversation, crm, escalation, knowledge, order_agent, refund, supervisor, validate\nfrom backend.app.core import telemetry\nfrom backend.app.models.tables import runs\nfrom backend.app.repositories.database import add, now, transaction\n\n\nbuilder = StateGraph(State)\nfor node in (supervisor, conversation, crm, order_agent, knowledge, refund, escalation, validate):\n    retry = RetryPolicy(initial_interval=0.1, max_attempts=3, retry_on=OperationalError) if node in (crm, order_agent, knowledge) else None\n    builder.add_node(node.__name__, node, retry_policy=retry)\nbuilder.add_edge(START, \"supervisor\")\nbuilder.add_conditional_edges(\"supervisor\", lambda s: \"conversation\" if s[\"intent\"] == \"conversation\" else \"crm\",\n                              [\"conversation\", \"crm\"])\nbuilder.add_edge(\"conversation\", END)\nbuilder.add_conditional_edges(\"crm\", lambda s: \"order_agent\" if s[\"intent\"] in {\"refund\", \"shipping\", \"cancellation\"} else \"knowledge\",",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/workflows/support.py#L1-L22"
+        },
+        {
+          "heading": "data-platform/generators/generate.py",
+          "path": "data-platform/generators/generate.py",
+          "kind": "source",
+          "text": "\"\"\"Generate a reproducible synthetic workflow snapshot for local analytics.\"\"\"\n\nimport argparse\nimport csv\nimport random\nfrom pathlib import Path\n\nFIELDS = (\"id\", \"intent\", \"provider\", \"latency_ms\", \"created_at\")\n\n\ndef generate(target: Path, size: int):\n    rng = random.Random(42)\n    target.parent.mkdir(parents=True, exist_ok=True)\n    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as output:\n        writer = csv.writer(output)\n        writer.writerow(FIELDS)\n        for key in range(1, size + 1):\n            intent = rng.choice([\"refund\", \"knowledge\", \"shipping\", \"cancellation\", \"escalation\"])\n            provider = rng.choice([\"rules\", \"hugging-face\", \"ollama\"]) if intent == \"knowledge\" else \"rules\"\n            latency = rng.randint(80, 1300) if provider != \"rules\" else rng.randint(3, 70)\n            writer.writerow((key, intent, provider, latency, f\"2026-12-{(key - 1) % 28 + 1:02}T12:00:00+00:00\"))\n\n\nif __name__ == \"__main__\":\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"output\", type=Path)\n    parser.add_argument(\"--rows\", type=int, default=150)\n    args = parser.parse_args()\n    if args.rows < 1:",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/generators/generate.py#L1-L29"
+        },
+        {
+          "heading": "data-platform/pipelines/export_runs.py",
+          "path": "data-platform/pipelines/export_runs.py",
+          "kind": "source",
+          "text": "\"\"\"Export only the operational fields needed by the warehouse.\"\"\"\n\nimport csv\nimport sys\nfrom pathlib import Path\n\nfrom sqlalchemy import select\n\nfrom backend.app.models.tables import runs\nfrom backend.app.repositories.database import transaction\n\n\ndef export(target: Path):\n    target.parent.mkdir(parents=True, exist_ok=True)\n    query = select(runs.c.id, runs.c.intent, runs.c.provider, runs.c.latency_ms, runs.c.created_at).order_by(runs.c.id)\n    with transaction() as connection, target.open(\"w\", newline=\"\", encoding=\"utf-8\") as stream:\n        records = connection.execute(query.execution_options(yield_per=1000))\n        writer = csv.writer(stream)\n        writer.writerow(records.keys())\n        writer.writerows(records)\n\n\nif __name__ == \"__main__\":\n    export(Path(sys.argv[1]))",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/pipelines/export_runs.py#L1-L24"
+        },
+        {
+          "heading": "data-platform/pipelines/run.sh",
+          "path": "data-platform/pipelines/run.sh",
+          "kind": "source",
+          "text": "#!/bin/sh\nset -eu\nrepo=$(CDPATH='' cd -- \"$(dirname -- \"$0\")/../..\" && pwd)\nwork=${RESOLVEAI_DATA_DIR:-\"$repo/data/warehouse\"}\npython=${RESOLVEAI_DATA_PYTHON:-\"$repo/.venv-data/bin/python\"}\ndbt=${RESOLVEAI_DBT:-\"$repo/.venv-data/bin/dbt\"}\nmkdir -p \"$work\"\nwork=$(CDPATH='' cd -- \"$work\" && pwd)\nif [ \"$#\" -eq 0 ]; then\n  \"$python\" \"$repo/data-platform/generators/generate.py\" \"$work/workflows.csv\"\n  set -- \"$work/workflows.csv\"\nfi\nSPARK_LOCAL_IP=127.0.0.1 \"$python\" \"$repo/data-platform/pyspark/normalize.py\" \"$1\" \"$work/normalized\"\nexport RESOLVEAI_WAREHOUSE_PATH=\"$work/resolveai.duckdb\"\nexport RESOLVEAI_PARQUET_GLOB=\"$work/normalized/runs/*.parquet\"\nexport DBT_TARGET_PATH=\"$work/dbt-target\" DBT_LOG_PATH=\"$work/dbt-logs\"\n\"$dbt\" build --project-dir \"$repo/data-platform/dbt\" --profiles-dir \"$repo/data-platform/dbt\"\n\"$python\" \"$repo/data-platform/warehouse/report.py\" \"$RESOLVEAI_WAREHOUSE_PATH\"",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/pipelines/run.sh#L1-L18"
+        },
+        {
+          "heading": "data-platform/pyspark/normalize.py",
+          "path": "data-platform/pyspark/normalize.py",
+          "kind": "source",
+          "text": "\"\"\"Validate workflow snapshots, quarantine invalid rows, and write Parquet.\"\"\"\n\nimport argparse\nimport json\nfrom pathlib import Path\n\nfrom pyspark.sql import SparkSession, Window, functions as F\n\nINTENTS = (\"refund\", \"knowledge\", \"shipping\", \"cancellation\", \"escalation\", \"conversation\")\nPROVIDERS = (\"rules\", \"hugging-face\", \"ollama\")\n\n\ndef normalize(source: Path, target: Path):\n    spark = (SparkSession.builder.master(\"local[2]\").appName(\"ResolveAI snapshot\")\n             .config(\"spark.ui.enabled\", \"false\").config(\"spark.sql.shuffle.partitions\", \"2\")\n             .config(\"spark.sql.session.timeZone\", \"UTC\").getOrCreate())\n    spark.sparkContext.setLogLevel(\"ERROR\")\n    try:\n        raw = spark.read.option(\"header\", True).option(\"enforceSchema\", False).csv(str(source.resolve()))\n        expected = {\"id\", \"intent\", \"provider\", \"latency_ms\", \"created_at\"}\n        if set(raw.columns) != expected or len(raw.columns) != len(expected):\n            raise ValueError(\"Snapshot must have id, intent, provider, latency_ms, and created_at columns.\")\n        parsed = raw.select(\n            F.struct(*raw.columns).alias(\"original\"),\n            F.expr(\"try_cast(id as bigint)\").alias(\"id\"),",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/pyspark/normalize.py#L1-L25"
+        },
+        {
+          "heading": "data-platform/warehouse/report.py",
+          "path": "data-platform/warehouse/report.py",
+          "kind": "source",
+          "text": "\"\"\"Print the totals of the local dbt warehouse.\"\"\"\n\nimport argparse\nfrom pathlib import Path\n\nimport duckdb\n\nif __name__ == \"__main__\":\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"warehouse\", type=Path)\n    args = parser.parse_args()\n    with duckdb.connect(str(args.warehouse), read_only=True) as database:\n        for intent, provider, count in database.execute(\n            \"SELECT intent, provider, sum(runs) FROM fct_daily_workflows GROUP BY 1, 2 ORDER BY 1, 2\"\n        ).fetchall():\n            print(f\"{intent:<13} {provider:<14} {count:>5}\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/warehouse/report.py#L1-L16"
+        },
+        {
+          "heading": "frontend/app/layout.tsx",
+          "path": "frontend/app/layout.tsx",
+          "kind": "source",
+          "text": "import type {Metadata} from 'next';\nimport type {ReactNode} from 'react';\nimport '@xyflow/react/dist/style.css';\nimport './globals.css';\nimport Providers from '../components/providers';\n\nexport const metadata: Metadata = {\n  title: 'ResolveAI · Support Operations',\n  icons: {icon: '/favicon.svg'},\n};\n\nexport default function RootLayout({children}: {children: ReactNode}) {\n  return <html lang=\"en\"><body><Providers>{children}</Providers></body></html>;\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/app/layout.tsx#L1-L14"
+        },
+        {
+          "heading": "frontend/app/page.tsx",
+          "path": "frontend/app/page.tsx",
+          "kind": "source",
+          "text": "import Console from '../components/console';\n\nexport default function Page() {\n  return <Console/>;\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/app/page.tsx#L1-L5"
+        },
+        {
+          "heading": "frontend/components/console.tsx",
+          "path": "frontend/components/console.tsx",
+          "kind": "source",
+          "text": "'use client';\n\nimport React, {useEffect, useState} from 'react';\nimport {Activity, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, CircleHelp, Database, FileText, GitBranch, LayoutDashboard, Menu, MessageSquare, Package, Plus, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Upload, Users, X} from 'lucide-react';\nimport type {LucideIcon} from 'lucide-react';\nimport {api, chat, exchangeSession, revokeSession, send} from '../services/api';\nimport {Badge, Button, Empty, Panel, Table, Trace} from './ui';\nimport {useWorkspace} from '../hooks/useWorkspace';\nimport WorkflowGraph from './workflow-graph';\nimport StatusChart from './status-chart';\nimport {clearToken, saveToken, useSessionToken} from '../stores/session';\nimport type {Audit, Case, Citation, Evaluation, Policy, Report, Run, Session, Stage, Workspace} from '../types/workspace';\n\nconst navigation = [\n  {label:'Workspace', items:[\n    ['Overview',LayoutDashboard], ['Agent workspace',Sparkles], ['Customers',Users], ['Orders',Package],\n  ]},\n  {label:'Operations', items:[\n    ['Knowledge base',BookOpen], ['Workflows',GitBranch], ['Approvals',ShieldCheck],\n  ]},\n  {label:'Platform', items:[",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/console.tsx#L1-L21"
+        },
+        {
+          "heading": "frontend/components/providers.tsx",
+          "path": "frontend/components/providers.tsx",
+          "kind": "source",
+          "text": "'use client';\n\nimport {useState, type ReactNode} from 'react';\nimport {QueryClient, QueryClientProvider} from '@tanstack/react-query';\n\nexport default function Providers({children}: {children: ReactNode}) {\n  const [client] = useState(() => new QueryClient({defaultOptions: {queries: {retry: false}}}));\n  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/providers.tsx#L1-L9"
+        },
+        {
+          "heading": "frontend/components/status-chart.tsx",
+          "path": "frontend/components/status-chart.tsx",
+          "kind": "source",
+          "text": "'use client';\n\nimport {Cell, Pie, PieChart, Tooltip} from 'recharts';\n\nexport default function StatusChart({statuses, count}: {\n  statuses: {label: string; count: number; color: string}[];\n  count: number;\n}) {\n  return <div className=\"distribution\">\n    <div aria-hidden=\"true\"><PieChart width={110} height={110}>\n      <Pie data={count ? statuses : [{label: 'No cases', count: 1, color: '#edf0f6'}]}\n        dataKey=\"count\" nameKey=\"label\" innerRadius={34} outerRadius={53} isAnimationActive={false}>\n        {(count ? statuses : [{label: 'No cases', color: '#edf0f6'}]).map(status =>\n          <Cell key={status.label} fill={status.color}/>)}\n      </Pie>\n      {count > 0 && <Tooltip/>}\n    </PieChart></div>\n    <div className=\"legend\">{statuses.map(s => <div key={s.label}>\n      <i style={{background:s.color}}/>{s.label}<strong>{s.count}</strong>\n    </div>)}</div>\n  </div>;\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/status-chart.tsx#L1-L22"
+        },
+        {
+          "heading": "frontend/components/ui.tsx",
+          "path": "frontend/components/ui.tsx",
+          "kind": "source",
+          "text": "import type {ReactNode} from 'react';\nimport {Check} from 'lucide-react';\nimport {cva} from 'class-variance-authority';\nimport {clsx} from 'clsx';\nimport {twMerge} from 'tailwind-merge';\nimport type {Stage} from '../types/workspace';\n\nconst buttonVariants = cva('button inline-flex items-center justify-center', {\n  variants: {variant: {primary: 'primary', secondary: 'secondary', 'hero-button': 'hero-button'}},\n  defaultVariants: {variant: 'secondary'},\n});\n\nexport function Button({children,onClick,kind='secondary',disabled=false,type='button'}:{children:ReactNode;onClick?:()=>void;kind?:'primary'|'secondary'|'hero-button';disabled?:boolean;type?:'button'|'submit'}) {\n  return <button className={twMerge(clsx(buttonVariants({variant:kind})))} onClick={onClick} disabled={disabled} type={type}>{children}</button>;\n}\nexport function Badge({value}:{value:string}) {\n  return <span className={'badge '+value.toLowerCase()}><i/>{value}</span>;\n}\nexport function Panel({title,sub,action,children}:{title:string;sub?:string;action?:ReactNode;children:ReactNode}) {",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/ui.tsx#L1-L19"
+        },
+        {
+          "heading": "frontend/components/workflow-graph.tsx",
+          "path": "frontend/components/workflow-graph.tsx",
+          "kind": "source",
+          "text": "'use client';\n\nimport {useState} from 'react';\nimport {Background, Controls, ReactFlow} from '@xyflow/react';\nimport type {Stage} from '../types/workspace';\nimport {Trace} from './ui';\n\nexport default function WorkflowGraph({stages}: {stages: Stage[]}) {\n  const [selected, setSelected] = useState<number>();\n  const nodes = stages.map((stage, index) => ({\n    id: String(index),\n    position: {x: 0, y: index * 78},\n    data: {label: stage.node + ((stage.attempt ?? 1) > 1 ? ' · retry' : '')},\n  }));\n  const edges = stages.slice(1).map((_stage, index) => ({\n    id: String(index), source: String(index), target: String(index + 1),\n  }));\n  return <>\n    <div className=\"workflow-graph\" aria-label=\"Interactive workflow graph\">\n      <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{maxZoom: 1}}\n        nodesDraggable={false} nodesConnectable={false}\n        onNodeClick={(_event, node) => setSelected(Number(node.id))}>\n        <Background />\n        <Controls showInteractive={false} />\n      </ReactFlow>\n    </div>\n    {selected !== undefined && stages[selected] && <div className=\"detail\" aria-live=\"polite\">\n      <strong>{stages[selected].node}</strong>",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/workflow-graph.tsx#L1-L28"
+        },
+        {
+          "heading": "frontend/hooks/useWorkspace.ts",
+          "path": "frontend/hooks/useWorkspace.ts",
+          "kind": "source",
+          "text": "import {useEffect, useState} from 'react';\nimport {useQueryClient} from '@tanstack/react-query';\nimport {loadToken} from '../stores/session';\n\nimport {api, ApiError} from '../services/api';\nimport type {Session, Workspace} from '../types/workspace';\n\nexport function useWorkspace() {\n  const client = useQueryClient();\n  const [session, setSession] = useState<Session>();\n  const [data, setData] = useState<Workspace>();\n  const [error, setError] = useState('');\n  const [locked, setLocked] = useState(false);\n\n  function onError(cause: unknown) {\n    setError(cause instanceof Error ? cause.message : String(cause));\n    if (cause instanceof ApiError && cause.status === 401) setLocked(true);\n  }\n\n  async function refresh() {\n    await client.invalidateQueries({queryKey: ['workspace']});\n    setData(await client.fetchQuery({queryKey: ['workspace'], queryFn: () => api<Workspace>('/workspace')}));\n  }\n\n  async function initialize() {\n    setError('');\n    client.removeQueries({queryKey: ['workspace']});\n    try {\n      const actor = await api<Session>('/session');\n      await refresh();\n      setSession(actor);\n      setLocked(false);\n    } catch (cause) {\n      onError(cause);\n    }\n  }",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/hooks/useWorkspace.ts#L1-L37"
+        },
+        {
+          "heading": "frontend/services/api.ts",
+          "path": "frontend/services/api.ts",
+          "kind": "source",
+          "text": "import type {Run, Stage} from '../types/workspace';\nimport {readToken} from '../stores/session';\n\nexport class ApiError extends Error {\n  constructor(message:string, public status:number) { super(message); }\n}\n\nasync function request(path:string, options:RequestInit = {}) {\n  const headers = new Headers(options.headers);\n  const token = [redacted]\n  if (token && !headers.has('Authorization')) headers.set('Authorization', 'Bearer ' + token);\n  if (typeof options.body === 'string') headers.set('Content-Type','application/json');\n  const response = await fetch('/api' + path, {...options, headers});\n  if (!response.ok) {\n    const error = await response.json().catch(() => ({}));\n    throw new ApiError(typeof error.detail === 'string' ? error.detail : 'The request could not be completed.', response.status);\n  }\n  return response;\n}\n\nexport async function api<T>(path:string, options?:RequestInit):Promise<T> {\n  return (await request(path, options)).json();\n}\n\nexport function exchangeSession(token:[redacted]\n  return api<{access_token:[redacted]\n    method:'POST', headers:{Authorization:'Bearer '+token},\n  });\n}\n\nexport async function revokeSession() {",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/services/api.ts#L1-L31"
+        },
+        {
+          "heading": "frontend/stores/session.ts",
+          "path": "frontend/stores/session.ts",
+          "kind": "source",
+          "text": "import {create} from 'zustand';\n\nconst tokenKey = 'resolveai-token';\n\nexport const useSessionToken = create<{token: string | null}>(() => ({token: [redacted]\n\nexport function readToken() {\n  return typeof window === 'undefined' ? null : window.sessionStorage.getItem(tokenKey);\n}\n\nexport function loadToken() {\n  useSessionToken.setState({token: [redacted]\n}\n\nexport function saveToken(token: [redacted]\n  const stored = token.trim();\n  window.sessionStorage.setItem(tokenKey, stored);\n  useSessionToken.setState({token: [redacted]\n}\n\nexport function clearToken() {\n  window.sessionStorage.removeItem(tokenKey);\n  useSessionToken.setState({token: [redacted]\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/stores/session.ts#L1-L24"
+        },
+        {
+          "heading": "frontend/types/workspace.ts",
+          "path": "frontend/types/workspace.ts",
+          "kind": "source",
+          "text": "export type Customer = {id:number; name:string; email:string; account:string; segment:string};\nexport type Order = {id:number; customer_id:number; product:string; total_cents:number; status:string; tracking:string};\nexport type Case = {id:number; customer_id:number; subject:string; status:string; created_at:string};\nexport type Refund = {id:number; order_id:number; case_id:number|null; product:string; name:string; total_cents:number; status:string; reason:string};\nexport type Citation = {id:number; chunk_id:number; title:string; excerpt:string; score:number};\nexport type Stage = {node:string; detail:string; attempt?:number};\nexport type Run = {id?:number; question:string; answer:string; customer_id:number; intent:string; provider:string; latency_ms:number; created_at:string; trace:Stage[]; citations:Citation[]; action: {type:'refund'|'cancel'|'escalate'; order_id?:number}|null};\nexport type Policy = {id:number; title:string; body?:string};\nexport type Import = {id:number; inserted:number; updated:number; created_at:string};\nexport type Report = {intent:string; runs:number; average_ms:number; p95_ms:number};",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/types/workspace.ts#L1-L10"
+        },
+        {
+          "heading": "infrastructure/supabase/private_database.sql",
+          "path": "infrastructure/supabase/private_database.sql",
+          "kind": "source",
+          "text": "-- Run as the database owner after applying ResolveAI migrations.\n-- Application database credentials are restricted to the FastAPI server.\nDO $$\nDECLARE\n    relation text;\nBEGIN\n    FOREACH relation IN ARRAY ARRAY[\n        'alembic_version','audit','cases','chunks','customers','documents','imports',\n        'orders','refunds','runs','settings','usage'\n    ]\n    LOOP\n        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', relation);\n        EXECUTE format('REVOKE ALL ON public.%I FROM anon, authenticated', relation);\n    END LOOP;\nEND\n$$;",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/infrastructure/supabase/private_database.sql#L1-L16"
+        },
+        {
+          "heading": "backend/app/core/migrations.py",
+          "path": "backend/app/core/migrations.py",
+          "kind": "source",
+          "text": "\"\"\"Apply versioned schema upgrades using the active database connection.\"\"\"\n\nfrom pathlib import Path\n\nfrom alembic import command\nfrom alembic.config import Config\n\nMIGRATIONS = Path(__file__).resolve().parents[2] / \"migrations\"\n\n\ndef migrate(engine):\n    config = Config()\n    config.set_main_option(\"script_location\", str(MIGRATIONS))\n    with engine.begin() as connection:\n        if connection.dialect.name == \"postgresql\":\n            connection.exec_driver_sql(\"SELECT pg_advisory_xact_lock(103410214)\")\n        else:\n            connection.exec_driver_sql(\"BEGIN IMMEDIATE\")\n        config.attributes[\"connection\"] = connection\n        command.upgrade(config, \"head\")\n\n\nif __name__ == \"__main__\":\n    from backend.app.repositories.database import engine\n\n    migrate(engine)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/core/migrations.py#L1-L26"
+        },
+        {
+          "heading": "backend/app/core/telemetry.py",
+          "path": "backend/app/core/telemetry.py",
+          "kind": "source",
+          "text": "\"\"\"Optional OTLP trace export with metadata-only workflow observations.\"\"\"\n\nimport os\n\nfrom opentelemetry import trace\nfrom opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter\nfrom opentelemetry.sdk.resources import Resource\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import BatchSpanProcessor\n\ntracer = trace.get_tracer(\"resolveai\")\n\n\ndef configure():\n    global tracer\n    base = os.getenv(\"LANGFUSE_BASE_URL\")\n    project = os.getenv(\"LANGFUSE_PROJECT_ID\")\n    secret = [redacted]\n    if not all((base, project, secret)):\n        return None\n    provider = TracerProvider(resource=Resource.create({\"service.name\": \"resolveai\"}))\n    exporter = OTLPSpanExporter(\n        endpoint=f\"{base.rstrip('/')}/api/public/otel/v1/traces\",\n        headers={\"Authorization\": f\"Bearer {secret}\", \"langfuse-project-id\": project,\n                 \"x-langfuse-ingestion-version\": \"4\"},\n        timeout=5,\n    )\n    provider.add_span_processor(BatchSpanProcessor(exporter))\n    tracer = provider.get_tracer(\"resolveai\")\n    return provider",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/core/telemetry.py#L1-L30"
+        },
+        {
+          "heading": "backend/app/core/tenancy.py",
+          "path": "backend/app/core/tenancy.py",
+          "kind": "source",
+          "text": "\"\"\"Map signed workspace claims to isolated databases.\"\"\"\n\nimport json\nimport os\nimport re\nfrom contextvars import ContextVar\n\nfrom sqlalchemy.engine import make_url\n\nfrom backend.app.repositories.database import build_engine, engine, initialize, normalize_url\n\nactive_tenant: ContextVar[str] = ContextVar(\"active_tenant\", default=\"default\")\ntenants = {\"default\": engine}\n\n\ndef provision():\n    config = json.loads(os.getenv(\"RESOLVEAI_TENANT_DATABASES\") or \"{}\")\n    if not isinstance(config, dict):\n        raise ValueError(\"RESOLVEAI_TENANT_DATABASES must be a JSON object.\")\n    if config and not (os.getenv(\"RESOLVEAI_JWT_SECRET\") or os.getenv(\"SUPABASE_URL\")):\n        raise ValueError(\"Configure authentication before provisioning additional workspaces.\")\n    seen = {database_identity(engine.url)}\n    pending = {}\n    try:\n        for slug, url in config.items():\n            if slug == \"default\" or not re.fullmatch(r\"[a-z][a-z0-9-]{0,39}\", slug):\n                raise ValueError(\"Each additional workspace requires a unique lowercase slug.\")\n            parsed = make_url(normalize_url(url))\n            fingerprint = database_identity(parsed)\n            if fingerprint in seen:",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/core/tenancy.py#L1-L30"
+        },
+        {
+          "heading": "backend/app/models/tables.py",
+          "path": "backend/app/models/tables.py",
+          "kind": "source",
+          "text": "from pgvector.sqlalchemy import Vector\nfrom sqlalchemy import JSON, Column, ForeignKey, Integer, MetaData, String, Table, Text\n\nmetadata = MetaData()\n\n\ndef table(name, *columns):\n    return Table(name, metadata, Column(\"id\", Integer, primary_key=True), *columns)\n\n\ncustomers = table(\"customers\", Column(\"name\", String(120), nullable=False),\n                  Column(\"email\", String(254), unique=True, nullable=False),\n                  Column(\"account\", String(120), nullable=False))\norders = table(\"orders\", Column(\"customer_id\", ForeignKey(\"customers.id\"), nullable=False),\n               Column(\"product\", String(150), nullable=False), Column(\"total_cents\", Integer, nullable=False),\n               Column(\"status\", String(30), nullable=False), Column(\"ordered_at\", String(32), nullable=False),\n               Column(\"tracking\", String(80), nullable=False))\ncases = table(\"cases\", Column(\"customer_id\", ForeignKey(\"customers.id\"), nullable=False),\n              Column(\"subject\", String(150), nullable=False), Column(\"status\", String(30), nullable=False),\n              Column(\"created_at\", String(32), nullable=False))",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/models/tables.py#L1-L20"
+        },
+        {
+          "heading": "backend/app/repositories/database.py",
+          "path": "backend/app/repositories/database.py",
+          "kind": "source",
+          "text": "import os\nfrom contextlib import contextmanager\nfrom contextvars import ContextVar\nfrom datetime import datetime, timedelta, timezone\nfrom pathlib import Path\n\nfrom sqlalchemy import Engine, create_engine, event, select\nfrom sqlalchemy.dialects.postgresql import insert as pg_insert\nfrom sqlalchemy.dialects.sqlite import insert as sqlite_insert\nfrom backend.app.models.tables import audit, cases, customers, orders, settings\nfrom backend.app.core.migrations import migrate\n\ndef now():\n    return datetime.now(timezone.utc).isoformat(timespec=\"seconds\")\n\n\ndef normalize_url(url):\n    return url.replace(\"postgres://\", \"postgresql+psycopg://\", 1).replace(\n        \"postgresql://\", \"postgresql+psycopg://\", 1)\n\n\ndef refreshable_url():\n    url = os.getenv(\"DATABASE_URL\")\n    if url:\n        return normalize_url(url)\n    Path(\"data\").mkdir(exist_ok=True)\n    return \"sqlite:///data/resolveai.sqlite3\"\n\n\ndef build_engine(url):\n    database = create_engine(url, pool_pre_ping=True)\n    if database.dialect.name == \"sqlite\":\n        @event.listens_for(database, \"connect\")\n        def enable_foreign_keys(connection, _):\n            connection.execute(\"PRAGMA foreign_keys=ON\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/repositories/database.py#L1-L35"
+        },
+        {
+          "heading": "backend/app/schemas/support.py",
+          "path": "backend/app/schemas/support.py",
+          "kind": "source",
+          "text": "from typing import Literal\n\nfrom pydantic import BaseModel, ConfigDict, Field\n\n\nclass Input(BaseModel):\n    model_config = ConfigDict(str_strip_whitespace=True, extra=\"forbid\")\n\n\nclass Chat(Input):\n    question: str = Field(min_length=1, max_length=2000)\n    customer_id: int = Field(gt=0)\n    order_id: int | None = Field(default=None, gt=0)\n    use_model: bool = False\n    previous_run_id: int | None = Field(default=None, gt=0)\n\n\nclass RefundRequest(Input):\n    customer_id: int = Field(gt=0)\n    order_id: int = Field(gt=0)\n    reason: str = Field(min_length=3, max_length=500)\n    case_id: int | None = Field(default=None, gt=0)\n\n\nclass Decision(Input):\n    decision: Literal[\"approved\", \"rejected\"]\n\n\nclass Case(Input):\n    customer_id: int = Field(gt=0)\n    subject: str = Field(min_length=3, max_length=150)\n    status: Literal[\"open\", \"escalated\"] = \"open\"\n\n\nclass CaseStatus(Input):\n    status: Literal[\"open\", \"resolved\", \"escalated\"]",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/schemas/support.py#L1-L38"
+        },
+        {
+          "heading": "backend/app/services/operations.py",
+          "path": "backend/app/services/operations.py",
+          "kind": "source",
+          "text": "from datetime import datetime, timezone\n\nfrom sqlalchemy import select, update\n\nfrom backend.app.models.tables import cases, orders, refunds\nfrom backend.app.repositories.database import add, get, log, now, upsert\n\n\nclass OperationError(ValueError):\n    pass\n\n\ndef owned_order(connection, customer_id, order_id):\n    order = get(connection, orders, order_id)\n    if not order or order[\"customer_id\"] != customer_id:\n        raise OperationError(\"Order was not found for this customer.\")\n    return order\n\n\ndef eligibility(order):\n    age = datetime.now(timezone.utc) - datetime.fromisoformat(order[\"ordered_at\"])\n    if order[\"status\"] != \"delivered\":\n        return \"Refunds require a delivered order.\"\n    if age.total_seconds() < 0 or age.total_seconds() > 30 * 86400:\n        return \"The order is outside the 30-day refund window.\"\n    return None\n\n\ndef request_refund(connection, customer_id, order_id, reason, actor, case_id=None):\n    order = owned_order(connection, customer_id, order_id)\n    if case_id is not None:\n        case = get(connection, cases, case_id)\n        if not case or case[\"customer_id\"] != customer_id:",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/services/operations.py#L1-L33"
+        },
+        {
+          "heading": "data-platform/dbt/models/fct_daily_workflows.sql",
+          "path": "data-platform/dbt/models/fct_daily_workflows.sql",
+          "kind": "source",
+          "text": "select\n    cast(created_at as date) as run_date,\n    intent,\n    provider,\n    count(*) as runs,\n    round(avg(latency_ms), 2) as mean_latency_ms,\n    round(quantile_cont(latency_ms, 0.95), 2) as p95_latency_ms\nfrom {{ ref('stg_workflow_runs') }}\ngroup by 1, 2, 3",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/dbt/models/fct_daily_workflows.sql#L1-L9"
+        },
+        {
+          "heading": "data-platform/dbt/models/stg_workflow_runs.sql",
+          "path": "data-platform/dbt/models/stg_workflow_runs.sql",
+          "kind": "source",
+          "text": "select\n    id as run_id,\n    intent,\n    provider,\n    latency_ms,\n    created_at\nfrom read_parquet('{{ env_var(\"RESOLVEAI_PARQUET_GLOB\") | replace(\"'\", \"''\") }}')",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/dbt/models/stg_workflow_runs.sql#L1-L7"
+        },
+        {
+          "heading": "Try the demo",
+          "text": "1. Open the [Agent workspace](https://resolve-ai-lac-ten.vercel.app/#agent-workspace).\n2. Select **Jordan Ellis** and ask **“Where is my shipment?”** You’ll see the simulated tracking reference and the relevant shipping policy.\n3. Click **View workflow** beneath the answer to inspect the execution graph, evidence, and latency. The run also appears under **Overview**.\n4. To try policy search on its own, open [Knowledge base](https://resolve-ai-lac-ten.vercel.app/#knowledge-base) and search for **warranty**.\n\nThe public demo uses synthetic customer and order data. Visitors can chat and inspect workflows without signing in. Their runs stay in the current browser tab until it is refreshed or closed. Support records are read-only in public mode. Run the local workspace to submit and approve a simulated refund.",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md#try-the-demo",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "docker-compose.yml",
+          "path": "docker-compose.yml",
+          "kind": "manifest",
+          "text": "SUPABASE_STORAGE_KEY: ${SUPABASE_STORAGE_KEY:-}\n      RESOLVEAI_METRICS_TOKEN: ${RESOLVEAI_METRICS_TOKEN:[redacted]\n      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-}\n      LANGFUSE_PROJECT_ID: ${LANGFUSE_PROJECT_ID:-}\n      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}\n      HF_DAILY_LIMIT: ${HF_DAILY_LIMIT:-0}\n      HF_TOKEN: ${HF_TOKEN:[redacted]\n      HF_MODEL: ${HF_MODEL:-}\n    depends_on:\n      db:\n        condition: service_healthy\n  redis:\n    image: redis:7-alpine\n    profiles: [cache]\n    command: [redis-server, --maxmemory, 32mb, --maxmemory-policy, allkeys-lru, --save, \"\", --appendonly, \"no\"]\n  prometheus:\n    image: prom/prometheus:v3.5.0\n    profiles: [observability]\n    environment:\n      RESOLVEAI_METRICS_TOKEN: ${RESOLVEAI_METRICS_TOKEN:[redacted]\n    entrypoint: [/bin/sh, -ec]\n    command:\n      - |\n        test -n \"$${RESOLVEAI_METRICS_TOKEN}\" || { echo 'Set RESOLVEAI_METRICS_TOKEN'; exit 1; }\n        umask 077\n        printf '%s' \"$${RESOLVEAI_METRICS_TOKEN}\" > /tmp/resolveai.metrics-token\n        exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml\n    volumes:\n      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/docker-compose.yml#L33-L61"
+        },
+        {
+          "heading": "backend/mcp_server/server.py",
+          "path": "backend/mcp_server/server.py",
+          "kind": "source",
+          "text": "def check_refund_eligibility(customer_id: int, order_id: int) -> dict:\n    \"\"\"Check refund policy without initiating a transaction.\"\"\"\n    failure = eligibility(get_order(customer_id, order_id))\n    return {\"eligible\": failure is None, \"reason\": failure, \"requires_supervisor\": True}\n\n\n@mcp.tool()\ndef search_knowledge(query: str) -> list[dict]:\n    \"\"\"Find relevant policy excerpts and their document IDs.\"\"\"\n    with transaction() as connection:\n        return search(connection, query[:500])\n\n\n@mcp.tool()\ndef get_customer_history(customer_id: int) -> list[dict]:\n    \"\"\"List recent support cases for a customer.\"\"\"\n    with transaction() as connection:\n        return rows(connection, select(cases).where(cases.c.customer_id == customer_id).order_by(cases.c.id.desc()).limit(25))\n\n\ndef api_action(method, path, data):\n    token = [redacted]\n    if not token:\n        [redacted]\n    base = (os.getenv(\"RESOLVEAI_MCP_API_URL\") or \"http://127.0.0.1:8000\").rstrip(\"/\")\n    try:\n        response = httpx.request(method, base + path, json=data, timeout=10,\n                                 headers={\"Authorization\": f\"Bearer {token}\"})\n        response.raise_for_status()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/mcp_server/server.py#L39-L67"
+        },
+        {
+          "heading": "backend/app/api/main.py",
+          "path": "backend/app/api/main.py",
+          "kind": "source",
+          "text": "from backend.rag.retrieval import index_document, search\nfrom backend.guardrails.security import identity, require\nfrom backend.workflows.support import stream\n\n\n@asynccontextmanager\nasync def lifespan(_app):\n    initialize(seed=os.getenv(\"RESOLVEAI_SEED_DEMO\", \"1\") == \"1\")\n    tenancy.provision()\n    provider = telemetry.configure()\n    try:\n        yield\n    finally:\n        tenancy.release()\n        if provider is not None:\n            provider.shutdown()\n\n\napp = FastAPI(title=\"ResolveAI\", version=\"1.0.0\", lifespan=lifespan)\nasync def workspace_identity(request: Request):\n    actor = await run_in_threadpool(identity, request)\n    slug = actor.get(\"tenant\", \"default\")\n    database = tenancy.tenants.get(slug) if isinstance(slug, str) else None\n    if database is None:\n        raise HTTPException(403, \"This account has no configured workspace.\")\n    engine_context = active_engine.set(database)\n    tenant_context = tenancy.active_tenant.set(slug)\n    try:\n        yield actor\n    finally:\n        tenancy.active_tenant.reset(tenant_context)\n        active_engine.reset(engine_context)\n\n\nActor = Annotated[dict, Depends(workspace_identity)]\nOPERATORS = (\"agent\", \"supervisor\", \"admin\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/api/main.py#L30-L67"
+        },
+        {
+          "heading": "tests/test_infrastructure.py",
+          "path": "tests/test_infrastructure.py",
+          "kind": "test",
+          "text": "monkeypatch.setenv(\"RESOLVEAI_JWT_SECRET\", token_urlsafe(32))\n    headers = {\"Authorization\": f\"Bearer {secret}\"}\n\n    assert client.get(\"/api/metrics\").status_code == 401\n    assert \"resolveai_workflow_runs 0\" in client.get(\"/api/metrics\", headers=headers).text\n    assert client.get(\"/api/workspace\", headers=headers).status_code == 401\n\n\ndef test_trace_export_contains_metadata_only(client, monkeypatch):\n    from opentelemetry.sdk.trace import TracerProvider\n    from opentelemetry.sdk.trace.export import SimpleSpanProcessor\n    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter\n\n    from backend.app.core import telemetry\n\n    provider = TracerProvider()\n    exporter = InMemorySpanExporter()\n    provider.add_span_processor(SimpleSpanProcessor(exporter))\n    monkeypatch.setattr(telemetry, \"tracer\", provider.get_tracer(\"test\"))\n\n    question = \"How does the warranty work?\"\n    response = client.post(\"/api/chat\", json={\"customer_id\": 1, \"question\": question})\n    assert response.status_code == 200\n    spans = exporter.get_finished_spans()\n    root = next(span for span in spans if span.name == \"support.workflow\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_infrastructure.py#L28-L52"
+        },
+        {
+          "heading": "Makefile",
+          "path": "Makefile",
+          "kind": "manifest",
+          "text": "docker compose --profile observability up --build\n\n.PHONY: evaluate-grounding load-test\nevaluate-grounding:\n\t$(PYTHON) -m evaluations.grounding\n\nload-test:\n\t$(PYTHON) -m locust -f tests/load/locustfile.py --headless -u 5 -r 2 -t 15s --host http://127.0.0.1:$(PORT)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/Makefile#L39-L46"
+        },
+        {
+          "heading": "evaluations/grounding.py",
+          "path": "evaluations/grounding.py",
+          "kind": "source",
+          "text": "self.reason = \"The approval or rejection matched the fixture.\" if self.success else \"Unexpected grounding decision.\"\n            return self.score\n\n        async def a_measure(self, test_case):\n            return self.measure(test_case)\n\n        def is_successful(self):\n            return self.success\n\n        @property\n        def __name__(self):\n            return \"Exact policy grounding\"\n\n    for case in cases():\n        example = LLMTestCase(input=case[\"name\"], actual_output=json.dumps(case[\"candidate\"]),\n                              expected_output=json.dumps(case[\"expected\"]))\n        assert_test(example, [GroundingMetric()])\n\n\nif __name__ == \"__main__\":\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"--deepeval\", action=\"store_true\")\n    args = parser.parse_args()\n    if args.deepeval:\n        run_deepeval()\n    results = local_results()\n    print(json.dumps(results, indent=2))\n    raise SystemExit(0 if all(result[\"passed\"] for result in results) else 1)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/evaluations/grounding.py#L36-L63"
+        },
+        {
+          "heading": "tests/test_workflows.py",
+          "path": "tests/test_workflows.py",
+          "kind": "test",
+          "text": "assert first[\"id\"] == second[\"id\"]\n    assert first[\"status\"] == \"pending\"\n\n    url = f\"/api/refunds/{first['id']}\"\n    approval = client.patch(url, json={\"decision\": \"approved\"})\n    assert approval.json()[\"status\"] == \"approved\"\n    assert client.patch(url, json={\"decision\": \"rejected\"}).status_code == 409\n    assert [item[\"action\"] for item in client.get(\"/api/audit\").json()] == [\"refund.approved\", \"refund.requested\"]\n\n\ndef test_role_permissions_and_public_demo(client, monkeypatch):\n    from backend.guardrails.security import issue_token\n\n    monkeypatch.setenv(\"RESOLVEAI_JWT_SECRET\", \"a-b-test-secret-of-at-least-thirty-two-characters\")\n    assert client.get(\"/api/workspace\").status_code == 401\n    authorization = {\"Authorization\": \"Bearer \" + issue_token(\"agent\", \"agent\")}\n    payload = {\"customer_id\": 1, \"order_id\": 1, \"reason\": \"Damaged item\"}\n    refund = client.post(\"/api/refunds\", json=payload, headers=authorization).json()\n    assert client.patch(f\"/api/refunds/{refund['id']}\", json={\"decision\": \"approved\"}, headers=authorization).status_code == 403\n    authorization = {\"Authorization\": \"Bearer \" + issue_token(\"reviewer\", \"supervisor\")}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_workflows.py#L28-L47"
+        },
+        {
+          "heading": "tests/test_workspaces.py",
+          "path": "tests/test_workspaces.py",
+          "kind": "test",
+          "text": "assert not any(customer[\"email\"] == \"team@example.test\" for customer in client.get(\"/api/workspace\", headers=default).json()[\"customers\"])\n        assert client.get(\"/api/session\", headers=unknown).status_code == 403\n        assert client.post(\"/api/chat\", headers=team, json={\"question\":\"How does warranty work?\", \"customer_id\":1}).status_code == 200\n        assert len(client.get(\"/api/workspace\", headers=team).json()[\"runs\"]) == 1\n        assert client.put(\"/api/admin/workspace\", headers=team, json={\"name\": \"Team support\"}).status_code == 200\n        assert client.get(\"/api/session\", headers=team).json()[\"workspace_name\"] == \"Team support\"\n\n\ndef test_supabase_roles_come_from_verified_app_metadata(client, monkeypatch):\n    from backend.integrations import supabase\n    from backend.guardrails import security\n\n    monkeypatch.setenv(\"SUPABASE_URL\", \"https://example.supabase.co\")\n    monkeypatch.setenv(\"SUPABASE_PUBLISHABLE_KEY\", \"test-only\")\n    monkeypatch.setattr(security.jwt, \"get_unverified_header\", lambda _: {\"alg\": \"ES256\"})\n    monkeypatch.setattr(supabase, \"verify_token\", lambda _: {\"sub\": \"test\", \"role\": \"viewer\", \"tenant\": \"default\"})",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_workspaces.py#L20-L35"
+        },
+        {
+          "heading": "tests/browser/smoke.cjs",
+          "path": "tests/browser/smoke.cjs",
+          "kind": "test",
+          "text": "await new Promise(resolve => setTimeout(resolve, 100));\n    }\n    assert(ready, 'ResolveAI did not start');\n    browser = await chromium.launch({channel: process.env.PLAYWRIGHT_CHANNEL, headless:true});\n    const page = await browser.newPage({viewport:{width:1440,height:970}});\n    const errors = [];\n    page.on('pageerror', error => errors.push(error.message));\n    await page.goto(url);\n    await page.getByRole('heading', {name:'Operations overview'}).waitFor();\n    if (guestMode) {\n      await page.getByRole('link', {name:'Workflows'}).click();\n      await page.getByRole('button', {name:'Try a request'}).click();\n      const request = 'How does the warranty work?';\n      await page.getByRole('textbox', {name:'Customer request'}).fill(request);\n      await page.getByRole('button', {name:'Send request'}).click();\n      await page.getByRole('button', {name:'View workflow', exact:true}).click();\n      await page.getByRole('heading', {name:'Execution history'}).waitFor();\n      await page.getByRole('button', {name:request}).waitFor();\n      await page.getByLabel('Interactive workflow graph').getByText('Knowledge', {exact:true}).click();",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/browser/smoke.cjs#L26-L44"
+        },
+        {
+          "heading": "infrastructure/smoke.py",
+          "path": "infrastructure/smoke.py",
+          "kind": "source",
+          "text": "assert result[\"citations\"] and \"id\" not in result\n    print(f\"Console, health endpoint, and public {args.provider} workflow passed.\")\n\n\nif __name__ == \"__main__\":\n    main()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/infrastructure/smoke.py#L25-L30"
+        },
+        {
+          "heading": "backend/agents/support.py",
+          "path": "backend/agents/support.py",
+          "kind": "source",
+          "text": "for intent, pattern in [\n        (\"refund\", r\"refund|return|damag|replacement|money back\"),\n        (\"cancellation\", r\"cancel\"),\n        (\"shipping\", r\"track|ship|deliver|package|parcel\"),\n        (\"escalation\", r\"human|supervisor|escalat|specialist\"),\n    ]:\n        if re.search(pattern, question):\n            return intent\n    return \"knowledge\"\n\n\nSOCIAL_REPLIES = (\n    (r\"(?:thanks(?: a lot| so much| for (?:your |the )?help| for (?:the )?update)?|thank you(?: very much| so much| for (?:your |the )?help| for (?:the )?update)?|many thanks|thx)(?:[,!. ]+(?:that's all|all good))?\",\n     \"You’re welcome! Let me know if you need anything else.\"),\n    (r\"hi|hello|hey|good (?:morning|afternoon|evening)\",\n     \"Hi! I can help with shipping, returns, and other support questions.\"),\n    (r\"bye|goodbye|see you|have a (?:good|great) day\",\n     \"Take care!\"),\n)\n\n\ndef supervisor(state):\n    question = \" \".join(state[\"question\"].casefold().replace(\"’\", \"'\").split()).rstrip(\".!?\").rstrip()\n    for pattern, reply in SOCIAL_REPLIES:\n        if re.fullmatch(pattern, question):\n            return {\"intent\": \"conversation\", \"conversation_reply\": reply,",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/agents/support.py#L39-L64"
+        },
+        {
+          "heading": "backend/guardrails/security.py",
+          "path": "backend/guardrails/security.py",
+          "kind": "source",
+          "text": "if origin and origin != f\"{request.url.scheme}://{request.url.netloc}\":\n                raise HTTPException(403, \"Origin is not allowed.\")\n            return {\"sub\": \"local-operator\", \"role\": \"admin\"}\n        raise HTTPException(401, \"Configure a workspace access token.\")\n    if not header.startswith(\"Bearer \"):\n        raise HTTPException(401, \"A workspace access token is required.\")\n    try:\n        token = [redacted]\n        if operator_sessions.is_session(token):\n            claims = operator_sessions.read(token)\n            if claims is None:\n                raise jwt.InvalidTokenError()\n        elif jwt.get_unverified_header(token).get(\"alg\") == \"HS256\" and secret and len(secret) >= 32:\n            claims = jwt.decode(token, secret, algorithms=[\"HS256\"], audience=\"resolveai\",\n                                options={\"require\": [\"sub\", \"role\", \"exp\"]})\n        elif supabase.base_url():\n            claims = supabase.verify_token(token)\n        else:\n            raise jwt.InvalidTokenError()\n        if claims[\"role\"] not in ROLES:\n            raise jwt.InvalidTokenError()\n        return claims\n    except operator_sessions.SessionUnavailable:",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/guardrails/security.py#L28-L50"
+        },
+        {
+          "heading": "backend/integrations/analytics.py",
+          "path": "backend/integrations/analytics.py",
+          "kind": "source",
+          "text": "raise ValueError(f\"Invalid customer on row {index}.\")\n        if email in records:\n            raise ValueError(f\"Duplicate email on row {index}.\")\n        records[email] = dict(name=name, email=email, account=account)\n    if not records:\n        raise ValueError(\"Include at least one customer.\")\n    inserted = 0\n    for record in records.values():\n        statement = upsert(customers, connection).values(**record)\n        created = connection.execute(statement.on_conflict_do_nothing(index_elements=[\"email\"]).returning(customers.c.id)).scalar_one_or_none() is not None\n        inserted += created\n        if not created:\n            connection.execute(customers.update().where(customers.c.email == record[\"email\"]).values(**record))\n    values = {\"inserted\": inserted, \"updated\": len(records) - inserted, \"created_at\": now()}\n    values[\"id\"] = add(connection, imports, **values)\n    log(connection, actor, \"customers.imported\", values[\"id\"])\n    return values\n\n\ndef warehouse():\n    with transaction() as connection:\n        records = rows(connection, select(runs.c.intent, runs.c.latency_ms, runs.c.provider)\n                       .order_by(runs.c.id.desc()).limit(10_000))",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/analytics.py#L28-L50"
+        },
+        {
+          "heading": "backend/integrations/operator_sessions.py",
+          "path": "backend/integrations/operator_sessions.py",
+          "kind": "source",
+          "text": "if lifetime < 1:\n        raise ValueError(\"Workspace access token has expired.\")\n    claims = {\"sub\": actor[\"sub\"], \"role\": actor[\"role\"], \"tenant\": actor.get(\"tenant\", \"default\"), \"exp\": expires}\n    token = [redacted]\n    try:\n        client(os.environ[\"RESOLVEAI_REDIS_URL\"]).setex(key_for(token), lifetime, json.dumps(claims))\n    except RedisError as error:\n        raise SessionUnavailable() from error\n    return token\n\n\ndef read(token):\n    if not enabled():\n        return None\n    try:\n        value = client(os.environ[\"RESOLVEAI_REDIS_URL\"]).get(key_for(token))\n        claims = json.loads(value) if value is not None else None\n        if isinstance(claims, dict) and claims.get(\"exp\", 0) > time():\n            return claims\n        return None\n    except (ValueError, TypeError):\n        return None\n    except RedisError as error:\n        raise SessionUnavailable() from error\n\n\ndef revoke(token):\n    if not enabled() or not is_session(token):\n        return\n    try:\n        client(os.environ[\"RESOLVEAI_REDIS_URL\"]).delete(key_for(token))\n    except RedisError as error:\n        raise SessionUnavailable() from error",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/operator_sessions.py#L39-L71"
+        },
+        {
+          "heading": "backend/integrations/supabase.py",
+          "path": "backend/integrations/supabase.py",
+          "kind": "source",
+          "text": "return response.json()[\"access_token\"]\n\n\ndef private_storage_enabled():\n    return bool(base_url() and os.getenv(\"SUPABASE_STORAGE_KEY\") and os.getenv(\"SUPABASE_STORAGE_BUCKET\"))\n\n\ndef archive(path, content):\n    bucket = quote(os.environ[\"SUPABASE_STORAGE_BUCKET\"], safe=\"\")\n    key = os.environ[\"SUPABASE_STORAGE_KEY\"]\n    encoded_path = quote(path, safe=\"/\")\n    headers = {\"apikey\": key, \"Content-Type\": \"application/octet-stream\", \"x-upsert\": \"true\"}\n    if not key.startswith(\"sb_secret_\"):\n        headers[\"Authorization\"] = f\"Bearer {key}\"\n    response = httpx.post(f\"{base_url()}/storage/v1/object/{bucket}/{encoded_path}\",\n                          headers=headers, content=content, timeout=12)\n    response.raise_for_status()\n    return path",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/supabase.py#L35-L52"
+        },
+        {
+          "heading": "backend/llm/inference.py",
+          "path": "backend/llm/inference.py",
+          "kind": "source",
+          "text": "statement = statement.on_conflict_do_update(index_elements=[\"day\"],\n                                                    set_={\"count\": usage.c.count + 1},\n                                                    where=usage.c.count < limit)\n        return connection.execute(statement.returning(usage.c.day)).scalar_one_or_none() is not None\n\n\ndef explanation(question, evidence, *, public=False):\n    if not evidence and not public:\n        return None, \"rules\"\n    model_evidence = [{\"chunk_id\": item[\"chunk_id\"], \"excerpt\": item[\"excerpt\"][:800]} for item in evidence[:4]]\n    messages = [\n        {\"role\": \"system\", \"content\": POLICY_PROMPT.render()},\n        {\"role\": \"user\", \"content\": json.dumps({\"question\": question[:1000], \"policy\": model_evidence})},\n    ]\n    providers = []\n    token, model = os.getenv(\"HF_TOKEN\"), os.getenv(\"HF_MODEL\")\n    if token and model:\n        providers.append((\"hugging-face\", \"https://router.huggingface.co/v1/chat/completions\", model, token))\n    if not public and os.getenv(\"OLLAMA_MODEL\"):\n        providers.append((\"ollama\", \"http://127.0.0.1:11434/v1/chat/completions\", os.environ[\"OLLAMA_MODEL\"], \"\"))",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/llm/inference.py#L34-L53"
+        },
+        {
+          "heading": "backend/mcp_server/http.py",
+          "path": "backend/mcp_server/http.py",
+          "kind": "source",
+          "text": "return JSONResponse({\"detail\": \"MCP access token required.\"}, status_code=401)\n    return await call_next(request)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/mcp_server/http.py#L36-L37"
+        },
+        {
+          "heading": "backend/rag/retrieval.py",
+          "path": "backend/rag/retrieval.py",
+          "kind": "source",
+          "text": "for offset in range(0, len(words), 125):\n        passages.append(\" \".join(words[offset:offset + 150]))\n        if offset + 150 >= len(words):\n            break\n    vectors = semantic.encode(passages) if passages and semantic.enabled() else [None] * len(passages)\n    for passage, vector in zip(passages, vectors, strict=True):\n        add(connection, chunks, document_id=document, body=passage, embedding=embed(passage), semantic_embedding=vector)\n    return document\n\n\ndef search(connection, text, limit=4):\n    use_semantic = semantic.enabled()\n    key = None\n    if os.getenv(\"RESOLVEAI_REDIS_URL\") and not use_semantic:\n        version = connection.execute(select(func.max(documents.c.id))).scalar_one()\n        key, cached = cache.lookup(connection, text, limit, version)\n        if cached is not None:\n            return cached\n\n    terms = set(tokens(text))\n    vector = embed(text)\n    meaning = semantic.encode([text])[0] if use_semantic else None\n    query = select(chunks, documents.c.title).join(documents)\n    if connection.dialect.name == \"postgresql\":\n        if meaning is None:\n            distance = chunks.c.embedding.op(\"<=>\")(vector)\n        else:",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/rag/retrieval.py#L35-L61"
+        },
+        {
+          "heading": "backend/workflows/support.py",
+          "path": "backend/workflows/support.py",
+          "kind": "source",
+          "text": "[\"order_agent\", \"knowledge\"])\nbuilder.add_edge(\"order_agent\", \"knowledge\")\nbuilder.add_conditional_edges(\"knowledge\", lambda s: {\"refund\": \"refund\", \"escalation\": \"escalation\"}.get(s[\"intent\"], \"validate\"),\n                              [\"refund\", \"escalation\", \"validate\"])\nbuilder.add_edge(\"refund\", \"validate\")\nbuilder.add_edge(\"escalation\", \"validate\")\nbuilder.add_edge(\"validate\", END)\ngraph = builder.compile()\n\n\ndef stream(question, customer_id, order_id=None, use_model=False, persist=True, context_question=\"\", *, public_model=False):\n    start = perf_counter()\n    state = {\"question\": question, \"customer_id\": customer_id, \"order_id\": order_id,\n             \"use_model\": use_model, \"public_model\": public_model, \"context_question\": context_question, \"trace\": []}\n    span = telemetry.tracer.start_span(\"support.workflow\", attributes={\"langfuse.observation.type\": \"agent\"})\n    context = trace.set_span_in_context(span)\n    stage_start = time_ns()\n    try:\n        for update in graph.stream(state, stream_mode=\"updates\"):\n            for node, payload in update.items():\n                state.update(payload)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/workflows/support.py#L23-L43"
+        },
+        {
+          "heading": "data-platform/generators/generate.py",
+          "path": "data-platform/generators/generate.py",
+          "kind": "source",
+          "text": "parser.error(\"--rows must be positive\")\n    generate(args.output, args.rows)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/generators/generate.py#L30-L31"
+        },
+        {
+          "heading": "data-platform/pyspark/normalize.py",
+          "path": "data-platform/pyspark/normalize.py",
+          "kind": "source",
+          "text": "F.lower(F.trim(\"intent\")).alias(\"intent\"), F.lower(F.trim(\"provider\")).alias(\"provider\"),\n            F.expr(\"try_cast(latency_ms as integer)\").alias(\"latency_ms\"),\n            F.expr(\"try_cast(created_at as timestamp)\").alias(\"created_at\"),\n        )\n        valid = ((F.col(\"id\") > 0) & F.col(\"intent\").isin(*INTENTS) & F.col(\"provider\").isin(*PROVIDERS)\n                 & (F.col(\"latency_ms\") >= 0) & F.col(\"created_at\").isNotNull())\n        good = parsed.where(valid).drop(\"original\").withColumn(\"versions\", F.count(\"*\").over(Window.partitionBy(\"id\"))).cache()\n        cleaned = good.where(\"versions = 1\").drop(\"versions\")\n        rejected = parsed.where(~F.coalesce(valid, F.lit(False))).select(\"original.*\")\n        duplicates = good.where(\"versions > 1\").drop(\"versions\")\n        target.mkdir(parents=True, exist_ok=True)\n        cleaned.write.mode(\"overwrite\").parquet(str(target / \"runs\"))\n        rejected.write.mode(\"overwrite\").option(\"header\", True).csv(str(target / \"invalid\"))\n        duplicates.write.mode(\"overwrite\").parquet(str(target / \"duplicates\"))\n        report = {\"accepted\": cleaned.count(), \"invalid\": rejected.count(), \"duplicate_rows\": duplicates.count()}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/pyspark/normalize.py#L26-L40"
+        },
+        {
+          "heading": "frontend/components/console.tsx",
+          "path": "frontend/components/console.tsx",
+          "kind": "source",
+          "text": "['Data integration',Database], ['Evaluations',Activity], ['Settings',SlidersHorizontal],\n  ]},\n] satisfies {label:string;items:[string,LucideIcon][]}[];\n\nconst subtitles:Record<string,string> = {\n  Overview:'Monitor customer support activity and review what needs attention.',\n  'Agent workspace':'Investigate customer issues, consult policies, and review proposed actions.',\n  Customers:'Review customer profiles, orders, and support cases.',\n  Orders:'Track shipments and manage order requests.',\n  'Knowledge base':'Index support policies and test the agent’s retrieval.',\n  Workflows:'Inspect execution steps, evidence, and latency for each run.',\n  Approvals:'Review simulated refund requests and their decisions.',\n  'Data integration':'Reconcile customer records and query workflow analytics.',\n  Evaluations:'Run the support workflow regression checks.',\n  Settings:'Manage workspace access and inspect recorded actions.',\n};\n\nconst examples = ['My laptop arrived damaged. I want a refund.', 'Where is my shipment?', 'How does the warranty work?'];\nconst money = (cents:number) => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents / 100);",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/console.tsx#L22-L40"
+        },
+        {
+          "heading": "frontend/components/ui.tsx",
+          "path": "frontend/components/ui.tsx",
+          "kind": "source",
+          "text": "return <section className=\"panel\"><header className=\"panel-header\"><div><h2>{title}</h2>{sub && <p>{sub}</p>}</div>{action}</header>{children}</section>;\n}\nexport function Empty({children}:{children:ReactNode}) { return <div className=\"empty\">{children}</div>; }\nexport function Table({headers,rows}:{headers:string[];rows:ReactNode[][]}) {\n  if (!rows.length) return <Empty>No records to display.</Empty>;\n  return <div className=\"table-scroll\"><table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>\n    {rows.map((row,index)=><tr key={index}>{row.map((value,column)=><td key={column}>{value}</td>)}</tr>)}\n  </tbody></table></div>;\n}\nexport function Trace({stages}:{stages:Stage[]}) {\n  return <ol className=\"trace\">{stages.map(stage=><li key={stage.node}><span className=\"trace-icon\"><Check size={14}/></span><div><strong>{stage.node}</strong><small>{stage.detail}</small></div></li>)}</ol>;\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/ui.tsx#L20-L31"
+        },
+        {
+          "heading": "frontend/components/workflow-graph.tsx",
+          "path": "frontend/components/workflow-graph.tsx",
+          "kind": "source",
+          "text": "<p>{stages[selected].detail} · Attempt {stages[selected].attempt ?? 1}</p>\n    </div>}\n    <details className=\"execution-steps\"><summary>Execution steps</summary><Trace stages={stages}/></details>\n  </>;\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/workflow-graph.tsx#L29-L33"
+        },
+        {
+          "heading": "frontend/hooks/useWorkspace.ts",
+          "path": "frontend/hooks/useWorkspace.ts",
+          "kind": "source",
+          "text": "useEffect(() => { loadToken(); void initialize(); }, []);\n  return {session, data, error, setError, locked, onError, refresh, initialize};\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/hooks/useWorkspace.ts#L38-L40"
+        },
+        {
+          "heading": "frontend/services/api.ts",
+          "path": "frontend/services/api.ts",
+          "kind": "source",
+          "text": "await request('/auth/session', {method:'DELETE'});\n}\n\nexport function send<T>(path:string, data:object, method = 'POST') {\n  return api<T>(path,{method, body:JSON.stringify(data)});\n}\n\nexport async function chat(data:object, onStage:(stage:Stage)=>void):Promise<Run> {\n  const response = await request('/chat',{method:'POST',body:JSON.stringify(data)});\n  const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();\n  if (!reader) throw new Error('The workflow stream is unavailable.');\n  let buffer = '';\n  try {\n    while (true) {\n      const {done, value} = await reader.read();\n      if (done) break;\n      buffer += value;\n      let boundary = buffer.indexOf('\\n\\n');\n      while (boundary >= 0) {\n        const [event, payload] = buffer.slice(0,boundary).split('\\n');\n        buffer = buffer.slice(boundary + 2);\n        if (event === 'event: stage') onStage(JSON.parse(payload.slice(6)));\n        if (event === 'event: result') return JSON.parse(payload.slice(6));\n        if (event === 'event: failure') throw new Error(JSON.parse(payload.slice(6)).message);\n        boundary = buffer.indexOf('\\n\\n');\n      }\n    }",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/services/api.ts#L32-L58"
+        },
+        {
+          "heading": "frontend/types/workspace.ts",
+          "path": "frontend/types/workspace.ts",
+          "kind": "source",
+          "text": "export type Evaluation = {question:string; intent:string; passed:boolean; latency_ms:number};\nexport type Audit = {id:number; actor:string; action:string; target:string; created_at:string};\nexport type Session = {name:string; role:string; workspace:string; workspace_name:string; public_demo:boolean; public_model:boolean; hugging_face:boolean; ollama:boolean; daily_remote_limit:number};\nexport type Workspace = {\n  customers:Customer[]; orders:Order[]; cases:Case[]; refunds:Refund[]; runs:Run[];\n  documents:Policy[]; imports:Import[];\n  metrics:{cases:number; resolved:number; pending:number; runs:number; average_ms:number};\n};",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/types/workspace.ts#L11-L18"
+        },
+        {
+          "heading": "backend/app/core/tenancy.py",
+          "path": "backend/app/core/tenancy.py",
+          "kind": "source",
+          "text": "raise ValueError(\"Each workspace requires a separate database.\")\n            seen.add(fingerprint)\n            database = build_engine(parsed)\n            pending[slug] = database\n            initialize(database, seed=False)\n    except Exception:\n        for database in pending.values():\n            database.dispose()\n        raise\n    tenants.update(pending)\n\n\ndef database_identity(url):\n    # Distinguish databases independently of credentials or connection options.\n    from pathlib import Path\n    if url.get_backend_name() == \"sqlite\":\n        return (\"sqlite\", Path(url.database or \"\").resolve())\n    return (url.get_backend_name(), url.host, url.port or 5432, url.database)\n\n\ndef release():\n    for workspace in list(tenants):\n        if workspace != \"default\":\n            tenants.pop(workspace).dispose()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/core/tenancy.py#L31-L54"
+        },
+        {
+          "heading": "backend/app/models/tables.py",
+          "path": "backend/app/models/tables.py",
+          "kind": "source",
+          "text": "refunds = table(\"refunds\", Column(\"order_id\", ForeignKey(\"orders.id\"), nullable=False, unique=True),\n                Column(\"reason\", Text, nullable=False), Column(\"status\", String(30), nullable=False),\n                Column(\"created_at\", String(32), nullable=False), Column(\"reviewed_at\", String(32)),\n                Column(\"reviewed_by\", String(80)), Column(\"case_id\", ForeignKey(\"cases.id\", name=\"fk_refunds_case_id\")))\ndocuments = table(\"documents\", Column(\"title\", String(180), nullable=False), Column(\"body\", Text, nullable=False),\n                  Column(\"archive_path\", String(255)))\nchunks = table(\"chunks\", Column(\"document_id\", ForeignKey(\"documents.id\"), nullable=False, index=True),\n               Column(\"body\", Text, nullable=False), Column(\"embedding\", JSON().with_variant(Vector(256), \"postgresql\"), nullable=False),\n               Column(\"semantic_embedding\", JSON(none_as_null=True).with_variant(Vector(384), \"postgresql\")))\nruns = table(\"runs\", Column(\"customer_id\", ForeignKey(\"customers.id\"), nullable=False),\n             Column(\"question\", Text, nullable=False), Column(\"answer\", Text, nullable=False),",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/models/tables.py#L21-L31"
+        },
+        {
+          "heading": "backend/app/repositories/database.py",
+          "path": "backend/app/repositories/database.py",
+          "kind": "source",
+          "text": "connection.execute(\"PRAGMA busy_timeout=10000\")\n    return database\n\n\nengine = build_engine(refreshable_url())\nactive_engine: ContextVar[Engine] = ContextVar(\"active_engine\", default=engine)\n\n\n@contextmanager\ndef transaction():\n    with active_engine.get().begin() as connection:\n        yield connection\n\n\ndef upsert(table_, connection):\n    return (pg_insert if connection.dialect.name == \"postgresql\" else sqlite_insert)(table_)\n\n\ndef rows(connection, query):\n    return [dict(row) for row in connection.execute(query).mappings()]\n\n\ndef get(connection, table_, id_):\n    row = connection.execute(select(table_).where(table_.c.id == id_)).mappings().first()\n    return dict(row) if row else None\n\n\ndef add(connection, table_, **values):\n    return connection.execute(table_.insert().values(**values).returning(table_.c.id)).scalar_one()\n\n\ndef log(connection, actor, action, target):\n    add(connection, audit, actor=actor, action=action, target=str(target), created_at=now())\n\n\ndef initialize(database=None, seed=True):\n    from backend.rag.retrieval import index_document\n    database = database if database is not None else active_engine.get()",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/repositories/database.py#L36-L73"
+        },
+        {
+          "heading": "backend/app/schemas/support.py",
+          "path": "backend/app/schemas/support.py",
+          "kind": "source",
+          "text": "class Cancel(Input):\n    customer_id: int = Field(gt=0)\n\n\nclass SignIn(Input):\n    model_config = ConfigDict(str_strip_whitespace=False, extra=\"forbid\")\n\n    email: str = Field(min_length=3, max_length=254)\n    password: [redacted]\n\n\nclass WorkspaceName(Input):\n    name: str = Field(min_length=2, max_length=80)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/schemas/support.py#L39-L51"
+        },
+        {
+          "heading": "backend/app/services/operations.py",
+          "path": "backend/app/services/operations.py",
+          "kind": "source",
+          "text": "raise OperationError(\"Case was not found for this customer.\")\n    existing = connection.execute(select(refunds).where(refunds.c.order_id == order_id)).mappings().first()\n    if existing:\n        if case_id is not None and existing[\"case_id\"] != case_id:\n            raise OperationError(\"A refund request already exists with a different case link.\")\n        return dict(existing)\n    reason_ineligible = eligibility(order)\n    if reason_ineligible:\n        raise OperationError(reason_ineligible)\n    query = upsert(refunds, connection).values(order_id=order_id, case_id=case_id, reason=reason, status=\"pending\",\n                                               created_at=now()).on_conflict_do_nothing(index_elements=[\"order_id\"])\n    created = connection.execute(query.returning(refunds.c.id)).scalar_one_or_none()\n    if created:\n        log(connection, actor, \"refund.requested\", order_id)\n    request = dict(connection.execute(select(refunds).where(refunds.c.order_id == order_id)).mappings().one())\n    if case_id is not None and request[\"case_id\"] != case_id:\n        raise OperationError(\"A refund request already exists with a different case link.\")\n    return request",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/services/operations.py#L34-L53"
+        },
+        {
+          "heading": "System design",
+          "text": "```mermaid\nflowchart TD\n    Visitor[\"Visitor or signed-in operator\"] --> Web[\"Vercel · Next.js static frontend\"]\n    Web -->|\"Same-origin API proxy · REST and SSE\"| API[\"Render · FastAPI backend\"]\n    API --> Graph[\"LangGraph · route and execute\"]\n    API --> Ops[\"CRM · orders · refund approvals\"]\n    Graph --> Ops\n    Graph --> Retrieval[\"Policy retrieval · keywords and vectors\"]\n    Graph --> Inference[\"Hugging Face · policy assistance\"]\n    Ops --> DB[(\"Live demo · SQLite\")]\n    Retrieval --> DB\n    Ops -. \"Private deployment option\" .-> Postgres[(\"PostgreSQL and pgvector · Supabase optional\")]\n    API -. \"Optional cache and operator sessions\" .-> Redis[(\"Redis\")]\n    DB --> Export[\"Sanitized workflow export\"]\n    Export --> ETL[\"PySpark · dbt · DuckDB\"]\n    API -. \"Metrics\" .-> Dash[\"Prometheus and Grafana\"]\n    Graph -. \"Optional trace export\" .-> Trace[\"Langfuse\"]\n```\n\n1. **FastAPI** checks the caller’s role and validates that the selected order belongs to the customer. Server-Sent Events stream progress and the final response back to the console.\n2. **LangGraph** routes the request through customer lookup, order lookup, policy retrieval, or an action proposal. Transient errors in read steps can be retried. Short greetings and thanks are handled in the conversation flow.\n3. **Policy retrieval** ranks passages from PDF, Markdown, text, and CSV documents. The default demo uses keyword matching and deterministic vectors. Private deployments can enable MiniLM sentence embeddings and pgvector.\n4. **The model** helps select relevant policy excerpts. The backend verifies quoted passages and citation IDs, then falls back to its rules when necessary. Order facts and action eligibility come from backend records and policies.\n5. **Authorized operators** submit refunds",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md#system-design",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "heading": "docker-compose.yml",
+          "path": "docker-compose.yml",
+          "kind": "manifest",
+          "text": "ports:\n      - \"127.0.0.1:${PROMETHEUS_PORT:-9090}:9090\"\n    depends_on: [app]\n  grafana:\n    image: grafana/grafana:12.1.0\n    profiles: [observability]\n    environment:\n      GF_AUTH_ANONYMOUS_ENABLED: \"true\"\n      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer\n      GF_USERS_ALLOW_SIGN_UP: \"false\"\n      GF_AUTH_DISABLE_LOGIN_FORM: \"true\"\n    volumes:\n      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro\n      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro\n    ports:\n      - \"127.0.0.1:${GRAFANA_PORT:-3000}:3000\"\n    depends_on: [prometheus]\nvolumes:\n  postgres-data:",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/docker-compose.yml#L62-L80"
+        },
+        {
+          "heading": "backend/mcp_server/server.py",
+          "path": "backend/mcp_server/server.py",
+          "kind": "source",
+          "text": "except httpx.HTTPStatusError as error:\n        detail = error.response.json().get(\"detail\")\n        raise ValueError(detail if isinstance(detail, str) else \"The workspace rejected the request.\") from None\n    except httpx.RequestError:\n        raise ValueError(\"The ResolveAI API is unavailable.\") from None\n    return response.json()\n\n\n@mcp.tool()\ndef request_refund(customer_id: int, order_id: int, reason: str, case_id: int | None = None) -> dict:\n    \"\"\"Queue a supervisor-reviewed simulated refund through the authenticated API.\"\"\"\n    return api_action(\"POST\", \"/api/refunds\", {\"customer_id\": customer_id, \"order_id\": order_id, \"reason\": reason, \"case_id\": case_id})\n\n\n@mcp.tool()\ndef create_case(customer_id: int, subject: str, escalate: bool = False) -> dict:\n    \"\"\"Open a support case or request human escalation through the authenticated API.\"\"\"\n    return api_action(\"POST\", \"/api/cases\", {\"customer_id\": customer_id, \"subject\": subject,\n                                            \"status\": \"escalated\" if escalate else \"open\"})\n\n\n@mcp.tool()\ndef update_case(case_id: int, status: str) -> dict:\n    \"\"\"Set a case to open, resolved or escalated through the authenticated API.\"\"\"",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/mcp_server/server.py#L68-L91"
+        },
+        {
+          "heading": "backend/app/api/main.py",
+          "path": "backend/app/api/main.py",
+          "kind": "source",
+          "text": "def recent(connection, table, limit=100):\n    return rows(connection, select(table).order_by(table.c.id.desc()).limit(limit))\n\n\ndef count(connection, table, condition=None):\n    query = select(func.count()).select_from(table)\n    return connection.execute(query.where(condition) if condition is not None else query).scalar_one()\n\n\ndef fail(error):\n    return HTTPException(409, str(error))\n\n\n@app.middleware(\"http\")\nasync def limit_request_size(request: Request, call_next):\n    length = request.headers.get(\"content-length\")\n    if length and (not length.isdecimal() or int(length) > 3_000_000):\n        return JSONResponse({\"detail\": \"The request body is too large.\"}, status_code=413)\n    response = await call_next(request)\n    response.headers[\"X-Content-Type-Options\"] = \"nosniff\"\n    response.headers[\"Referrer-Policy\"] = \"no-referrer\"\n    if request.url.path.startswith(\"/api/\") and not request.url.path == \"/api/health\":\n        response.headers[\"Cache-Control\"] = \"private, no-store\"\n    return response\n\n\n@app.get(\"/api/health\")\ndef health():\n    return {\"status\": \"ok\"}\n\n\n@app.get(\"/api/auth/config\")\ndef auth_config():",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/api/main.py#L68-L100"
+        },
+        {
+          "heading": "tests/test_infrastructure.py",
+          "path": "tests/test_infrastructure.py",
+          "kind": "test",
+          "text": "assert root.attributes[\"resolveai.intent\"] == \"knowledge\"\n    assert any(span.parent == root.context for span in spans)\n    assert question not in str([dict(span.attributes) for span in spans])\n    provider.shutdown()\n\n\ndef test_semantic_vectors_can_rank_a_policy_without_a_lexical_match(client, monkeypatch):\n    from backend.rag import semantic\n\n    monkeypatch.setenv(\"RESOLVEAI_SEMANTIC_EMBEDDINGS\", \"1\")\n    monkeypatch.setattr(semantic, \"encode\", lambda texts: [[1.0] + [0.0] * 383 for _ in texts])\n    upload = client.post(\"/api/knowledge\", files={\"file\": (\"coverage.txt\", b\"Coverage applies to accidental damage.\")})\n    assert upload.status_code == 201\n    results = client.get(\"/api/knowledge\", params={\"q\": \"mishap\"}).json()\n    assert results[0][\"title\"] == \"coverage.txt\"",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_infrastructure.py#L53-L67"
+        },
+        {
+          "heading": "tests/test_workflows.py",
+          "path": "tests/test_workflows.py",
+          "kind": "test",
+          "text": "assert client.patch(f\"/api/refunds/{refund['id']}\", json={\"decision\": \"approved\"}, headers=authorization).status_code == 200\n\n    monkeypatch.delenv(\"RESOLVEAI_JWT_SECRET\")\n    monkeypatch.setenv(\"RESOLVEAI_PUBLIC_DEMO\", \"1\")\n    assert client.post(\"/api/refunds\", json=payload).status_code == 403\n    assert result(ask(client, \"Where is my order?\"))[\"provider\"] == \"rules\"\n    assert client.get(\"/api/workspace\").json()[\"runs\"] == []\n\n\ndef test_upload_retrieval_import_and_evaluation(client):\n    upload = client.post(\"/api/knowledge\", files={\"file\": (\"repair.md\", b\"The jade rotor is serviceable.\")})\n    assert upload.status_code == 201\n    reply = result(ask(client, \"Is the jade rotor serviceable?\"))\n    assert reply[\"citations\"][0][\"title\"] == \"repair.md\"\n    assert client.get(\"/api/analytics\").json()[0][\"runs\"] == 1\n\n    invalid = b\"name,email,account\\nTaylor,taylor@example.test,Example\\nBroken,bad,Example\\n\"\n    assert client.post(\"/api/imports\", files={\"file\": (\"customers.csv\", invalid)}).status_code == 422\n    assert len(client.get(\"/api/workspace\").json()[\"customers\"]) == 3",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_workflows.py#L48-L66"
+        },
+        {
+          "heading": "tests/test_workspaces.py",
+          "path": "tests/test_workspaces.py",
+          "kind": "test",
+          "text": "monkeypatch.setattr(supabase, \"sign_in\", lambda *_: \"test-token\")\n    headers = {\"Authorization\": \"Bearer test-token\"}\n    assert client.post(\"/api/auth/sign-in\", json={\"email\": \"user@example.test\", \"password\": \"fixture\"}).json()[\"access_token\"] == \"test-token\"\n    assert client.get(\"/api/session\", headers=headers).json()[\"role\"] == \"viewer\"\n    assert client.put(\"/api/admin/workspace\", headers=headers, json={\"name\": \"Denied\"}).status_code == 403\n\n\ndef test_supabase_archive_failure_does_not_index_document(client, monkeypatch):\n    import httpx\n    from backend.integrations import supabase\n\n    monkeypatch.setattr(supabase, \"private_storage_enabled\", lambda: True)\n\n    def unavailable(path, content):\n        raise httpx.ConnectError(\"unavailable\")\n\n    monkeypatch.setattr(supabase, \"archive\", unavailable)\n    response = client.post(\"/api/knowledge\", files={\"file\": (\"external.txt\", b\"External archive fixture.\")})\n    assert response.status_code == 502\n    assert all(item[\"title\"] != \"external.txt\" for item in client.get(\"/api/workspace\").json()[\"documents\"])\n\n\ndef test_streamable_http_mcp_requires_authentication(monkeypatch):",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_workspaces.py#L36-L58"
+        },
+        {
+          "heading": "tests/browser/smoke.cjs",
+          "path": "tests/browser/smoke.cjs",
+          "kind": "test",
+          "text": "await page.getByText('Retrieved 1 policy passages · Attempt 1').waitFor();\n      await page.getByText('1 policy citation', {exact:true}).click();\n      await page.getByText('Warranty support', {exact:true}).waitFor();\n      await page.getByRole('link', {name:'Overview'}).click();\n      await page.getByRole('cell', {name:request}).waitFor();\n      const snapshot = await page.request.get(url+'/api/workspace');\n      assert.equal((await snapshot.json()).runs.length, 0);\n      await page.reload();\n      await page.getByRole('link', {name:'Workflows'}).click();\n      await page.getByRole('button', {name:'Try a request'}).waitFor();\n      assert.deepEqual(errors, []);\n      console.log('Verified guest workflow history, evidence, overview, and tab-only lifetime.');\n      return;\n    }\n\n    await page.getByRole('button', {name:'Open agent workspace'}).click();\n    await page.getByLabel('Link refund to case').selectOption('1');\n    await page.getByRole('button', {name:'My laptop arrived damaged. I want a refund.'}).click();\n    await page.getByRole('button', {name:'Send request'}).click();\n    await page.getByRole('button', {name:'Submit for approval'}).click();",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/browser/smoke.cjs#L45-L64"
+        },
+        {
+          "heading": "backend/agents/support.py",
+          "path": "backend/agents/support.py",
+          "kind": "source",
+          "text": "\"trace\": step(state, \"Supervisor\", \"Recognized a conversational message\")}\n    intent = classify(state[\"question\"])\n    return {\"intent\": intent, \"trace\": step(state, \"Supervisor\", f\"Routed to {intent}\")}\n\n\ndef conversation(state):\n    return {\"answer\": state[\"conversation_reply\"], \"action\": None, \"provider\": \"rules\", \"citations\": [],\n            \"trace\": step(state, \"Conversation\", \"Replied without looking up policies\")}\n\n\ndef crm(state, runtime: Runtime):\n    with transaction() as connection:\n        customer = get(connection, customers, state[\"customer_id\"])\n    if not customer:\n        raise ValueError(\"Customer was not found.\")\n    return {\"customer\": customer[\"name\"], \"trace\": step(state, \"CRM\", \"Loaded selected customer\", runtime)}\n\n\ndef order_agent(state, runtime: Runtime):\n    with transaction() as connection:\n        query = select(orders).where(orders.c.customer_id == state[\"customer_id\"])\n        if state.get(\"order_id\") is not None:\n            query = query.where(orders.c.id == state[\"order_id\"])\n        matches = rows(connection, query.limit(2))\n    order = matches[0] if len(matches) == 1 else None",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/agents/support.py#L65-L89"
+        },
+        {
+          "heading": "backend/guardrails/security.py",
+          "path": "backend/guardrails/security.py",
+          "kind": "source",
+          "text": "raise HTTPException(503, \"Workspace session storage is unavailable.\") from None\n    except (jwt.PyJWTError, ValueError, KeyError, TypeError, AttributeError):\n        raise HTTPException(401, \"Workspace access token is invalid or expired.\") from None\n\n\ndef require(actor, *roles):\n    if actor[\"role\"] not in roles:\n        raise HTTPException(403, \"Your workspace role cannot perform this action.\")",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/guardrails/security.py#L51-L58"
+        },
+        {
+          "heading": "backend/integrations/analytics.py",
+          "path": "backend/integrations/analytics.py",
+          "kind": "source",
+          "text": "with duckdb.connect() as snapshot:\n        snapshot.execute(\"CREATE TABLE runs (intent VARCHAR, latency_ms INTEGER, provider VARCHAR)\")\n        if records:\n            snapshot.executemany(\"INSERT INTO runs VALUES (?, ?, ?)\",\n                                 [(r[\"intent\"], r[\"latency_ms\"], r[\"provider\"]) for r in records])\n        return [{\"intent\": intent, \"runs\": count, \"average_ms\": round(avg, 1), \"p95_ms\": round(p95, 1)}\n                for intent, count, avg, p95 in snapshot.execute(\n                    \"SELECT intent, count(*), avg(latency_ms), quantile_cont(latency_ms, 0.95) \"\n                    \"FROM runs GROUP BY intent ORDER BY count(*) DESC, intent\").fetchall()]\n\n\n\n\n\ndef evaluate():\n    fixture = create_engine(\"sqlite://\")\n    context = active_engine.set(fixture)\n    try:\n        initialize()\n        return run_scenarios()\n    finally:\n        active_engine.reset(context)\n        fixture.dispose()\n\n\ndef run_scenarios():\n    results = []\n    golden_file = Path(__file__).resolve().parents[2] / \"evaluations\" / \"support-scenarios.json\"\n    for scenario in json.loads(golden_file.read_text(encoding=\"utf-8\")):",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/analytics.py#L51-L79"
+        },
+        {
+          "heading": "backend/llm/inference.py",
+          "path": "backend/llm/inference.py",
+          "kind": "source",
+          "text": "for provider, url, model, token in providers:\n        if provider == \"hugging-face\" and not reserve_remote_call():\n            continue\n        body = {\"model\": model, \"messages\": messages, \"max_tokens\": 180, \"temperature\": 0.1}\n        headers = {\"Content-Type\": \"application/json\"}\n        if token:\n            [redacted]\n        try:\n            with urlopen(Request(url, json.dumps(body).encode(), headers), timeout=12) as response:\n                result = json.loads(response.read(128_000))[\"choices\"][0][\"message\"][\"content\"]\n            verified = verified_quotes(result, model_evidence)\n            if verified:\n                return verified, provider\n            if public and json.loads(result) == {\"quotes\": []}:\n                # The model found no supported policy. Keep the deterministic workflow answer.\n                return None, provider\n        except (URLError, TimeoutError, OSError, ValueError, KeyError, TypeError, IndexError):\n            continue\n    return None, \"rules\"",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/llm/inference.py#L54-L72"
+        },
+        {
+          "heading": "backend/rag/retrieval.py",
+          "path": "backend/rag/retrieval.py",
+          "kind": "source",
+          "text": "distance = func.coalesce(chunks.c.semantic_embedding.op(\"<=>\")(meaning), 2.0)\n        query = query.order_by(distance, chunks.c.id).limit(200)\n    results = []\n    for chunk in rows(connection, query):\n        overlap = terms.intersection(tokens(chunk[\"body\"]))\n        indexed = chunk[\"semantic_embedding\"]\n        similarity = sum(a * b for a, b in zip(vector, chunk[\"embedding\"]))\n        semantic_score = sum(a * b for a, b in zip(meaning, indexed)) if meaning is not None and indexed is not None else 0\n        if not overlap and semantic_score < 0.40:\n            continue\n        score = len(overlap) + max(0, similarity) + 1.5 * max(0, semantic_score)\n        results.append({\"id\": chunk[\"document_id\"], \"chunk_id\": chunk[\"id\"],\n                        \"title\": chunk[\"title\"], \"excerpt\": chunk[\"body\"], \"score\": round(score, 3)})\n    selected = sorted(results, key=lambda item: (-item[\"score\"], item[\"chunk_id\"]))[:limit]\n    cache.store(key, selected)\n    return selected",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/rag/retrieval.py#L62-L77"
+        },
+        {
+          "heading": "backend/workflows/support.py",
+          "path": "backend/workflows/support.py",
+          "kind": "source",
+          "text": "stage = telemetry.tracer.start_span(node, context=context, start_time=stage_start,\n                                                    attributes={\"langfuse.observation.type\": \"span\", \"resolveai.attempt\": payload[\"trace\"][-1][\"attempt\"]})\n                stage.end()\n                yield \"stage\", payload[\"trace\"][-1]\n                stage_start = time_ns()\n        result = {key: state[key] for key in (\"question\", \"customer_id\", \"intent\", \"answer\", \"provider\", \"trace\", \"citations\", \"action\")}\n        result.update(latency_ms=round((perf_counter() - start) * 1000), created_at=now())\n        if persist:\n            with transaction() as connection:\n                result[\"id\"] = add(connection, runs, **result)\n        span.set_attributes({\"resolveai.intent\": result[\"intent\"], \"resolveai.provider\": result[\"provider\"],\n                             \"resolveai.citations\": len(result[\"citations\"])})\n    except Exception as error:\n        span.set_status(trace.StatusCode.ERROR, type(error).__name__)\n        raise\n    finally:\n        span.end()\n    yield \"result\", result\n\n\ndef execute(question, customer_id, order_id=None, use_model=False, persist=True):",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/workflows/support.py#L44-L64"
+        },
+        {
+          "heading": "data-platform/pyspark/normalize.py",
+          "path": "data-platform/pyspark/normalize.py",
+          "kind": "source",
+          "text": "(target / \"quality.json\").write_text(json.dumps(report, indent=2) + \"\\n\")\n        print(json.dumps(report))\n    finally:\n        spark.stop()\n\n\nif __name__ == \"__main__\":\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"input\", type=Path)\n    parser.add_argument(\"output\", type=Path)\n    args = parser.parse_args()\n    normalize(args.input, args.output)",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/pyspark/normalize.py#L41-L52"
+        },
+        {
+          "heading": "frontend/components/console.tsx",
+          "path": "frontend/components/console.tsx",
+          "kind": "source",
+          "text": "const time = (value:string) => new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});\nconst slug = (page:string) => page.toLowerCase().replaceAll(' ','-');\nconst currentPage = () => navigation.flatMap(group => group.items).find(([item]) => slug(item) === location.hash.slice(1))?.[0] ?? 'Overview';\n\nfunction PolicyCitations({citations}:{citations:Citation[]}) {\n  if (!citations.length) return null;\n  return <details><summary>{citations.length} policy {citations.length === 1 ? 'citation' : 'citations'}</summary>\n    {citations.map(citation=><blockquote key={citation.chunk_id}><strong>{citation.title}</strong><p>{citation.excerpt}</p></blockquote>)}\n  </details>;\n}\n\nfunction Overview({data,go,guestRuns}:{data:Workspace;go:(page:string)=>void;guestRuns?:Run[]}) {\n  const m = data.metrics;\n  const visibleRuns = guestRuns ?? data.runs;\n  const runCount = guestRuns?.length ?? m.runs;\n  const averageLatency = guestRuns?.length\n    ? Math.round(guestRuns.reduce((total, run) => total + run.latency_ms, 0) / guestRuns.length)\n    : m.average_ms;\n  const metrics = [",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/console.tsx#L41-L59"
+        },
+        {
+          "heading": "frontend/services/api.ts",
+          "path": "frontend/services/api.ts",
+          "kind": "source",
+          "text": "throw new Error('The workflow stream ended before a result arrived.');\n  } finally {\n    await reader.cancel().catch(() => undefined);\n    reader.releaseLock();\n  }\n}",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/services/api.ts#L59-L64"
+        },
+        {
+          "heading": "backend/app/models/tables.py",
+          "path": "backend/app/models/tables.py",
+          "kind": "source",
+          "text": "Column(\"intent\", String(30), nullable=False), Column(\"provider\", String(30), nullable=False),\n             Column(\"trace\", JSON, nullable=False), Column(\"citations\", JSON, nullable=False),\n             Column(\"latency_ms\", Integer, nullable=False), Column(\"created_at\", String(32), nullable=False),\n             Column(\"action\", JSON))\nimports = table(\"imports\", Column(\"created_at\", String(32), nullable=False),\n                Column(\"inserted\", Integer, nullable=False), Column(\"updated\", Integer, nullable=False))\nsettings = Table(\"settings\", metadata, Column(\"key\", String(80), primary_key=True), Column(\"value\", String(255)))\naudit = table(\"audit\", Column(\"actor\", String(80), nullable=False), Column(\"action\", String(80), nullable=False),\n              Column(\"target\", String(100), nullable=False), Column(\"created_at\", String(32), nullable=False))\nusage = Table(\"usage\", metadata, Column(\"day\", String(10), primary_key=True),\n              Column(\"count\", Integer, nullable=False))",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/models/tables.py#L32-L42"
+        },
+        {
+          "heading": "backend/app/repositories/database.py",
+          "path": "backend/app/repositories/database.py",
+          "kind": "source",
+          "text": "migrate(database)\n    if not seed:\n        return\n    with database.begin() as connection:\n        marker = upsert(settings, connection).values(key=\"seed-v1\").on_conflict_do_nothing()\n        if connection.execute(marker.returning(settings.c.key)).scalar_one_or_none() is None:\n            return\n        for name, email, account, product, amount, status in [\n            (\"Maya Chen\", \"maya@example.test\", \"Northstar Studio\", \"Atlas Laptop 14\", 129900, \"delivered\"),\n            (\"Jordan Ellis\", \"jordan@example.test\", \"Fieldwork Co.\", \"Studio Display 27\", 47900, \"shipped\"),\n            (\"Sam Rivera\", \"sam@example.test\", \"Rivera Creative\", \"Arc Wireless Keyboard\", 8900, \"processing\"),\n        ]:\n            customer = add(connection, customers, name=name, email=email, account=account)\n            add(connection, orders, customer_id=customer, product=product, total_cents=amount,\n                status=status, ordered_at=(datetime.now(timezone.utc) - timedelta(days=5)).isoformat(),\n                tracking=f\"DEMO-{customer:04}\" if status != \"processing\" else \"\")\n        for customer, subject, status in [(1, \"Damaged laptop on arrival\", \"open\"),",
+          "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/repositories/database.py#L74-L90"
+        }
+      ],
+      "coverage": {
+        "revision": "cebd871c012439dd6fc5a360032c6fb4cdb3f054",
+        "tree_complete": true,
+        "eligible_files": 63,
+        "files": [
+          {
+            "path": "README.md",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/README.md",
+            "kind": "documentation"
+          },
+          {
+            "path": "docker-compose.yml",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/docker-compose.yml",
+            "kind": "manifest"
+          },
+          {
+            "path": "backend/mcp_server/server.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/mcp_server/server.py",
+            "kind": "source"
+          },
+          {
+            "path": "tests/conftest.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/conftest.py",
+            "kind": "test"
+          },
+          {
+            "path": "Dockerfile",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/Dockerfile",
+            "kind": "manifest"
+          },
+          {
+            "path": "backend/app/api/main.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/api/main.py",
+            "kind": "source"
+          },
+          {
+            "path": "tests/test_infrastructure.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_infrastructure.py",
+            "kind": "test"
+          },
+          {
+            "path": "Makefile",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/Makefile",
+            "kind": "manifest"
+          },
+          {
+            "path": "evaluations/grounding.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/evaluations/grounding.py",
+            "kind": "source"
+          },
+          {
+            "path": "tests/test_workflows.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_workflows.py",
+            "kind": "test"
+          },
+          {
+            "path": "requirements.txt",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/requirements.txt",
+            "kind": "manifest"
+          },
+          {
+            "path": "evaluations/run.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/evaluations/run.py",
+            "kind": "source"
+          },
+          {
+            "path": "tests/test_workspaces.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/test_workspaces.py",
+            "kind": "test"
+          },
+          {
+            "path": "data-platform/requirements.txt",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/requirements.txt",
+            "kind": "manifest"
+          },
+          {
+            "path": "frontend/next.config.mjs",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/next.config.mjs",
+            "kind": "source"
+          },
+          {
+            "path": "tests/browser/smoke.cjs",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/browser/smoke.cjs",
+            "kind": "test"
+          },
+          {
+            "path": "evaluations/requirements.txt",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/evaluations/requirements.txt",
+            "kind": "manifest"
+          },
+          {
+            "path": "frontend/postcss.config.mjs",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/postcss.config.mjs",
+            "kind": "source"
+          },
+          {
+            "path": "tests/load/locustfile.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/tests/load/locustfile.py",
+            "kind": "test"
+          },
+          {
+            "path": "frontend/package.json",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/package.json",
+            "kind": "manifest"
+          },
+          {
+            "path": "infrastructure/smoke.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/infrastructure/smoke.py",
+            "kind": "source"
+          },
+          {
+            "path": "resolveai/__init__.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/resolveai/__init__.py",
+            "kind": "source"
+          },
+          {
+            "path": "resolveai/api.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/resolveai/api.py",
+            "kind": "source"
+          },
+          {
+            "path": "resolveai/mcp_server.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/resolveai/mcp_server.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/agents/support.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/agents/support.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/guardrails/grounding.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/guardrails/grounding.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/guardrails/security.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/guardrails/security.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/integrations/analytics.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/analytics.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/integrations/cache.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/cache.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/integrations/operator_sessions.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/operator_sessions.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/integrations/supabase.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/integrations/supabase.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/llm/inference.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/llm/inference.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/mcp_server/http.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/mcp_server/http.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/rag/reindex.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/rag/reindex.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/rag/retrieval.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/rag/retrieval.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/rag/semantic.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/rag/semantic.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/workflows/support.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/workflows/support.py",
+            "kind": "source"
+          },
+          {
+            "path": "data-platform/generators/generate.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/generators/generate.py",
+            "kind": "source"
+          },
+          {
+            "path": "data-platform/pipelines/export_runs.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/pipelines/export_runs.py",
+            "kind": "source"
+          },
+          {
+            "path": "data-platform/pipelines/run.sh",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/pipelines/run.sh",
+            "kind": "source"
+          },
+          {
+            "path": "data-platform/pyspark/normalize.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/pyspark/normalize.py",
+            "kind": "source"
+          },
+          {
+            "path": "data-platform/warehouse/report.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/warehouse/report.py",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/app/layout.tsx",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/app/layout.tsx",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/app/page.tsx",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/app/page.tsx",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/components/console.tsx",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/console.tsx",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/components/providers.tsx",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/providers.tsx",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/components/status-chart.tsx",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/status-chart.tsx",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/components/ui.tsx",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/ui.tsx",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/components/workflow-graph.tsx",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/components/workflow-graph.tsx",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/hooks/useWorkspace.ts",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/hooks/useWorkspace.ts",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/services/api.ts",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/services/api.ts",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/stores/session.ts",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/stores/session.ts",
+            "kind": "source"
+          },
+          {
+            "path": "frontend/types/workspace.ts",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/frontend/types/workspace.ts",
+            "kind": "source"
+          },
+          {
+            "path": "infrastructure/supabase/private_database.sql",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/infrastructure/supabase/private_database.sql",
+            "kind": "source"
+          },
+          {
+            "path": "backend/app/core/migrations.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/core/migrations.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/app/core/telemetry.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/core/telemetry.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/app/core/tenancy.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/core/tenancy.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/app/models/tables.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/models/tables.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/app/repositories/database.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/repositories/database.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/app/schemas/support.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/schemas/support.py",
+            "kind": "source"
+          },
+          {
+            "path": "backend/app/services/operations.py",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/backend/app/services/operations.py",
+            "kind": "source"
+          },
+          {
+            "path": "data-platform/dbt/models/fct_daily_workflows.sql",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/dbt/models/fct_daily_workflows.sql",
+            "kind": "source"
+          },
+          {
+            "path": "data-platform/dbt/models/stg_workflow_runs.sql",
+            "url": "https://github.com/vismayparekh/resolve-ai/blob/cebd871c012439dd6fc5a360032c6fb4cdb3f054/data-platform/dbt/models/stg_workflow_runs.sql",
+            "kind": "source"
+          }
+        ],
+        "top_directories": [
+          "backend",
+          "frontend",
+          "data-platform",
+          "tests",
+          "evaluations",
+          "resolveai",
+          "infrastructure"
+        ]
+      }
+    },
+    {
       "repo": "Sequence-Classification-with-Deep-Neural-Networks",
       "url": "https://github.com/vismayparekh/Sequence-Classification-with-Deep-Neural-Networks",
       "summary": "",
